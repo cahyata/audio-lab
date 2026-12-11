@@ -18,8 +18,8 @@ This project is a static **vanilla HTML + CSS + JavaScript** web application wit
 | `js/04-transport.js` | Transport bar, A/B Bypass (`P.bypass`), source switcher popover, drag-and-drop audio, and seek |
 | `js/05-tonality.js` | Grouped Frequency Map (`TERMS`, `syncMap`), Vocals (`Vox`), and interactive drag-bar Timbre (`Tim`) labs |
 | `js/06-technicality.js` | Tabbed Punch & Transients, click-to-mute Soundstage, Open/Closed/ANC, 7 Drivers (`DRV`), Coherence, and Multipoint |
-| `js/07-tools.js` | Tone sweep & IEM seal check, L/R/phase check, ISO 226 Loudness Bias (`syncBias`), checklist, and filterable glossary (`GL`) |
-| `js/08-course.js` | Fullscreen 10-step guided course (`body.course`) |
+| `js/07-tools.js` | Tone sweep & IEM seal check, L/R/phase check, ISO 226 Loudness Bias (`syncBias`), Ear Training Quiz (`Quiz`), A/B checklist (`ckFormatReport`), and filterable glossary (`GL`) |
+| `js/08-course.js` | Fullscreen 10-step guided course (`body.course`) with auto-tracked missions (`coursePing`) |
 | `js/09-ui.js` | Workspace router (`wsOpen`), sidebar quick search, Focus Lab toggle, keyboard shortcuts, and live audio status (`syncNavStatus()`) |
 | `tests.html` | Automated test suite (loads `index.html` inside a same-origin `iframe`) |
 
@@ -68,6 +68,7 @@ Never open `index.html` or `tests.html` directly over `file://`; `fetch()` for t
 - **A/B Bypass (`P.bypass`)**:
   - Bypass in `applyParams()` temporarily routes around active effects **without** clearing user custom settings (`P.eq`, `P.xo`, `P.enc`, `P.width`, `P.depth`, `P.sep`, `P.noise`, `P.bias`).
   - `commit()` must reset `P.bypass = false` so any newly adjusted control takes effect immediately.
+  - Ear Training Quiz (`P.owner === 'quiz'`) must preserve `P.eq` on `engage('quiz')` and keep `plotQuiz.o.curve` hidden until guessed.
 - **Canvases in Hidden Views & Tabs**:
   - Switching views (`wsOpen()`), switching `.seg-tabs` (`#punchTabs`, `#toolsTabs`), toggling Focus mode (`#tbFocus`), or changing course steps (`stApply()`) must call `refreshPlots()` so `FreqPlot` and `autoCanvas` resize and redraw immediately.
 - **Audio Safety & Demo Ownership**:
