@@ -55,7 +55,7 @@ class FreqPlot{
     let cvData=null;
     if(o.curve){
       cvData=o.curve();
-      const isByp=!!P.bypass&&!!P.owner&&((o.curve===eqCurve&&P.owner==='eq')||(o.curve===xoCurve&&P.owner==='xo'));
+      const isByp=!!P.bypass&&!!P.owner&&((o.curve===eqCurve&&(P.owner==='eq'||P.owner==='quiz'))||(o.curve===xoCurve&&P.owner==='xo'));
       c.beginPath();
       for(let i=0;i<cvData.length;i++){const x=this.X(FREQS[i]),y=clamp(Y(cvData[i]),top,bot);i?c.lineTo(x,y):c.moveTo(x,y)}
       if(isByp){c.globalAlpha=.38;c.setLineDash([6,4])}

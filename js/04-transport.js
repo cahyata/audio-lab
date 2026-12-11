@@ -46,6 +46,10 @@ function syncTransport(){
     modeLabel=mk?TERMS[mk].name:'Custom EQ';
   }else if(P.owner==='bias'){
     modeLabel='Loudness bias ('+(P.bias>0?'+':'')+P.bias+' dB)';
+  }else if(P.owner==='quiz'){
+    modeLabel=(typeof Quiz!=='undefined'&&Quiz.answered&&typeof TERMS!=='undefined'&&TERMS[Quiz.target])
+      ?'Ear training quiz · '+TERMS[Quiz.target].name
+      :'Ear training quiz (mystery EQ)';
   }
   let m=hasOwner?'Active: <b>'+modeLabel+'</b>':'Neutral (Flat)';
   if(byp)m='BYPASS (Original) · comparing with <b>'+modeLabel+'</b>';
@@ -73,16 +77,17 @@ function syncTransport(){
   [[optReal,'real'],[optSynth,'synth'],[optUser,'user']].forEach(([el,k])=>el.setAttribute('aria-checked',String(src===k)));
 
   applyParams();
+  if(on&&typeof coursePing==='function')coursePing('play');
   if(typeof syncNavStatus==='function')syncNavStatus();
   if(typeof sizes==='function')sizes();
 }
 
 /* play/pause button inside each track-driven lab */
-['#plotEq','#stageMap','#encFig','#plotXo','#cvIso'].forEach(id=>{
+['#plotEq','#stageMap','#encFig','#plotXo','#cvIso','#plotQuiz'].forEach(id=>{
   const el=$(id);if(!el)return;
   const lab=el.closest('.lab'),b=document.createElement('button');
   b.className='btn primary lab-play';b.style.justifySelf='start';b.setAttribute('aria-pressed','false');b.textContent='Play track';
-  b.addEventListener('click',id==='#stageMap'?()=>{playing()?stopTrack():engage('stage')}:id==='#cvIso'?()=>{playing()&&P.owner==='bias'?stopTrack():engage('bias')}:togglePlay);
+  b.addEventListener('click',id==='#stageMap'?()=>{playing()?stopTrack():engage('stage')}:id==='#cvIso'?()=>{playing()&&P.owner==='bias'?stopTrack():engage('bias')}:id==='#plotQuiz'?()=>{if(playing()&&P.owner==='quiz')stopTrack();else if(typeof quizPlay==='function')quizPlay();else togglePlay()}:togglePlay);
   const t=$(':scope > .lab-t',lab);lab.insertBefore(b,t?t.nextSibling:lab.firstChild);
 });
 
@@ -134,6 +139,7 @@ async function loadUserAudio(f){
     Song.buf=await ctx.decodeAudioData(await f.arrayBuffer());
     Song.name=f.name;Song.forceSynth=false;
     useSong(true);
+    if(typeof coursePing==='function')coursePing('source:custom');
   }catch(err){
     $('#tMode').textContent='Could not read file. Try another MP3, WAV, or M4A file.';
   }

@@ -45,6 +45,7 @@ $$('#swJumps [data-f]').forEach(b=>b.addEventListener('click',()=>{
   if(Sw.auto){Sw.auto=false;swBtns()}
   $('#swF').value=swVal(f);swSet(f);
   if(!Sw.on)swStart(false);
+  if(f===40&&typeof coursePing==='function')coursePing('tools:seal');
 }));
 swSet(swFreq(333));
 
@@ -71,6 +72,7 @@ function sealStart(){
   $('#sealCheck').setAttribute('aria-pressed','true');
   $('#sealCheck').textContent='Stop seal check';
   if(typeof syncNavStatus==='function')syncNavStatus();
+  if(typeof coursePing==='function')coursePing('tools:seal');
 }
 function sealStop(){
   if(!Seal.on)return;
@@ -110,6 +112,7 @@ function chanTest(kind){
   [0,.8,1.6].forEach(o=>{env.gain.setValueAtTime(0,t+o);env.gain.linearRampToValueAtTime(.25,t+o+.02);env.gain.setValueAtTime(.25,t+o+.4);env.gain.linearRampToValueAtTime(0,t+o+.45)});
   src.loop=true;src.start(t);src.stop(t+2.1);
   busy.add('chan');setTimeout(()=>busy.delete('chan'),2200);
+  if(typeof coursePing==='function')coursePing('chan:test');
 }
 stoppers.set('chan',()=>{});
 $$('#chanBtns [data-c]').forEach(b=>b.addEventListener('click',()=>chanTest(b.dataset.c)));
@@ -183,7 +186,7 @@ $$('#toolsTabs [data-ttab]').forEach(btn=>btn.addEventListener('click',()=>{
   if(typeof refreshPlots==='function')refreshPlots();
 }));
 
-/* listening checklist */
+/* listening checklist + saved snapshots + A/B compare */
 const CK=[
   'Bass: kick has a crisp initial impact and stops quickly rather than lingering (punch, not muddy or boomy).',
   'Low-mids: bass line and synth pads remain distinct from one another (separation).',
@@ -195,15 +198,223 @@ const CK=[
   'Coherence: vocals, kick, and hi-hats feel like one unified source (especially on multi-driver IEMs).',
   'Comfort: no listening fatigue after 30 minutes.'
 ];
+const CK_DEV_KEY='lab-audio-devices';
 const ckState=store.get('lab-audio-ck',{c:Array(CK.length).fill(false),name:'',note:''});
+if(!Array.isArray(ckState.c)||ckState.c.length!==CK.length)ckState.c=Array(CK.length).fill(false);
+let ckSaved=store.get(CK_DEV_KEY,[]);
+if(!Array.isArray(ckSaved))ckSaved=[];
+
+function ckFormatReport(item){
+  const name=(item&&item.name||'').trim()||'Unnamed device';
+  const checks=item&&Array.isArray(item.c)?item.c:Array(CK.length).fill(false);
+  const passed=[],issues=[];
+  CK.forEach((txt,i)=>{(checks[i]?passed:issues).push((checks[i]?'[PASS] ':'[NOTE] ')+txt)});
+  return [
+    'Audio Lab Listening Report — '+name,
+    'Score: '+checks.filter(Boolean).length+' / '+CK.length+(item&&item.date?' ('+item.date+')':''),
+    '',
+    'Passed:',
+    ...(passed.length?passed:['  None yet']),
+    '',
+    'Needs attention:',
+    ...(issues.length?issues:['  None']),
+    ...(item&&item.note?['','Notes:',item.note]:[])
+  ].join('\n');
+}
+
 const ckList=$('#ckList');
 CK.forEach((t,i)=>{const l=document.createElement('label');l.className='check';l.innerHTML='<input type="checkbox" id="ck'+i+'"><span>'+t+'</span>';ckList.appendChild(l)});
-function ckSync(){const n=ckState.c.filter(Boolean).length;$('#ckSum').textContent=n+' of '+CK.length+' points sound good on this device.'}
-CK.forEach((_,i)=>{const el=$('#ck'+i);el.checked=!!ckState.c[i];el.addEventListener('change',()=>{ckState.c[i]=el.checked;store.set('lab-audio-ck',ckState);ckSync()})});
+
+function ckItemById(id){
+  if(!id||id==='__draft__')return {id:'__draft__',name:(ckState.name||'').trim()||'Current draft',c:[...ckState.c],note:ckState.note||''};
+  return ckSaved.find(d=>d.id===id)||null;
+}
+function ckRenderCompare(){
+  const selA=$('#ckCmpA'),selB=$('#ckCmpB'),tbl=$('#ckCmpTable');
+  if(!selA||!selB||!tbl)return;
+  const keepA=selA.value||'__draft__',keepB=selB.value||(ckSaved[0]?ckSaved[0].id:'__draft__');
+  const opts=[['__draft__','Current draft ('+ckState.c.filter(Boolean).length+'/'+CK.length+')'],...ckSaved.map(d=>[d.id,d.name+' ('+d.score+'/'+CK.length+')'])];
+  [selA,selB].forEach((sel,idx)=>{
+    const target=idx===0?keepA:keepB;
+    sel.innerHTML=opts.map(([v,lbl])=>'<option value="'+v+'">'+lbl.replace(/[<>&"]/g,'')+'</option>').join('');
+    sel.value=opts.some(([v])=>v===target)?target:'__draft__';
+  });
+  const a=ckItemById(selA.value),b=ckItemById(selB.value);
+  if(!a||!b){tbl.innerHTML='';return}
+  const sa=a.c.filter(Boolean).length,sb=b.c.filter(Boolean).length;
+  const rows=CK.map((txt,i)=>{
+    const label=txt.split(':')[0];
+    const pa=a.c[i],pb=b.c[i];
+    return '<tr><td>'+label+'</td><td class="'+(pa?'ck-pass':'ck-miss')+'">'+(pa?'Pass':'—')+'</td><td class="'+(pb?'ck-pass':'ck-miss')+'">'+(pb?'Pass':'—')+'</td></tr>';
+  }).join('');
+  tbl.innerHTML='<table><thead><tr><th>Criterion</th><th>'+a.name.replace(/[<>&]/g,'')+'</th><th>'+b.name.replace(/[<>&]/g,'')+'</th></tr></thead><tbody>'+rows+'<tr class="ck-tot"><td>Total</td><td>'+sa+' / '+CK.length+'</td><td>'+sb+' / '+CK.length+'</td></tr></tbody></table>';
+}
+function ckRenderSaved(){
+  const box=$('#ckSavedList');if(!box)return;
+  if(!ckSaved.length){
+    box.innerHTML='<p class="hint">No saved devices yet. Evaluate one on the left and click <b>Save snapshot</b> to compare gear side by side.</p>';
+    ckRenderCompare();return;
+  }
+  box.innerHTML='';
+  ckSaved.forEach(d=>{
+    const row=document.createElement('div');row.className='ck-saved-item';
+    row.innerHTML='<div class="ck-sv-info"><strong>'+d.name.replace(/[<>&]/g,'')+'</strong><span>'+d.score+' / '+CK.length+' · '+(d.date||'')+'</span></div><div class="ck-sv-btns"><button type="button" class="btn ghost tb-btn" data-load="'+d.id+'">Load</button><button type="button" class="btn ghost tb-btn" data-del="'+d.id+'">Delete</button></div>';
+    box.appendChild(row);
+  });
+  $$('[data-load]',box).forEach(b=>b.addEventListener('click',()=>{
+    const d=ckSaved.find(x=>x.id===b.dataset.load);if(!d)return;
+    ckState.c=[...d.c];ckState.name=d.name;ckState.note=d.note||'';
+    store.set('lab-audio-ck',ckState);
+    CK.forEach((_,i)=>{$('#ck'+i).checked=!!ckState.c[i]});
+    $('#ckName').value=ckState.name;$('#ckNote').value=ckState.note;
+    ckSync();
+  }));
+  $$('[data-del]',box).forEach(b=>b.addEventListener('click',()=>{
+    ckSaved=ckSaved.filter(x=>x.id!==b.dataset.del);
+    store.set(CK_DEV_KEY,ckSaved);
+    ckRenderSaved();
+  }));
+  ckRenderCompare();
+}
+function ckSync(){
+  const n=ckState.c.filter(Boolean).length;
+  $('#ckSum').textContent=n+' of '+CK.length+' points sound good on this device.';
+  ckRenderCompare();
+}
+CK.forEach((_,i)=>{const el=$('#ck'+i);el.checked=!!ckState.c[i];el.addEventListener('change',()=>{ckState.c[i]=el.checked;store.set('lab-audio-ck',ckState);ckSync();if(typeof coursePing==='function')coursePing('ck:check')})});
 $('#ckName').value=ckState.name||'';$('#ckNote').value=ckState.note||'';
-$('#ckName').addEventListener('input',e=>{ckState.name=e.target.value;store.set('lab-audio-ck',ckState)});
+$('#ckName').addEventListener('input',e=>{ckState.name=e.target.value;store.set('lab-audio-ck',ckState);ckRenderCompare()});
 $('#ckNote').addEventListener('input',e=>{ckState.note=e.target.value;store.set('lab-audio-ck',ckState)});
-ckSync();
+if($('#ckCmpA'))$('#ckCmpA').addEventListener('change',ckRenderCompare);
+if($('#ckCmpB'))$('#ckCmpB').addEventListener('change',ckRenderCompare);
+if($('#ckSave'))$('#ckSave').addEventListener('click',()=>{
+  const nm=(ckState.name||'').trim()||('Saved device #'+(ckSaved.length+1));
+  const item={id:'dev-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),name:nm,date:new Date().toISOString().slice(0,10),c:[...ckState.c],score:ckState.c.filter(Boolean).length,note:ckState.note||''};
+  ckSaved.unshift(item);
+  store.set(CK_DEV_KEY,ckSaved);
+  ckRenderSaved();
+  if($('#ckCmpB')){$('#ckCmpB').value=item.id;ckRenderCompare()}
+  if(typeof coursePing==='function')coursePing('ck:save');
+});
+if($('#ckCopy'))$('#ckCopy').addEventListener('click',async()=>{
+  const txt=ckFormatReport({name:ckState.name,c:ckState.c,note:ckState.note});
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(txt);
+    else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+    $('#ckCopy').textContent='Copied!';
+    setTimeout(()=>{$('#ckCopy').textContent='Copy summary'},1600);
+  }catch(e){}
+});
+if($('#ckClear'))$('#ckClear').addEventListener('click',()=>{
+  ckState.c=Array(CK.length).fill(false);ckState.name='';ckState.note='';
+  store.set('lab-audio-ck',ckState);
+  CK.forEach((_,i)=>{$('#ck'+i).checked=false});
+  $('#ckName').value='';$('#ckNote').value='';
+  ckSync();
+});
+ckSync();ckRenderSaved();
+
+/* ================= EAR TRAINING QUIZ ================= */
+const QUIZ_KEY='lab-audio-quiz';
+const QUIZ_POOLS={
+  core:['muddy','boxy','shouty','piercing','sibilance','dull'],
+  full:['warm','tuck','thin','muddy','boxy','shouty','piercing','sibilance','air','dull']
+};
+const savedScore=store.get(QUIZ_KEY,{});
+const Quiz={
+  pool:'core',intensity:1,target:'muddy',answered:false,picked:null,init:false,
+  score:{
+    ok:+savedScore.ok||0,total:+savedScore.total||0,streak:+savedScore.streak||0,best:+savedScore.best||0,
+    misses:savedScore&&typeof savedScore.misses==='object'&&savedScore.misses?savedScore.misses:{}
+  }
+};
+const plotQuiz=$('#plotQuiz')?new FreqPlot($('#plotQuiz'),{range:[-18,18],step:6,curve:null,hi:[],hint:'Press Play track and identify the EQ coloration'}):null;
+
+function quizApplyEq(){
+  if(typeof TERMS==='undefined'||!TERMS[Quiz.target])return;
+  P.eq=TERMS[Quiz.target].eq.map(v=>Math.round(v*Quiz.intensity*2)/2);
+}
+function quizRenderChoices(){
+  const box=$('#quizChoices');if(!box||typeof TERMS==='undefined')return;
+  const list=QUIZ_POOLS[Quiz.pool]||QUIZ_POOLS.core;
+  box.innerHTML='';
+  list.forEach(k=>{
+    const t=TERMS[k];if(!t)return;
+    const b=document.createElement('button');b.type='button';b.className='btn q-opt';b.dataset.k=k;
+    if(Quiz.answered){
+      if(k===Quiz.target)b.classList.add('is-ok');
+      else if(k===Quiz.picked)b.classList.add('is-bad');
+    }
+    b.innerHTML='<strong>'+t.name+'</strong><small>'+t.zone+'</small>';
+    b.addEventListener('click',()=>quizGuess(k));
+    box.appendChild(b);
+  });
+}
+function quizRenderStats(){
+  const el=$('#quizStats');if(!el)return;
+  const s=Quiz.score,acc=s.total?Math.round(s.ok/s.total*100)+'%':'—';
+  let hardest='None yet';
+  const missPairs=Object.entries(s.misses||{}).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]);
+  if(missPairs.length&&typeof TERMS!=='undefined'&&TERMS[missPairs[0][0]])hardest=TERMS[missPairs[0][0]].name+' ('+missPairs[0][1]+')';
+  el.innerHTML='<div class="q-stat"><small>Accuracy</small><strong>'+acc+' ('+s.ok+'/'+s.total+')</strong></div>'
+    +'<div class="q-stat"><small>Streak</small><strong>'+s.streak+'</strong></div>'
+    +'<div class="q-stat"><small>Best streak</small><strong>'+s.best+'</strong></div>'
+    +'<div class="q-stat"><small>Hardest term</small><strong>'+hardest+'</strong></div>';
+}
+function quizNext(autoplay){
+  const list=QUIZ_POOLS[Quiz.pool]||QUIZ_POOLS.core;
+  const choices=list.length>1?list.filter(k=>k!==Quiz.target):list;
+  Quiz.target=choices[Math.floor(Math.random()*choices.length)];
+  Quiz.answered=false;Quiz.picked=null;Quiz.init=true;
+  if(plotQuiz){plotQuiz.o.curve=null;plotQuiz.o.hi=[];plotQuiz.draw()}
+  const fb=$('#quizFeedback');
+  if(fb){fb.className='quiz-fb';fb.innerHTML='Listen to the track (toggle <b>A/B</b> to compare against Flat), then pick which EQ profile is active.'}
+  if(autoplay||P.owner==='quiz')quizApplyEq();
+  quizRenderChoices();quizRenderStats();
+  if(autoplay){engage('quiz');commit()}
+  else if(P.owner==='quiz'){applyParams();syncTransport()}
+}
+function quizEnsureInit(){if(!Quiz.init)quizNext(false)}
+function quizPlay(){
+  quizEnsureInit();
+  quizApplyEq();
+  engage('quiz');
+  commit();
+}
+function quizGuess(k){
+  if(Quiz.answered||typeof TERMS==='undefined'||!TERMS[Quiz.target])return;
+  Quiz.answered=true;Quiz.picked=k;
+  const ok=k===Quiz.target;
+  Quiz.score.total++;
+  if(ok){Quiz.score.ok++;Quiz.score.streak++;Quiz.score.best=Math.max(Quiz.score.best,Quiz.score.streak)}
+  else{Quiz.score.streak=0;Quiz.score.misses[Quiz.target]=(Quiz.score.misses[Quiz.target]||0)+1}
+  store.set(QUIZ_KEY,Quiz.score);
+  if(plotQuiz){plotQuiz.o.curve=eqCurve;plotQuiz.o.hi=TERMS[Quiz.target].hi;plotQuiz.draw()}
+  quizRenderChoices();quizRenderStats();
+  const t=TERMS[Quiz.target],fb=$('#quizFeedback');
+  if(fb){
+    fb.className='quiz-fb '+(ok?'is-ok':'is-bad');
+    fb.innerHTML=(ok?'<b>Correct — '+t.name+'</b>':'<b>Not quite — that was '+t.name+'</b> (you guessed '+TERMS[k].name+')')+' · <span class="mono">'+t.zone+'</span><p>'+t.hear+'</p>';
+  }
+  if(P.owner==='quiz')syncTransport();
+}
+function quizResetStats(){
+  Quiz.score={ok:0,total:0,streak:0,best:0,misses:{}};
+  store.set(QUIZ_KEY,Quiz.score);
+  quizRenderStats();
+}
+if($('#quizPool')){
+  chipRow($('#quizPool'),[['core','Core flaws (6)'],['full','Full palette (10)']],k=>{Quiz.pool=k;markChip($('#quizPool'),k);quizNext(playing()&&P.owner==='quiz')});
+  markChip($('#quizPool'),Quiz.pool);
+}
+if($('#quizInt')){
+  chipRow($('#quizInt'),[['1','Standard (100%)'],['0.6','Subtle (60%)']],k=>{Quiz.intensity=+k;markChip($('#quizInt'),k);quizApplyEq();if(P.owner==='quiz')commit();else if(plotQuiz&&Quiz.answered)plotQuiz.draw()});
+  markChip($('#quizInt'),String(Quiz.intensity));
+}
+if($('#quizNextBtn'))$('#quizNextBtn').addEventListener('click',()=>quizNext(true));
+if($('#quizAbBtn'))$('#quizAbBtn').addEventListener('click',()=>{if(P.owner!=='quiz')quizPlay();else if(typeof toggleBypass==='function')toggleBypass()});
+if($('#quizResetBtn'))$('#quizResetBtn').addEventListener('click',quizResetStats);
+quizRenderStats();
 
 /* glossary */
 const GL=[

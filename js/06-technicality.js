@@ -7,7 +7,7 @@ const KPRE={
   soft:['Soft, slow attack',{click:0,f:60,decay:.3}],
   tight:['Thin & tight',{click:.7,f:95,decay:.08}]
 };
-chipRow($('#kickPresets'),Object.entries(KPRE).map(([k,v])=>[k,v[0]]),k=>{Object.assign(KP,KPRE[k][1]);kSync()});
+chipRow($('#kickPresets'),Object.entries(KPRE).map(([k,v])=>[k,v[0]]),k=>{Object.assign(KP,KPRE[k][1]);kSync();if(typeof coursePing==='function')coursePing('kick:preset')});
 let kBuf=null,kPending=false;
 function kRender(){
   if(kPending)return;kPending=true;
@@ -83,7 +83,7 @@ function trVoice(c,out,t,p,f){
   node.connect(out);o.start(t);o2.start(t);o.stop(end);o2.stop(end);
 }
 function trTrio(c,out,t){TR_NOTES.forEach((f,i)=>trVoice(c,out,t+i*TR_GAP,TR,f))}
-chipRow($('#trPresets'),Object.entries(TRPRE).map(([k,v])=>[k,v[0]]),k=>{Object.assign(TR,TRPRE[k][1]);trSync()});
+chipRow($('#trPresets'),Object.entries(TRPRE).map(([k,v])=>[k,v[0]]),k=>{Object.assign(TR,TRPRE[k][1]);trSync();if(typeof coursePing==='function'){if(k==='blunt'||k==='long')coursePing('tr:blunt_long');if(k==='short'||k==='ring')coursePing('tr:short_ring')}});
 let trBuf=null,trPending=false;
 function trRender(){
   if(trPending)return;trPending=true;
@@ -143,8 +143,8 @@ const SPRE={
   mess:['Wide but messy',{w:1,d:.5,s:0}],
   mono:['Mono',{w:0,d:0,s:.5}]
 };
-chipRow($('#stagePresets'),Object.entries(SPRE).map(([k,v])=>[k,v[0]]),k=>{engage('stage');const v=SPRE[k][1];P.width=v.w;P.depth=v.d;P.sep=v.s;commit()});
-[['stW','width'],['stD','depth'],['stS','sep']].forEach(([id,key])=>$('#'+id).addEventListener('input',e=>{engage('stage');P[key]=e.target.value/100;commit()}));
+chipRow($('#stagePresets'),Object.entries(SPRE).map(([k,v])=>[k,v[0]]),k=>{engage('stage');const v=SPRE[k][1];P.width=v.w;P.depth=v.d;P.sep=v.s;commit();if(typeof coursePing==='function')coursePing('stage:'+k)});
+[['stW','width'],['stD','depth'],['stS','sep']].forEach(([id,key])=>$('#'+id).addEventListener('input',e=>{engage('stage');P[key]=e.target.value/100;commit();if(key==='sep'&&typeof coursePing==='function')coursePing('stage:sep')}));
 const SRC=[['Vocals','vox',0,.5,'vox'],['Kick','kick',0,.78,'drums'],['Snare','snare',.18,.7,'drums'],['Hat','hat',.6,.62,'drums'],['Bass','bass',-.12,.9,'bass'],['Pad L','padL',-1,.5,'pad'],['Pad R','padR',1,.5,'pad']];
 const stageSvg=$('#stageMap');
 (function(){
@@ -188,7 +188,7 @@ function syncStage(){
 }
 
 /* ================= OPEN / CLOSED / ANC ================= */
-$$('#encModes .chip').forEach(b=>b.addEventListener('click',()=>{engage('enc');P.enc=b.dataset.enc;if(P.noise===0)P.noise=.5;commit()}));
+$$('#encModes .chip').forEach(b=>b.addEventListener('click',()=>{engage('enc');P.enc=b.dataset.enc;if(P.noise===0)P.noise=.5;commit();if(typeof coursePing==='function')coursePing('enc:switch')}));
 $('#encNoise').addEventListener('input',e=>{engage('enc');P.noise=e.target.value/100;commit()});
 function syncEnc(){
   const e=ENC[P.enc]||ENC.none;
@@ -248,7 +248,7 @@ const DRV={
     char:'Laser-sharp detail, unmatched channel matching, ultra-clean highs.'}
 };
 const drvTabs=$('#drvTabs');let drvCur='dd';
-Object.entries(DRV).forEach(([k,v])=>{const b=document.createElement('button');b.setAttribute('role','tab');b.dataset.k=k;b.textContent=v.name;b.addEventListener('click',()=>{drvCur=k;drvRender()});drvTabs.appendChild(b)});
+Object.entries(DRV).forEach(([k,v])=>{const b=document.createElement('button');b.setAttribute('role','tab');b.dataset.k=k;b.textContent=v.name;b.addEventListener('click',()=>{drvCur=k;drvRender();if(typeof coursePing==='function')coursePing('drv:switch')});drvTabs.appendChild(b)});
 function drvRender(){
   const d=DRV[drvCur];
   $$('button',drvTabs).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===drvCur)));
@@ -264,10 +264,10 @@ const XPRE={
   pol:['Inverted polarity',{d:0,l:0,p:true}]
 };
 const plotXo=new FreqPlot($('#plotXo'),{range:[-30,6],step:6,curve:xoCurve,marks:[{f:XO_F,label:'crossover 2.5k',c:null}]});
-chipRow($('#xoPresets'),Object.entries(XPRE).map(([k,v])=>[k,v[0]]),k=>{engage('xo');const v=XPRE[k][1];P.xo={on:true,delay:v.d,hi:v.l,pol:v.p};commit()});
+chipRow($('#xoPresets'),Object.entries(XPRE).map(([k,v])=>[k,v[0]]),k=>{engage('xo');const v=XPRE[k][1];P.xo={on:true,delay:v.d,hi:v.l,pol:v.p};commit();if(typeof coursePing==='function')coursePing('xo:'+k)});
 $('#xoD').addEventListener('input',e=>{engage('xo');P.xo.on=true;P.xo.delay=e.target.value/100;commit()});
 $('#xoL').addEventListener('input',e=>{engage('xo');P.xo.on=true;P.xo.hi=e.target.value/10;commit()});
-$('#xoP').addEventListener('change',e=>{engage('xo');P.xo.on=true;P.xo.pol=e.target.checked;commit()});
+$('#xoP').addEventListener('change',e=>{engage('xo');P.xo.on=true;P.xo.pol=e.target.checked;commit();if(typeof coursePing==='function')coursePing('xo:pol')});
 const drawXoTime=autoCanvas($('#cvXoTime'),(c,w,h)=>{
   const T=theme,pl=86,pr=12,x0=pl,x1=w-pr,sc=ms=>x0+ms/1.0*(x1-x0);
   c.font='500 10px "JetBrains Mono",monospace';c.textBaseline='middle';

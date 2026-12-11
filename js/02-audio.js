@@ -246,7 +246,7 @@ function stopTrack(){Real.pending=false;Track.stop();songStop();syncTransport()}
 function engage(owner){
   if(P.owner!==owner){
     const d=DEF();
-    if(owner!=='eq')P.eq=d.eq;
+    if(owner!=='eq'&&owner!=='quiz')P.eq=d.eq;
     if(owner!=='stage'){P.width=d.width;P.depth=d.depth;P.sep=d.sep}
     if(owner!=='enc'){P.enc='none';P.noise=0}
     if(owner!=='bias')P.bias=0;

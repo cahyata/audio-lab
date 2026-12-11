@@ -74,7 +74,14 @@ TERM_GROUPS.forEach(([grp,keys])=>{
   keys.forEach(k=>{
     const b=document.createElement('button');b.className='chip';b.dataset.k=k;b.setAttribute('aria-pressed','false');
     b.innerHTML=TERMS[k].name+(TERM_SHORT[k]?' <small>'+TERM_SHORT[k]+'</small>':'');
-    b.addEventListener('click',()=>{engage('eq');P.eq=[...TERMS[k].eq];commit()});
+    b.addEventListener('click',()=>{
+      engage('eq');P.eq=[...TERMS[k].eq];commit();
+      if(typeof coursePing==='function'){
+        coursePing('eq:any');coursePing('eq:'+k);
+        if(k==='vshape'||k==='dull')coursePing('eq:vshape_dull');
+        if(k==='warm'||k==='muddy')coursePing('eq:warm_muddy');
+      }
+    });
     row.appendChild(b);
   });
   box.appendChild(lbl);box.appendChild(row);termChips.appendChild(box);
@@ -149,6 +156,7 @@ function voxStart(){
   voxCycle();Vox.id=setInterval(voxCycle,2000);
   $('#voxPlay').setAttribute('aria-pressed','true');$('#voxPlay').textContent='Stop vocals';
   if(typeof syncNavStatus==='function')syncNavStatus();
+  if(typeof coursePing==='function')coursePing('vox:play');
 }
 function voxRestart(){const t=ctx.currentTime;Vox.live.forEach(v=>v.kill(t));Vox.live=[];clearInterval(Vox.id);voxCycle();Vox.id=setInterval(voxCycle,2000)}
 function voxStop(){
@@ -174,7 +182,7 @@ const TPRE={
   flute:['Flute',[1,.35,.12,.06,.03,.02,.01,0,0,0,0,0]],
   brass:['Brass',[1,.9,.8,.7,.55,.4,.3,.2,.12,.08,.05,.03]]
 };
-chipRow($('#timPresets'),Object.entries(TPRE).map(([k,v])=>[k,v[0]]),k=>{Tim.amps=[...TPRE[k][1]];timSync();timUpdate()});
+chipRow($('#timPresets'),Object.entries(TPRE).map(([k,v])=>[k,v[0]]),k=>{Tim.amps=[...TPRE[k][1]];timSync();timUpdate();if(typeof coursePing==='function')coursePing('tim:preset')});
 chipRow($('#timNotes'),[['110','A2, 110 Hz'],['220','A3, 220 Hz'],['440','A4, 440 Hz']],k=>{Tim.f0=+k;timSync();timUpdate()});
 const hb=$('#harmBank');
 for(let i=0;i<NH;i++){
@@ -263,6 +271,6 @@ function timStop(){
 }
 stoppers.set('tim',timStop);
 $('#timPlay').addEventListener('click',()=>Tim.on?timStop():timStart());
-$('#timPeak').addEventListener('change',e=>{Tim.peak=e.target.checked;timSync(true);timUpdate()});
+$('#timPeak').addEventListener('change',e=>{Tim.peak=e.target.checked;timSync(true);timUpdate();if(typeof coursePing==='function')coursePing('tim:peak')});
 $('#timPeakF').addEventListener('input',e=>{Tim.peakF=+e.target.value;timSync(true);timUpdate()});
 timSync();

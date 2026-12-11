@@ -183,6 +183,36 @@ test('Modern drivers and new tonal presets are registered completely',()=>{
   ['tuck','thin','air'].forEach(k=>assert(TERMS[k]&&TERMS[k].eq.length===9&&TERMS[k].hi.length>=1,'preset '+k));
 });
 
+test('Ear training quiz starts spoiler-free, scales subtle intensity, and reveals curve on answer',()=>{
+  const kEq=[...P.eq],kOwn=P.owner,kScore=JSON.stringify(Quiz.score),kInt=Quiz.intensity;
+  quizResetStats();Quiz.intensity=0.6;quizNext(false);engage('quiz');quizApplyEq();
+  assert(P.owner==='quiz','owner must be quiz');
+  assert(plotQuiz&&plotQuiz.o.curve===null,'curve must stay hidden before guessing');
+  const peak=Math.max(...P.eq.map(Math.abs));
+  assert(peak>0&&peak<=6,'0.6x intensity must scale EQ values cleanly');
+  quizGuess(Quiz.target);
+  assert(Quiz.answered===true&&plotQuiz.o.curve===eqCurve,'curve must reveal after answering');
+  assert(Quiz.score.ok===1&&Quiz.score.streak===1,'score and streak must increment on correct guess');
+  stopTrack();
+  Quiz.score=JSON.parse(kScore);Quiz.intensity=kInt;store.set(QUIZ_KEY,Quiz.score);quizRenderStats();
+  P.eq=kEq;P.owner=kOwn;syncAll();applyParams();
+});
+
+test('Course missions auto-complete via coursePing and checklist report formats accurately',()=>{
+  const was=[St.course,St.step,JSON.stringify(St.tasks),JSON.stringify(St.done)];
+  St.tasks[2]=Array(STEPS[2].todo.length).fill(false);
+  stStart(2);
+  assert(St.course===true&&St.step===2,'course started at step 3');
+  assert(St.tasks[2].every(v=>v===false),'step 3 missions start unchecked');
+  coursePing('eq:flat');coursePing('eq:warm_muddy');coursePing('eq:boxy');
+  assert(St.tasks[2].every(Boolean),'all step 3 missions should be completed');
+  assert(document.getElementById('cbNext').classList.contains('cb-ready'),'next button ready highlight');
+  stExit();
+  St.step=was[1];St.tasks=JSON.parse(was[2]);St.done=JSON.parse(was[3]);St.course=was[0];stSave();stApply();
+  const rep=ckFormatReport({name:'Test IEM',c:[true,false,true,false,false,false,false,false,false],note:'Clean vocals'});
+  assert(rep.includes('Test IEM')&&rep.includes('2 / 9')&&rep.includes('Clean vocals'),'report includes device, score, and note');
+});
+
 (async function run(){
   const frame=document.getElementById('app');
   await new Promise(r=>frame.contentDocument&&frame.contentDocument.readyState==='complete'&&frame.contentWindow.SEC_IDS?r():frame.addEventListener('load',()=>setTimeout(r,600),{once:true}));

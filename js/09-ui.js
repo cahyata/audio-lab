@@ -3,6 +3,7 @@
 const WS_VIEWS={
   home:{cat:'Start',title:'Home',splitLab:false},
   path:{cat:'Start',title:'Guided course',splitLab:false},
+  quiz:{cat:'Start',title:'Ear training quiz',splitLab:true},
   tonality:{cat:'Tonality',title:'Tonality overview',splitLab:false},
   map:{cat:'Tonality',title:'Frequency map & terms',splitLab:true},
   vocals:{cat:'Tonality',title:'Vocals',splitLab:true},
@@ -19,7 +20,7 @@ const WS_VIEWS={
   pricing:{cat:'Tools & Reference',title:'Budget vs expensive',splitLab:false},
   glossary:{cat:'Tools & Reference',title:'All terms',splitLab:false}
 };
-const WS_SEQ=['home','path','map','vocals','timbre','punch','stage','enclosure','driver','coherence','tools','checklist','multipoint','pricing','glossary'];
+const WS_SEQ=['home','path','quiz','map','vocals','timbre','punch','stage','enclosure','driver','coherence','tools','checklist','multipoint','pricing','glossary'];
 const TERM_ALIASES={
   flat:'flat','flat (reference)':'flat',
   warm:'warm',
@@ -126,12 +127,14 @@ function wsOpen(id,opts){
   if(opts&&opts.term&&typeof TERMS!=='undefined'&&TERMS[opts.term]){
     engage('eq');P.eq=[...TERMS[opts.term].eq];commit();
   }
+  if(vid==='quiz'&&typeof quizEnsureInit==='function')quizEnsureInit();
   refreshPlots();
 }
 
 function syncNavStatus(){
   let activeView=null;
   if(P.owner==='eq')activeView='map';
+  else if(P.owner==='quiz')activeView='quiz';
   else if(P.owner==='stage')activeView='stage';
   else if(P.owner==='enc')activeView='enclosure';
   else if(P.owner==='xo')activeView='coherence';

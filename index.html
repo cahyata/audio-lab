@@ -26,6 +26,7 @@
     <span class="ng">Start</span>
     <a href="#home" data-view="home"><span>Home</span></a>
     <a href="#path" data-view="path"><span>Guided course</span><span class="nav-badge" id="navProg">0/10</span></a>
+    <a href="#quiz" data-view="quiz" data-owner="quiz"><span>Ear training quiz</span><i class="nav-dot" aria-hidden="true"></i></a>
     <span class="ng">Tonality</span>
     <a href="#map" data-view="map" data-owner="eq"><span>Frequency map</span><i class="nav-dot" aria-hidden="true"></i></a>
     <a href="#vocals" data-view="vocals" data-audio="vox"><span>Vocals</span><i class="nav-dot" aria-hidden="true"></i></a>
@@ -87,8 +88,9 @@
     <p class="notice"><b>Start at low volume:</b> some demos boost treble or bass. <span class="song-credit" hidden>Built-in track: Dazie Mae, “Two-Timing Lady”. </span>You can also load your own audio locally via the <b>Source</b> menu in the bottom player bar.</p>
     <div class="quick-paths" aria-label="Quick entry points">
       <a href="#map"><strong>Frequency Map</strong><span>Hear muddy, boxy, shouty, piercing, and sibilance side by side.</span></a>
+      <a href="#quiz"><strong>Ear Training Quiz</strong><span>Identify mystery EQ problems by ear with A/B Flat compare.</span></a>
       <a href="#stage"><strong>Soundstage &amp; Stage</strong><span>Compare stage width, depth, and instrument separation.</span></a>
-      <a href="#tools"><strong>Test Your Gear</strong><span>20 Hz–20 kHz tone sweep, L/R/phase check, and listening checklist.</span></a>
+      <a href="#tools"><strong>Test Your Gear</strong><span>20 Hz–20 kHz sweep, IEM seal check, ISO 226 bias, and checklist.</span></a>
     </div>
   </div>
   <div class="cats">
@@ -109,6 +111,44 @@
   <div class="steps" id="stepStrip" role="list" aria-label="Step list"></div>
   <div class="step-grid" id="stepList" aria-label="Overview of 10 learning steps"></div>
   <div class="stepcard" id="stepCard" aria-live="polite" hidden></div>
+</section>
+
+<!-- ===== EAR TRAINING QUIZ ===== -->
+<section class="sec ws-view ws-lab" id="quiz">
+  <div class="sec-head">
+    <p class="eyebrow">Ear training</p>
+    <h2>Ear training quiz</h2>
+    <p class="lead">Train your ear on mystery EQ colorations. Toggle <b>A/B (key B)</b> to compare against Flat while deciding.</p>
+  </div>
+  <div class="lab">
+    <p class="lab-t">Mystery EQ challenge</p>
+    <canvas id="plotQuiz" class="plot s" role="img" aria-label="Ear training quiz live spectrum and revealed EQ curve"></canvas>
+    <div class="legend"><span><i style="background:var(--accent);opacity:.5"></i>live spectrum</span><span><i style="background:var(--signal)"></i>revealed curve</span><span><i style="background:var(--signal-soft);border:1px solid var(--signal)"></i>target zone</span></div>
+    <div class="grid2">
+      <div class="field"><span class="fl">Difficulty pool</span><div class="chips" id="quizPool" role="group" aria-label="Select quiz pool"></div></div>
+      <div class="field"><span class="fl">Intensity</span><div class="chips" id="quizInt" role="group" aria-label="Select EQ intensity"></div></div>
+    </div>
+    <div class="field">
+      <span class="fl">Which term matches what you hear?</span>
+      <div class="quiz-choices" id="quizChoices" role="group" aria-label="Answer choices"></div>
+    </div>
+    <div class="quiz-fb" id="quizFeedback" aria-live="polite"></div>
+    <div class="chips">
+      <button type="button" class="btn primary" id="quizNextBtn">Next question</button>
+      <button type="button" class="btn" id="quizAbBtn">Compare Flat (B)</button>
+      <button type="button" class="btn ghost" id="quizResetBtn">Reset stats</button>
+    </div>
+    <div class="quiz-stats" id="quizStats" aria-live="polite"></div>
+  </div>
+  <div class="prose">
+    <h3>How to train your ear</h3>
+    <ul>
+      <li><b>Always A/B against Flat:</b> press <b>B</b> (or <b>Compare Flat</b>) back and forth—your ears quickly adapt to coloration without a clean reference.</li>
+      <li><b>Separate mid vs treble peaks:</b> <b>Shouty</b> pushes vocals aggressively forward (2–4 kHz), <b>Piercing</b> sharpens snare/hi-hat hits (4–7 kHz), and <b>Sibilance</b> exaggerates "s/t" hiss (6–9 kHz).</li>
+      <li><b>Separate Warm from Muddy &amp; Boxy:</b> <b>Warm</b> stays thick yet clear, <b>Muddy</b> smears bass into vocals (150–400 Hz), and <b>Boxy</b> narrows voices into a hollow box (400–900 Hz).</li>
+      <li><b>Switch to 60% subtle mode:</b> once Core flaws feel easy at 100%, drop intensity to 60% for subtler differences closer to real IEM tuning variations.</li>
+    </ul>
+  </div>
 </section>
 <div id="cLayout"><div class="cpane" id="cLeft"></div><div class="cpane" id="cRight"></div></div>
 
@@ -569,15 +609,31 @@
 <section class="sec ws-view" id="checklist">
   <div class="sec-head">
     <p class="eyebrow">Test tools</p>
-    <h2>Listening checklist</h2>
-    <p class="lead">Play the demo track or a track you know well, then check off every criterion that sounds right on your gear.</p>
+    <h2>Listening checklist &amp; A/B comparison</h2>
+    <p class="lead">Evaluate your gear criterion by criterion, save snapshots locally, copy a formatted summary, or compare two devices side by side.</p>
   </div>
-  <div class="lab" style="max-width:720px">
+  <div class="ck-layout">
+    <div class="lab">
       <p class="lab-t">Device evaluation checklist</p>
       <div id="ckList" style="display:grid;gap:12px"></div>
       <div class="field"><label for="ckName">Device under test</label><input type="text" id="ckName" placeholder="Example: IEM A with medium silicone tips"></div>
       <div class="field"><label for="ckNote">Notes</label><textarea id="ckNote" placeholder="Write your impressions here"></textarea></div>
       <p class="hint" id="ckSum"></p>
+      <div class="chips ck-actions">
+        <button type="button" class="btn primary" id="ckSave">Save snapshot</button>
+        <button type="button" class="btn" id="ckCopy">Copy summary</button>
+        <button type="button" class="btn ghost" id="ckClear">Reset form</button>
+      </div>
+    </div>
+    <div class="lab">
+      <p class="lab-t">Saved devices &amp; side-by-side compare</p>
+      <div class="ck-saved-list" id="ckSavedList"></div>
+      <div class="grid2 ck-cmp-pick">
+        <div class="field"><label for="ckCmpA">Device A</label><select id="ckCmpA"></select></div>
+        <div class="field"><label for="ckCmpB">Device B</label><select id="ckCmpB"></select></div>
+      </div>
+      <div class="tw ck-cmp-tbl" id="ckCmpTable"></div>
+    </div>
   </div>
 </section>
 
