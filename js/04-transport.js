@@ -2,14 +2,22 @@
 /* ================= transport ================= */
 const tPlay=$('#tPlay'),heroPlay=$('#heroPlay'),tBypass=$('#tBypass'),tBypassTxt=$('#tBypassTxt');
 const srcBtn=$('#tSrcBtn'),srcMenu=$('#tSrcMenu'),tpBar=$('#transportBar');
+let audioErrMsg='';
 
-function togglePlay(){playing()?stopTrack():startTrack()}
+function togglePlay(){
+  if(playing())stopTrack();
+  else{audioErrMsg='';startTrack()}
+}
 function toggleBypass(){
   if(!P.owner)return;
   P.bypass=!P.bypass;
   applyParams();
   syncTransport();
-  if(typeof plots!=='undefined')plots.forEach(p=>{if(p.vis)p.draw()});
+  if(playing()){
+    if(typeof startPlotLoop==='function')startPlotLoop();
+  }else{
+    if(typeof requestPlotDraw==='function')requestPlotDraw();
+  }
 }
 
 tPlay.addEventListener('click',togglePlay);
@@ -17,7 +25,7 @@ heroPlay.addEventListener('click',togglePlay);
 tBypass.addEventListener('click',toggleBypass);
 $('#tVol').addEventListener('input',e=>{P.vol=e.target.value/100;$('#tVolO').textContent=e.target.value+'%';applyParams()});
 $$('[data-mute]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.mute;P.mute[k]=!P.mute[k];b.setAttribute('aria-pressed',String(!P.mute[k]));applyParams();syncTransport()}));
-$('#tReset').addEventListener('click',resetAll);
+$('#tReset').addEventListener('click',()=>{audioErrMsg='';resetAll()});
 
 function syncTransport(){
   const on=playing(),src=pickSource();
@@ -35,6 +43,13 @@ function syncTransport(){
   tBypass.disabled=!hasOwner;
   tBypass.setAttribute('aria-pressed',String(byp));
   tBypassTxt.textContent=!hasOwner?'Flat':byp?'Original (Bypass)':'Effect active';
+
+  const qAb=$('#quizAbBtn');
+  if(qAb){
+    const qOn=byp&&P.owner==='quiz';
+    qAb.setAttribute('aria-pressed',String(qOn));
+    qAb.textContent=qOn?'Back to Mystery EQ (B)':'Compare Flat (B)';
+  }
 
   const dot=$('#tDot');
   dot.classList.toggle('on',on&&!byp);
@@ -54,7 +69,14 @@ function syncTransport(){
   let m=hasOwner?'Active: <b>'+modeLabel+'</b>':'Neutral (Flat)';
   if(byp)m='BYPASS (Original) · comparing with <b>'+modeLabel+'</b>';
   if(Real.pending)m='Loading demo track...';
-  $('#tMode').innerHTML=m;
+  const modeEl=$('#tMode');
+  if(audioErrMsg&&!Real.pending){
+    modeEl.textContent=audioErrMsg;
+    modeEl.classList.add('is-err');
+  }else{
+    modeEl.classList.remove('is-err');
+    modeEl.innerHTML=m;
+  }
 
   const anyMute=Object.values(P.mute).some(Boolean);
   $('#tReset').disabled=!hasOwner&&!anyMute;
@@ -80,6 +102,11 @@ function syncTransport(){
   if(on&&typeof coursePing==='function')coursePing('play');
   if(typeof syncNavStatus==='function')syncNavStatus();
   if(typeof sizes==='function')sizes();
+  if(on){
+    if(typeof startPlotLoop==='function')startPlotLoop();
+  }else{
+    if(typeof requestPlotDraw==='function')requestPlotDraw();
+  }
 }
 
 /* play/pause button inside each track-driven lab */
@@ -107,6 +134,28 @@ srcBtn.addEventListener('click',e=>{
   const open=srcMenu.hidden;
   srcMenu.hidden=!open;
   srcBtn.setAttribute('aria-expanded',String(open));
+  if(open){
+    const checked=$('[role="menuitemradio"][aria-checked="true"]:not([disabled])',srcMenu)||$('button:not([disabled])',srcMenu);
+    if(checked)checked.focus();
+  }
+});
+srcMenu.addEventListener('keydown',e=>{
+  const items=$$('button:not([disabled])',srcMenu);
+  if(!items.length)return;
+  const i=items.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    const next=e.key==='ArrowDown'?(i+1)%items.length:(i-1+items.length)%items.length;
+    items[next].focus();
+  }else if(e.key==='Home'){
+    e.preventDefault();items[0].focus();
+  }else if(e.key==='End'){
+    e.preventDefault();items[items.length-1].focus();
+  }else if(e.key==='Tab'){
+    closeSrcMenu();
+  }else if(e.key==='Escape'){
+    e.preventDefault();e.stopPropagation();closeSrcMenu();srcBtn.focus();
+  }
 });
 document.addEventListener('click',e=>{
   if(!srcMenu.hidden&&!e.target.closest('.src-wrap'))closeSrcMenu();
@@ -117,6 +166,7 @@ document.addEventListener('keydown',e=>{
 
 $$('.src-opt',srcMenu).forEach(btn=>btn.addEventListener('click',()=>{
   const s=btn.dataset.src;
+  audioErrMsg='';
   closeSrcMenu();
   if(s==='real'){
     if(Real.state==='err')return;
@@ -134,6 +184,7 @@ $('#tSongPick').addEventListener('click',()=>{closeSrcMenu();$('#tFile').click()
 
 async function loadUserAudio(f){
   if(!f)return;
+  audioErrMsg='';
   try{
     ensureAudio();
     Song.buf=await ctx.decodeAudioData(await f.arrayBuffer());
@@ -141,7 +192,9 @@ async function loadUserAudio(f){
     useSong(true);
     if(typeof coursePing==='function')coursePing('source:custom');
   }catch(err){
-    $('#tMode').textContent='Could not read file. Try another MP3, WAV, or M4A file.';
+    audioErrMsg='Could not read file. Try another MP3, WAV, or M4A file.';
+    if(typeof showToast==='function')showToast(audioErrMsg,{isError:true});
+    syncTransport();
   }
 }
 $('#tFile').addEventListener('change',async e=>{

@@ -9,13 +9,44 @@ class FreqPlot{
   constructor(cv,o){
     this.cv=cv;this.o=Object.assign({range:[-18,18],step:6,axis:true,zones:true,spec:true,hi:[],marks:[],curve:null,hint:'Press Play to view live spectrum'},o);
     this.vis=true;this.buf=null;this.hx=null;this.hy=null;plots.push(this);
-    cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();this.hx=e.clientX-r.left;this.hy=e.clientY-r.top});
-    cv.addEventListener('pointerleave',()=>{this.hx=null;this.hy=null});
-    new ResizeObserver(()=>this.resize()).observe(cv);
-    if('IntersectionObserver' in window)new IntersectionObserver(e=>{this.vis=e[0].isIntersecting},{rootMargin:'120px'}).observe(cv);
+    cv.tabIndex=0;
+    cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();this.hx=e.clientX-r.left;this.hy=e.clientY-r.top;requestPlotDraw()});
+    cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();this.hx=e.clientX-r.left;this.hy=e.clientY-r.top;requestPlotDraw()});
+    cv.addEventListener('pointerleave',()=>{this.hx=null;this.hy=null;requestPlotDraw()});
+    cv.addEventListener('keydown',e=>{
+      let hx=null,clear=false;
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        const mid=(this.pl+this.w-this.pr)/2;
+        hx=this.hx==null?mid:clamp(this.hx+(e.key==='ArrowLeft'?-14:14),this.pl,this.w-this.pr);
+      }else if(e.key==='Home')hx=this.pl;
+      else if(e.key==='End')hx=this.w-this.pr;
+      else if(e.key==='Escape')clear=true;
+      else return;
+      e.preventDefault();
+      if(clear){this.hx=null;this.hy=null}else this.hx=hx;
+      requestPlotDraw();
+      const live=$('#plotLive');
+      if(live)live.textContent=clear?'Inspection cursor cleared':this.readout();
+    });
+    new ResizeObserver(()=>{this.resize();requestPlotDraw()}).observe(cv);
+    if('IntersectionObserver' in window)new IntersectionObserver(e=>{this.vis=e[0].isIntersecting;requestPlotDraw()},{rootMargin:'120px'}).observe(cv);
     this.resize();
   }
-  resize(){const r=this.cv.getBoundingClientRect();this.d=Math.min(2,window.devicePixelRatio||1);this.w=r.width;this.h=r.height;this.cv.width=Math.max(1,Math.round(r.width*this.d));this.cv.height=Math.max(1,Math.round(r.height*this.d))}
+  resize(){const r=this.cv.getBoundingClientRect();this.d=Math.min(2,window.devicePixelRatio||1);this.w=r.width;this.h=r.height;this.pl=this.o.axis?36:8;this.pr=10;this.cv.width=Math.max(1,Math.round(r.width*this.d));this.cv.height=Math.max(1,Math.round(r.height*this.d))}
+  readout(){
+    if(this.hx==null)return 'Inspection cursor cleared';
+    const hf=clamp(this.F(this.hx),20,20000);
+    const hz=ZONES.find(z=>hf>=z[1]&&hf<z[2])||ZONES[ZONES.length-1];
+    let dbTxt='';
+    if(this.o.curve){
+      const cvData=this.o.curve();
+      const idx=clamp(Math.round((Math.log10(hf)-1.30103)/3*(FREQS.length-1)),0,FREQS.length-1);
+      const db=cvData[idx];
+      dbTxt=' · '+(db>0?'+':'')+db.toFixed(1)+' dB';
+    }
+    const fTxt=hf>=1000?(hf/1000).toFixed(hf>=10000?1:2)+' kHz':Math.round(hf)+' Hz';
+    return fTxt+' · '+hz[0]+dbTxt;
+  }
   X(f){return this.pl+(Math.log10(f)-1.30103)/3*(this.w-this.pl-this.pr)}
   F(x){return 20*Math.pow(1000,(x-this.pl)/(this.w-this.pl-this.pr))}
   draw(){
@@ -100,7 +131,26 @@ class FreqPlot{
     }
   }
 }
-(function loop(){plots.forEach(p=>{if(p.vis)p.draw()});requestAnimationFrame(loop)})();
+/* on-demand rendering: draw only when something changes, loop only while audio runs */
+let plotRaf=0,plotLoopRunning=false;
+function requestPlotDraw(){
+  if(plotRaf||plotLoopRunning)return;
+  plotRaf=requestAnimationFrame(()=>{
+    plotRaf=0;
+    plots.forEach(p=>{if(p.vis)p.draw()});
+  });
+}
+function startPlotLoop(){
+  if(plotLoopRunning)return;
+  plotLoopRunning=true;
+  (function tick(){
+    const live=busy.size>0&&ctx&&G&&ctx.state==='running';
+    plots.forEach(p=>{if(p.vis)p.draw()});
+    if(live)requestAnimationFrame(tick);
+    else plotLoopRunning=false;
+  })();
+}
+requestPlotDraw();
 
 /* shadow filter responses (computed offline without running audio) */
 const calc=(()=>{try{return new OfflineAudioContext(1,128,48000)}catch(e){return null}})();
