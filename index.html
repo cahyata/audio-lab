@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Audio Lab for IEMs &amp; Headsets</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +17,7 @@
 <div class="nav-backdrop" id="navBackdrop" hidden></div>
 <nav class="nav" id="sideNav" aria-label="Lab navigation">
   <div class="nav-head">
-    <b id="navBrand" role="link" tabindex="0" title="Go to Home">Audio Lab</b>
+    <b id="navBrand" role="link" tabindex="0" title="Go to Home"><img class="brand-logo" src="favicon.png" alt="" width="24" height="24"><span>Audio Lab</span></b>
     <button class="icon-btn" id="themeToggle" type="button" title="Switch theme" aria-label="Switch theme"></button>
   </div>
   <div class="nav-search-wrap">
@@ -79,9 +82,12 @@
 <h1 class="sr-only" id="wsHeading" tabindex="-1" hidden>Audio Lab for IEMs &amp; Headsets</h1>
 <header class="hero ws-view" id="home">
   <div class="hero-main">
-    <div>
-      <p class="eyebrow">Theory and listening demos</p>
-      <h1 tabindex="-1">Audio Lab<span>for IEMs and headsets</span></h1>
+    <div class="hero-brand">
+      <img class="hero-logo" src="favicon.png" alt="Audio Lab logo" width="64" height="64">
+      <div>
+        <p class="eyebrow">Theory and listening demos</p>
+        <h1 tabindex="-1">Audio Lab<span>for IEMs and headsets</span></h1>
+      </div>
     </div>
     <p class="lead">Muddy, boxy, shouty, piercing, soundstage, separation, coherence. Each term comes with a concise explanation and an interactive experiment you can hear right away.</p>
     <div class="hero-actions">

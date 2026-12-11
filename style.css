@@ -63,7 +63,8 @@ a{color:var(--accent)}
 }
 .nav-head b{font:800 1.12rem var(--font-ui);letter-spacing:-.025em;cursor:pointer;transition:opacity .2s ease}
 .nav-head b:hover{opacity:.7}
-#navBrand{display:inline-flex;align-items:center;min-height:28px;padding:4px 2px}
+#navBrand{display:inline-flex;align-items:center;gap:9px;min-height:28px;padding:4px 2px}
+.brand-logo{width:24px;height:24px;border-radius:6px;flex:none;display:block}
 .nav-search-wrap{padding:10px 12px;border-bottom:1px solid var(--line);position:relative;flex:none}
 .nav-search-wrap input[type=search]{font-size:.84rem;padding:7px 10px;border-radius:6px;background:var(--bg)}
 .nav-results{
@@ -252,6 +253,8 @@ body:not(.course) .cat.ws-view.ws-on > *:not(.tw){max-width:70ch}
 /* ================= HOME ================= */
 .hero{display:grid;gap:22px;align-content:start}
 .hero-main{display:grid;gap:16px;align-content:start}
+.hero-brand{display:flex;align-items:center;gap:16px}
+.hero-logo{width:clamp(52px,6vw,72px);height:clamp(52px,6vw,72px);border-radius:15px;flex:none;display:block;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .eyebrow{font:500 .75rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin:0 0 8px}
 h1{font:800 clamp(2.4rem,6.4vw,4.3rem)/.96 var(--font-ui);letter-spacing:-.04em}
 h1 span{display:block;font-weight:400;color:var(--ink2);letter-spacing:-.03em;font-size:.5em;margin-top:.22em}
