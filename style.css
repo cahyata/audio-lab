@@ -750,3 +750,31 @@ svg{max-width:100%;height:auto;display:block}
   .lnk,.enc-fig .leak,.nav a.is-playing .nav-dot{animation:none!important}
   .quick-paths a,.step-item,.btn,.icon-btn,.tp-expand-btn,.cb-dot::before,.seg-tabs button,.q-opt,.todo-check,.app-toast{transition:none;animation:none}
 }
+/* === Lab UX B: micro quiz + auto A/B === */
+.mq-ab{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.mq-ab-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.mq-ab-label{font:800 clamp(1.1rem,2.6vw,1.55rem)/1.2 var(--font-ui);letter-spacing:-.02em;color:var(--accent);padding:6px 12px;border:1px solid var(--accent);border-radius:8px;background:var(--accent-soft)}
+.mq{border-top:1px solid var(--line);padding-top:12px}
+.mq>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font:600 .84rem var(--font-ui);color:var(--ink2);padding:6px 0;min-height:36px}
+.mq>summary::-webkit-details-marker{display:none}
+.mq>summary::before{content:"▸";font:600 .9rem var(--font-mono);color:var(--signal)}
+.mq[open]>summary::before{content:"▾"}
+.mq-body{display:grid;gap:10px;padding-top:8px}
+.mq-q{margin:0;font-size:.98rem;font-weight:650;color:var(--ink)}
+.mq-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.mq-opt{display:grid;gap:3px;min-height:56px;text-align:left;font-size:1rem;font-weight:700;background:var(--bg);border:2px solid var(--border-ctl)}
+.mq-opt small{font:500 .74rem var(--font-mono);color:var(--ink2)}
+.mq-opt.is-ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.mq-opt.is-bad{border-color:var(--signal);background:var(--signal-soft);color:var(--signal)}
+.mq-fb{margin:0;border:1px solid var(--line);border-radius:7px;padding:9px 11px;background:var(--bg);font-size:.9rem;min-height:2.7em;color:var(--ink)}
+.mq-fb.is-ok{border-color:var(--ok);color:var(--ok)}
+.mq-fb.is-bad{border-color:var(--signal);color:var(--signal)}
+.mq-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.mq-streak{font:600 .8rem var(--font-mono);color:var(--ink2)}
+.mq-clock{margin-left:auto;font:600 .8rem var(--font-mono);color:var(--signal)}
+.mq-mask{visibility:hidden}
+@media (max-width:999px){.mq-opt{min-height:48px}}
+@media (prefers-reduced-motion:no-preference){
+  .mq-opt,.mq-ab-btn,.mq-ab-label{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+}
+@media (prefers-reduced-motion:reduce){.mq-opt,.mq-ab-btn,.mq-ab-label{transition:none}}

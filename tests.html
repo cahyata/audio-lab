@@ -213,6 +213,79 @@ test('Course missions auto-complete via coursePing and checklist report formats 
   assert(rep.includes('Test IEM')&&rep.includes('2 / 9')&&rep.includes('Clean vocals'),'report includes device, score, and note');
 });
 
+test('Micro quiz cards and Auto A/B control are injected into the right labs',()=>{
+  ['map','vocals','timbre'].forEach(id=>{
+    const d=document.getElementById('mq-'+id);
+    assert(d&&d.classList.contains('mq'),id+' micro quiz exists');
+    const lab=d&&d.closest('.lab');
+    assert(lab&&lab.closest('#'+id),id+' card sits at the end of its lab');
+    assert(d&&$('summary',d).textContent==='Quick ear check (10 s)',id+' summary text');
+  });
+  const ab=$('#map .term .mq-ab-btn');
+  assert(ab&&ab.tagName==='BUTTON'&&ab.getAttribute('aria-pressed')==='false','Auto A/B is a real button in the term card');
+  assert($('#map .term .mq-ab-label')&&$('#map .term .mq-ab-label').getAttribute('aria-live')==='polite','live A/B label exists');
+  assert(stoppers.has('mq'),'quiz cleanup is registered as a stopper');
+});
+
+test('Auto A/B flips bypass through the transport path and stops on commit without clearing EQ',async()=>{
+  const keep={owner:P.owner,bypass:P.bypass,eq:[...P.eq]};
+  mqAbToggle();
+  assert(MQAB.on===true&&MQAB.id!==0,'Auto A/B is on with a live interval');
+  assert(P.owner==='eq','Auto A/B owns the EQ chain');
+  const eq=[...P.eq];
+  MQAB.ticks=MQ_STEPS-1;mqAbTick();
+  assert(P.bypass===true,'bypass flipped after about 2 seconds');
+  assert($('#tBypass').getAttribute('aria-pressed')==='true'&&$('#tBypassTxt').textContent==='Original (Bypass)','transport A/B indicator synced');
+  assert($('#map .mq-ab-label').textContent==='B: Flat','live label shows B: Flat while bypassed');
+  assert(P.eq.every((v,i)=>v===eq[i]),'P.eq is untouched by Auto A/B');
+  commit();
+  assert(MQAB.on===false&&MQAB.id===0,'commit() stops Auto A/B and clears the interval');
+  assert(P.bypass===false&&P.eq.every((v,i)=>v===eq[i]),'commit restores effect while keeping the EQ');
+  stopTrack();
+  P.owner=keep.owner;P.bypass=keep.bypass;P.eq=keep.eq;syncAll();applyParams();
+});
+
+test('Map micro quiz hides its answer until guessed, then restores the plot',()=>{
+  const keep={owner:P.owner,bypass:P.bypass,eq:[...P.eq],curve:plotEq.o.curve,hi:JSON.stringify(plotEq.o.hi)};
+  const st=MQ.map;
+  mqNext('map');
+  assert(P.owner==='quiz','map quiz preserves P.eq ownership via quiz mode');
+  assert(plotEq.o.curve===null&&plotEq.o.hi.length===0,'curve and zone are hidden before the answer');
+  assert($('#tdName').textContent==='Mystery EQ'&&$('#eqStateBadge').textContent==='Mystery','term card does not leak the answer');
+  assert(st.choices.length===3&&st.choices.includes(st.target)&&st.target!=='flat','three choices and no flat target');
+  const s0=mqStreak('map');
+  mqAnswer('map',st.target,false);
+  assert(plotEq.o.curve===eqCurve&&plotEq.o.hi.length>0,'answer revealed on the plot after guessing');
+  assert(st.fb.classList.contains('is-ok')&&mqStreak('map')===s0+1,'correct feedback and saved streak');
+  assert(st.d.querySelectorAll('.mq-opt').length===3,'answer buttons are real buttons');
+  mqClearRound('map',false);
+  stopTrack();
+  P.owner=keep.owner;P.bypass=keep.bypass;P.eq=keep.eq;plotEq.o.curve=keep.curve;plotEq.o.hi=JSON.parse(keep.hi);syncAll();
+});
+
+test('Vocals and timbre quizzes reuse claimed demos, reveal answers, and clean up',()=>{
+  const sv=MQ.vocals;
+  mqNext('vocals');
+  assert(Vox.on&&busy.has('vox')&&Vox.band===sv.target,'vocal demo plays the hidden target band');
+  assert(plotVox.o.hi.length===0,'solo band highlight hidden before answering');
+  assert(sv.choices.length===3&&sv.choices.includes(sv.target),'three vocal choices including the answer');
+  mqAnswer('vocals',sv.target,false);
+  assert(plotVox.o.hi.length>0&&sv.fb.classList.contains('is-ok'),'band revealed and marked correct');
+  mqClearRound('vocals',true);
+  assert(!Vox.on&&!busy.has('vox'),'vocal demo stopped on close');
+
+  const st=MQ.timbre;
+  mqNext('timbre');
+  assert(Tim.on&&busy.has('tim'),'timbre demo plays through its claimed oscillator');
+  assert(Tim.amps.every((v,i)=>Math.abs(v-TPRE[st.target][1][i])<.001),'hidden preset drives the timbre demo');
+  assert($('#cvWave').classList.contains('mq-mask'),'waveform masked before the answer');
+  mqAnswer('timbre',st.target,false);
+  assert(!$('#cvWave').classList.contains('mq-mask')&&st.fb.classList.contains('is-ok'),'waveform revealed and marked correct');
+  mqClearRound('timbre',true);
+  assert(!Tim.on&&!busy.has('tim'),'timbre demo stopped on close');
+  stopTrack();syncAll();
+});
+
 (async function run(){
   const frame=document.getElementById('app');
   await new Promise(r=>frame.contentDocument&&frame.contentDocument.readyState==='complete'&&frame.contentWindow.SEC_IDS?r():frame.addEventListener('load',()=>setTimeout(r,600),{once:true}));
