@@ -129,6 +129,12 @@ const plotVox=new FreqPlot($('#plotVox'),{range:[0,1],axis:false,hi:[],marks:[],
 chipRow($('#voxVowels'),[['a','A'],['e','E'],['i','I'],['o','O'],['u','U']],k=>{Vox.vowel=k;voxSync();if(Vox.on)voxRestart()});
 chipRow($('#voxWho'),[['m','Male, ~120 Hz'],['f','Female, ~220 Hz']],k=>{Vox.who=k;voxSync();if(Vox.on)voxRestart()});
 chipRow($('#voxBands'),Object.entries(VBANDS).map(([k,v])=>[k,v[0]]),k=>{Vox.band=k;voxSync();voxFilters()});
+$$('#voxBands .chip').forEach(b=>{
+  const v=VBANDS[b.dataset.k];if(!v)return;
+  const dot=document.createElement('span');
+  dot.className='band-dot';dot.dataset.band=String(bandIndex(Math.sqrt(v[1]*v[2])));dot.setAttribute('aria-hidden','true');
+  b.insertBefore(dot,b.firstChild);
+});
 function voxSync(){
   markChip($('#voxVowels'),Vox.vowel);markChip($('#voxWho'),Vox.who);markChip($('#voxBands'),Vox.band);
   const fs=Vox.who==='f'?1.17:1,F=VOWELS[Vox.vowel];
@@ -248,6 +254,29 @@ cvHarm.addEventListener('pointermove',e=>{if(harmDrag)paintHarm(e);else{harmHove
 cvHarm.addEventListener('pointerleave',()=>{harmHoverIdx=-1;drawHarm()});
 ['pointerup','pointercancel'].forEach(ev=>cvHarm.addEventListener(ev,()=>{harmDrag=false}));
 
+const timHint=(()=>{
+  const lab=document.querySelector('#timbre .lab');if(!lab)return null;
+  const p=document.createElement('p');
+  p.className='hint live-readout tim-hint';p.setAttribute('aria-live','polite');p.setAttribute('role','status');
+  const anchor=$('#timPresets');
+  if(anchor&&anchor.parentNode===lab)lab.insertBefore(p,anchor);else lab.appendChild(p);
+  return p;
+})();
+function timHintText(){
+  const a=Tim.amps,total=a.reduce((s,v)=>s+v,0);
+  if(total<.02)return 'Silence: raise harmonics to shape the tone';
+  if(a[1]<.02&&a.slice(2).every(v=>v<.02))return 'Only the fundamental → pure, colorless sine';
+  const odd=a.reduce((s,v,i)=>s+(i%2===0?v:0),0),even=total-odd;
+  const high=a.slice(5).reduce((s,v)=>s+v,0),hiCount=a.slice(5).filter(v=>v>.04).length;
+  const maxI=a.indexOf(Math.max(...a));
+  let txt;
+  if(maxI>=5||(high>total*.25&&(a[5]>.08||hiCount>=5)))txt='Many high harmonics → bright, buzzy';
+  else if(a[2]>.3*a[0]&&odd>even*1.6)txt='Strong odd harmonics → hollow, clarinet-like';
+  else if(a[1]>.12*a[0]&&even>odd)txt='More even harmonics → warmer, rounder';
+  else txt='Balanced harmonics → natural, instrument-like tone';
+  return txt+(Tim.peak?' · +9 dB peak colors the timbre':'');
+}
+function timHintUpdate(){if(timHint)timHint.textContent=timHintText()}
 function timSync(fromSlider){
   if(!fromSlider)Tim.amps.forEach((a,i)=>{$('#hs'+i).value=Math.round(a*100)});
   Tim.amps.forEach((a,i)=>$('#hs'+i).setAttribute('aria-valuetext',Math.round(a*100)+'%'));
@@ -255,6 +284,7 @@ function timSync(fromSlider){
   const k=Object.keys(TPRE).find(k=>TPRE[k][1].every((v,i)=>Math.abs(v-Tim.amps[i])<.005));markChip($('#timPresets'),k||'');
   $('#timPeakFo').textContent=Tim.peakF+' Hz';
   $('#timPeakF').disabled=!Tim.peak;
+  timHintUpdate();
   drawWave();drawHarm();
 }
 function timWave(){
