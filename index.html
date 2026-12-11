@@ -108,7 +108,7 @@
   <div class="sec-head">
     <p class="eyebrow">For beginners</p>
     <h2>Guided course</h2>
-    <p class="lead">Follow <b>10 steps in a distraction-free fullscreen view</b>. Each step pairs short guidance with the exact interactive lab you need—no endless scrolling back and forth.</p>
+    <p class="lead">Follow 10 steps in a fullscreen view, each paired with the exact lab you need.</p>
     <div class="hero-actions"><button class="btn primary" id="stStart">Start guided course</button></div>
   </div>
   <div class="steps" id="stepStrip" role="list" aria-label="Step list"></div>
@@ -124,6 +124,7 @@
     <p class="lead">Train your ear on mystery EQ colorations. Toggle <b>A/B (key B)</b> to compare against Flat while deciding.</p>
   </div>
   <div class="lab">
+    <p class="lab-challenge"><span class="lc-k">Try this</span> Pick one answer, then press Compare Flat to hear the coloration before you guess.</p>
     <p class="lab-t">Mystery EQ challenge</p>
     <canvas id="plotQuiz" class="plot s" role="img" aria-label="Ear training quiz live spectrum and revealed EQ curve"></canvas>
     <div class="legend"><span><i style="background:var(--accent);opacity:.5"></i>live spectrum</span><span><i style="background:var(--signal)"></i>revealed curve</span><span><i style="background:var(--signal-soft);border:1px solid var(--signal)"></i>target zone</span></div>
@@ -144,6 +145,8 @@
     <div class="quiz-stats" id="quizStats" aria-live="polite"></div>
   </div>
   <div class="prose">
+    <p class="tldr">Always A/B against Flat: without a clean reference, your ears quickly adapt to coloration and the answer gets harder.</p>
+    <details class="prose-more"><summary>Why? Read the theory</summary>
     <h3>How to train your ear</h3>
     <ul>
       <li><b>Always A/B against Flat:</b> press <b>B</b> (or <b>Compare Flat</b>) back and forth—your ears quickly adapt to coloration without a clean reference.</li>
@@ -151,6 +154,7 @@
       <li><b>Separate Warm from Muddy &amp; Boxy:</b> <b>Warm</b> stays thick yet clear, <b>Muddy</b> smears bass into vocals (150–400 Hz), and <b>Boxy</b> narrows voices into a hollow box (400–900 Hz).</li>
       <li><b>Switch to 60% subtle mode:</b> once Core flaws feel easy at 100%, drop intensity to 60% for subtler differences closer to real IEM tuning variations.</li>
     </ul>
+    </details>
   </div>
 </section>
 <div id="cLayout"><div class="cpane" id="cLeft"></div><div class="cpane" id="cRight"></div></div>
@@ -174,9 +178,10 @@
   <div class="sec-head">
     <p class="eyebrow">Tonality</p>
     <h2>Frequency map and terms</h2>
-    <p class="lead">Almost every tonal descriptor points to <b>one frequency band being too boosted or too recessed</b>. Pick a term, listen to the demo track with that band altered, and toggle A/B to compare with Flat.</p>
+    <p class="lead">Tonal terms point to one boosted or recessed band. Pick a term, then A/B the demo against Flat.</p>
   </div>
   <div class="lab">
+    <p class="lab-challenge"><span class="lc-k">Try this</span> Choose Muddy, then A/B the demo to hear bass bleed into the vocals.</p>
     <canvas id="plotEq" class="plot" role="img" aria-label="Frequency response plot from 20 Hz to 20 kHz with EQ curve and live spectrum"></canvas>
     <div class="legend"><span><i style="background:var(--accent);opacity:.5"></i>live spectrum</span><span><i style="background:var(--signal)"></i>EQ curve</span><span><i style="background:var(--signal-soft);border:1px solid var(--signal)"></i>term zone</span></div>
     <div class="chips" id="termChips" role="group" aria-label="Select a term"></div>
@@ -197,6 +202,8 @@
     </details>
   </div>
   <div class="prose">
+    <p class="tldr">Tonal terms point to one boosted or recessed band: muddy in the low mids, shouty in the upper mids, piercing in the treble. Hover the plot for exact frequencies.</p>
+    <details class="prose-more"><summary>Why? Read the theory</summary>
     <h3>How to read the graph</h3>
     <ul>
       <li><b>Sub-bass (20–60 Hz) &amp; mid-bass (60–150 Hz)</b>: sub-bass brings physical rumble; mid-bass brings punch and fullness. Many modern IEMs use a <b>bass tuck</b> (~200 Hz dip) to keep deep bass from bleeding into vocals.</li>
@@ -212,6 +219,7 @@
     </ul>
     <h3>There is no single "neutral"</h3>
     <p>Target curves reflect different acoustic baselines: <b>Harman IE 2019</b> captures empirically tested consumer preference (prominent sub-bass shelf + ~3 kHz ear gain), <b>IEF Neutral</b> serves as a balanced reviewer baseline, and modern <b>JM-1 / tilted Diffuse Field</b> curves on <b>B&amp;K 5128</b> heads correct older <b>711 coupler</b> quirks (such as the ~8 kHz coupler resonance spike). Because your own ear canal (HRTF) shifts high frequencies even further, treat <b>Flat</b> here as a reference baseline rather than a universal law.</p>
+    </details>
   </div>
 </section>
 
@@ -223,11 +231,15 @@
   </div>
   <div class="split">
     <div class="prose">
+      <p class="tldr">Vowels come from formants; "s" and "t" are high-frequency noise. Keep the six bands balanced or vocals turn sharp or dull.</p>
+      <details class="prose-more"><summary>Why? Read the theory</summary>
       <p><b>Vocals</b> carry the singer's voice in a track and are usually what listeners notice first. Vocal folds vibrate at a <b>fundamental pitch</b>, and mouth/nasal cavities shape that sound into vowels (a, e, i, o, u) by emphasizing specific resonances called <b>formants</b>. Consonants like s, t, and ch have no pitch at all—they are bursts of high-frequency noise, which is where <b>sibilance</b> lives.</p>
       <p>Male fundamentals typically fall around 85–180 Hz, and female fundamentals around 165–255 Hz, while harmonics and formants carry vocal energy up into several kHz.</p>
       <p>Vocals sound natural when these six bands stay balanced. Select a band in the lab to solo that exact slice.</p>
+      </details>
     </div>
     <div class="lab">
+      <p class="lab-challenge"><span class="lc-k">Try this</span> Solo each band and find the one that makes the "s" hiss sharpest.</p>
       <p class="lab-t">Vocals lab</p>
       <canvas id="plotVox" class="plot s" role="img" aria-label="Vocal spectrum with formant markers"></canvas>
       <div class="field"><span class="fl">Vowel</span><div class="chips" id="voxVowels" role="group" aria-label="Select vowel"></div></div>
@@ -248,12 +260,16 @@
   </div>
   <div class="split">
     <div class="prose">
+      <p class="tldr">Harmonic ratios let you tell instruments apart. Response peaks and odd decay skew those ratios, making tones plastic or metallic.</p>
+      <details class="prose-more"><summary>Why? Read the theory</summary>
       <p><b>Timbre is tonal texture and color</b>—what lets us tell one instrument from another. A piano and a guitar can play the exact same note, yet you instantly tell them apart because of their <b>harmonics</b>: each instrument mixes integer multiples of the fundamental frequency in unique proportions.</p>
       <p>A natural-sounding headset preserves those harmonic ratios. Sharp response peaks distort them, making pianos sound plasticky, guitars sound metallic, or cellos sound thin.</p>
       <p>Timbre also depends on a note's <b>decay envelope</b>, bridging tonality and technicality. <b>Plastic timbre</b> sounds hollow and weightless from overly fast decay paired with bright tuning. <b>Metallic timbre</b> stems from ringing decay or misplaced treble peaks. Hear decay patterns in the <a href="#punch">transients lab</a>.</p>
       <p>Drag the harmonic sliders or load a waveform preset, then enable the response peak to see and hear how harmonics get skewed.</p>
+      </details>
     </div>
     <div class="lab">
+      <p class="lab-challenge"><span class="lc-k">Try this</span> Load a preset, enable the resonance peak, then drag harmonic bars until the tone turns metallic.</p>
       <p class="lab-t">Timbre lab</p>
       <canvas id="cvWave" class="plot xs" role="img" aria-label="Waveform display"></canvas>
       <canvas id="cvHarm" class="plot xs" style="height:150px" role="img" aria-label="Interactive harmonic magnitudes bar chart"></canvas>
@@ -292,6 +308,8 @@
   </div>
   <div class="split">
     <div class="prose">
+      <p class="tldr">Attack is the leading edge; decay is the tail. Fast attack and tight decay give punch and keep dense tracks from turning muddy.</p>
+      <details class="prose-more"><summary>Why? Read the theory</summary>
       <p><b>Transients</b> describe a note's envelope: <b>attack</b> (how fast the leading edge strikes) and <b>decay</b> (how long the note lingers afterward). Enthusiasts often call this driver speed.</p>
       <ul>
         <li><b>Attack</b>: faster is better. Slow, smeared attack dulls plucked strings and makes drums sound like hitting a pillow.</li>
@@ -303,6 +321,7 @@
       <h3>Minimum phase &amp; "driver speed"</h3>
       <p>Most single-driver headphones behave as <b>minimum-phase systems</b>: frequency magnitude, phase, and impulse timing are mathematically locked together. What sounds like a "slow" driver is almost always a tonal balance issue—bloated mid-bass masking clarity or recessed upper-mids robbing snap—rather than diaphragm mass lagging behind.</p>
       <p class="hint">Attack and decay here follow IEF listening terminology (Crinacle), which differs slightly from strict synthesizer ADSR envelopes.</p>
+      </details>
     </div>
     <div class="labstack">
     <div class="seg-tabs" id="punchTabs" role="tablist" aria-label="Transient labs">
@@ -310,6 +329,7 @@
       <button type="button" role="tab" aria-selected="false" data-ptab="tr" id="ptab-tr" aria-controls="labTr">Three-note transients</button>
     </div>
     <div class="lab" id="labKick" role="tabpanel" aria-labelledby="ptab-kick">
+      <p class="lab-challenge"><span class="lc-k">Try this</span> Switch between Punchy and Boomy, then hit once to hear the bass stop.</p>
       <p class="lab-t">Punch lab, kick drum waveform</p>
       <canvas id="cvKick" class="plot s" role="img" aria-label="Kick drum waveform"></canvas>
       <div class="chips" id="kickPresets" role="group" aria-label="Kick presets"></div>
@@ -322,6 +342,7 @@
       <p class="hint">Compare Punchy against Boomy. The bass pitch is nearly identical—only initial snap and decay length change.</p>
     </div>
     <div class="lab tab-hidden" id="labTr" role="tabpanel" aria-labelledby="ptab-tr">
+      <p class="lab-challenge"><span class="lc-k">Try this</span> Compare Sharp and Blunt, then add decay ringing to hear notes blur.</p>
       <p class="lab-t">Transient lab, three consecutive notes</p>
       <canvas id="cvTr" class="plot s" role="img" aria-label="Waveform of three consecutive notes"></canvas>
       <div class="chips" id="trPresets" role="group" aria-label="Transient presets"></div>
@@ -343,10 +364,12 @@
   <div class="sec-head">
     <p class="eyebrow">Technicality</p>
     <h2>Soundstage and separation</h2>
-    <p class="lead">Two terms people often mix up. <b>Soundstage is how big the acoustic space feels.</b> <b>Separation is how clearly each instrument stands apart</b> inside that space.</p>
+    <p class="lead">Soundstage is how big the space feels; separation is how clearly instruments stand apart inside it.</p>
   </div>
   <div class="split">
     <div class="prose">
+      <p class="tldr">Soundstage is how big the space feels; separation is how clearly instruments stand apart inside it. Judge them independently.</p>
+      <details class="prose-more"><summary>Why? Read the theory</summary>
       <div class="tw"><table>
         <thead><tr><th>Term</th><th>Key question</th></tr></thead>
         <tbody>
@@ -357,8 +380,10 @@
       <p style="margin-top:1em">A wide stage with poor separation sounds big yet messy. A narrow stage with strong separation sounds intimate yet tidy. You can evaluate both independently.</p>
       <p>In real devices, separation ties closely to <b>transients</b>: sluggish decay causes notes to blur across layers, and bloated low-mids worsen congestion. Stage size is shaped by cup openness, 2–5 kHz tuning, and the recording itself.</p>
       <p class="hint">Simulated here via panning, reverb, and frequency masking—an educational model, not a measurement of real hardware.</p>
+      </details>
     </div>
     <div class="lab">
+      <p class="lab-challenge"><span class="lc-k">Try this</span> Drop Separation to zero and hear pads mask the vocal layer.</p>
       <div class="lab-head"><p class="lab-t">Stage lab, top-down view (click instruments to mute)</p><span class="stage-badge" id="stageSynthNote">Multi-track synth active</span></div>
       <svg id="stageMap" class="stage-svg" viewBox="0 0 400 250" role="img" aria-label="Top-down map of instrument positions around the listener's head"></svg>
       <div class="chips" id="stagePresets" role="group" aria-label="Stage presets"></div>
@@ -378,6 +403,8 @@
   </div>
   <div class="split">
     <div class="prose">
+      <p class="tldr">Closed-back seals for bass and isolation; open-back vents for air and stage. For IEMs, ear-tip seal plays the same role.</p>
+      <details class="prose-more"><summary>Why? Read the theory</summary>
       <p><b>Closed-back</b> headphones seal the rear of the earcup. Outside noise is blocked, music stays private, and air pressure inside the front chamber reinforces bass slam.</p>
       <p><b>Open-back</b> headphones vent air freely through a perforated grille behind the driver. Without trapped pressure, bass tends to sound lighter while the soundstage opens up. The trade-off: ambient noise leaks in and your music leaks out.</p>
       <div class="tw"><table>
@@ -392,8 +419,10 @@
       <p style="margin-top:1em">For <b>IEMs</b>, the equivalent is ear-tip seal. Because IEMs sit inside the ear canal, they act like tiny closed-backs—yet loose tips leak like an open-back, dropping sub-bass and isolation. Many dynamic-driver IEMs also include small vents to relieve air pressure.</p>
       <h3>Passive isolation vs ANC</h3>
       <p><b>Passive isolation</b> (sealed cups or ear tips) blocks higher-frequency chatter effectively, whereas <b>Active Noise Cancelling (ANC)</b> uses microphones to cancel steady low-frequency rumble below ~500 Hz (like airplane engines or road hum).</p>
+      </details>
     </div>
     <div class="lab">
+      <p class="lab-challenge"><span class="lc-k">Try this</span> Raise room noise, then switch Open-back to Closed-back and watch the readouts.</p>
       <p class="lab-t">Comparison lab, simulated</p>
       <div class="enc-fig" id="encFig" data-enc="none">
         <svg viewBox="0 0 360 190" role="img" aria-label="Cross-section of headphone cup showing sound paths">
@@ -435,16 +464,20 @@
   <div class="sec-head">
     <p class="eyebrow">Technicality</p>
     <h2>Drivers</h2>
-    <p class="lead"><b>A driver is the transducer that turns electrical signals into air pressure waves.</b> Driver type shapes baseline behavior, though acoustic tuning ultimately decides the end result.</p>
+    <p class="lead">Drivers turn signals into sound pressure. Type sets tendencies; acoustic tuning decides the result.</p>
   </div>
   <div class="lab">
+    <p class="lab-challenge"><span class="lc-k">Try this</span> Switch driver tabs, then A/B the demo to hear how tuning outweighs driver type.</p>
     <div class="tabs" role="tablist" aria-label="Driver types" id="drvTabs"></div>
     <div class="drv" id="drvBody" role="tabpanel"></div>
   </div>
   <div class="prose">
+    <p class="tldr">Driver type sets tendencies, but acoustic tuning decides the result. More drivers does not automatically mean better sound.</p>
+    <details class="prose-more"><summary>Why? Read the theory</summary>
     <h3>Hybrids and driver count</h3>
     <p><b>Hybrid</b> IEMs combine multiple driver types—such as a dynamic driver for bass paired with balanced armatures or ESTs for mids and treble—letting each specialize in its comfort zone. The main risk lies in blending them cleanly, covered in Coherence.</p>
     <p>More drivers does not automatically equal better sound. A well-tuned single-DD IEM often sounds far more natural than a ten-driver setup with sloppy crossovers.</p>
+    </details>
   </div>
 </section>
 
@@ -456,12 +489,16 @@
   </div>
   <div class="split">
     <div class="prose">
+      <p class="tldr">Coherence means multiple drivers blend into one voice. At the crossover, delay or inverted polarity carves a deep dip.</p>
+      <details class="prose-more"><summary>Why? Read the theory</summary>
       <p>Coherence means multiple drivers blend together into <b>one unified voice</b>. The handoff from bass woofer to treble tweeter is seamless, arrival timing aligns, and polarity matches—so kick, vocals, and cymbals lock together naturally.</p>
       <p>When coherence breaks down, listeners notice drivers sounding disconnected: hollow vocals, floating detached treble, or plastic timbre.</p>
       <p>The physics is straightforward: around the crossover frequency both drivers play simultaneously. If one lags slightly or has inverted polarity, their waves cancel each other out, carving a <b>deep dip</b> in frequency response.</p>
       <p>People also use "coherence" for tonal continuity—no jarring shift in character between bass, mids, and treble.</p>
+      </details>
     </div>
     <div class="lab">
+      <p class="lab-challenge"><span class="lc-k">Try this</span> Invert treble polarity and listen for the hollow notch at the crossover.</p>
       <p class="lab-t">Coherence lab, dual-driver 2.5 kHz crossover</p>
       <canvas id="plotXo" class="plot s" role="img" aria-label="Combined two-driver frequency response"></canvas>
       <div class="legend"><span><i style="background:var(--accent)"></i>live spectrum / bass driver</span><span><i style="background:var(--signal)"></i>combined response / treble driver</span></div>
@@ -485,6 +522,8 @@
   </div>
   <div class="split">
     <div class="prose">
+      <p class="tldr">Multipoint holds two device links at once, but only one audio stream plays. Calls usually take priority; codecs may drop to SBC or AAC.</p>
+      <details class="prose-more"><summary>Why? Read the theory</summary>
       <p>Bluetooth multipoint lets one headset stay <b>connected to two devices at once</b>—such as a laptop and a phone. Only one active audio stream plays at a time, while the headset listens for either device.</p>
       <p>Without multipoint, a headset pairs to one device at a time. Switching requires disconnecting and reconnecting manually.</p>
       <h3>Practical notes</h3>
@@ -494,8 +533,10 @@
         <li>Voice calls switch to Bluetooth HFP: the mic turns on and audio fidelity drops to narrowband call mode.</li>
         <li>Multipoint differs from proprietary auto-switching ecosystems, which still hold only one active link at a time.</li>
       </ul>
+      </details>
     </div>
     <div class="lab">
+      <p class="lab-challenge"><span class="lc-k">Try this</span> Play laptop music, trigger a phone call, and watch the active stream switch.</p>
       <p class="lab-t">Simulation, laptop + phone + headset</p>
       <svg id="mpSvg" viewBox="0 0 420 170" role="img" aria-label="Connection diagram between headset, laptop, and phone">
         <path id="lnLaptop" class="lnk" d="M84 90 H178" data-s="idle"/>
@@ -527,34 +568,66 @@
   <div class="sec-head">
     <p class="eyebrow">Q &amp; A</p>
     <h2>Budget vs expensive gear</h2>
-    <p class="lead">Common questions when comparing IEMs or headphones across price tiers. <b>Higher price buys better odds, never a guarantee.</b></p>
+    <p class="lead">Higher price buys better odds, never a guarantee.</p>
   </div>
-  <div class="split">
-    <div class="faqs">
-    <details class="faq" open><summary>What actually separates budget and high-end gear?</summary><div class="faq-a">The most consistent gap is in <b>technicality</b>: cleaner <b>transients</b>, better <b>separation</b>, tighter imaging, and smoother multi-driver <b>coherence</b>—alongside tighter unit-to-unit QC matching. Tonal balance (<b>tonality</b>) depends mostly on tuning, so an affordable well-tuned set can outperform pricey gear tuned poorly.</div></details>
-    <details class="faq"><summary>Is more expensive always better?</summary><div class="faq-a">No. The biggest leap happens from <b>ultra-budget to solid mid-tier</b>; beyond that, diminishing returns hit steeply and personal preference dominates.</div></details>
-    <details class="faq"><summary>Do THD (harmonic distortion) specs decide sound quality?</summary><div class="faq-a">Usually <b>no</b>. Harmonic distortion on modern IEMs and headphones typically stays under 1% and is dominated by 2nd and 3rd harmonics below 1 kHz, largely hidden by <b>auditory masking</b>. Research cited by Crinacle found THD figures fail to predict listener preference, though debate continues on whether distortion spectra subtly influence plastic timbre.</div></details>
-    <details class="faq"><summary>Do I need an expensive DAC/amp, and what is output impedance?</summary><div class="faq-a">For most IEMs, a <b>clean budget USB-C dongle DAC is plenty</b>. What matters is low noise floor, enough power for your headphones, and low <b>output impedance</b> (aim for source impedance &lt; 1/8 of the IEM's impedance so multi-BA crossovers don't tilt tonality).</div></details>
-    <details class="faq"><summary>Why does louder always sound "better" during comparisons?</summary><div class="faq-a"><b>Loudness bias &amp; ISO 226:</b> even a 1 dB difference makes the louder unit seem clearer and punchier, while turning volume down thins out perceived bass. Always volume-match carefully—or test it live in the <a href="#tools" data-open-ttab="bias">Loudness bias (ISO 226) lab</a>.</div></details>
-    <details class="faq"><summary>Is Bluetooth always worse than wired?</summary><div class="faq-a">Quality hinges on the <b>codec</b>, DSP tuning, and acoustic build—not just the wire. Wired gives zero latency and consistent fidelity, while modern Bluetooth sounds great for casual listening. Note that <a href="#multipoint">multipoint</a> can limit high-bitrate codecs like LDAC.</div></details>
-    <details class="faq"><summary>What is genuinely worth paying extra for?</summary><div class="faq-a"><b>Comfort and build materials</b>, detachable cables, quality <b>ear tips</b>, passive isolation or <b>ANC</b>, mic clarity, warranty, and tight <b>channel matching</b>. Daily ergonomics shape enjoyment just as much as sound.</div></details>
-    </div>
-    <div>
-      <p class="lab-t" style="margin-bottom:10px">General tendencies</p>
-      <div class="tw"><table>
-        <thead><tr><th>Aspect</th><th>Budget</th><th>High-end</th></tr></thead>
-        <tbody>
-          <tr><td>Transients</td><td>Often duller or smeared</td><td>Cleaner and better controlled</td></tr>
-          <tr><td>Bass control</td><td>More prone to linger</td><td>Tighter stop and punch</td></tr>
-          <tr><td>Detail &amp; separation</td><td>Blurs in dense tracks</td><td>Cleaner distinct layers</td></tr>
-          <tr><td>Tuning</td><td>Often V-shaped for instant excitement</td><td>More varied, still preference-driven</td></tr>
-          <tr><td>Coherence</td><td>Single driver or simpler layout</td><td>Refined crossovers (when done well)</td></tr>
-          <tr><td>Unit variance</td><td>Can vary unit to unit</td><td>Tighter QC matching</td></tr>
-          <tr><td>Materials &amp; extras</td><td>Basic</td><td>More durable and complete</td></tr>
-        </tbody></table></div>
-      <p class="hint" style="margin-top:10px">These are broad tendencies, not rules—great budget gems and disappointing flagships both exist.</p>
-    </div>
+  <p class="lab-t price-h">What you gain as price rises</p>
+  <div class="price-grid">
+    <article class="price-card">
+      <h3>Budget</h3>
+      <p class="price-note">Entry point</p>
+      <ul>
+        <li><b>Transients</b>Often duller or smeared</li>
+        <li><b>Bass control</b>More prone to linger</li>
+        <li><b>Detail &amp; separation</b>Blurs in dense tracks</li>
+        <li><b>Imaging</b>Looser positioning</li>
+        <li><b>Coherence</b>Single driver or simpler layout</li>
+        <li><b>Tuning</b>Often V-shaped for instant excitement; a well-tuned set can beat pricier gear tuned poorly</li>
+        <li><b>Unit variance</b>Can vary unit to unit</li>
+        <li><b>Materials &amp; extras</b>Basic</li>
+      </ul>
+    </article>
+    <article class="price-card">
+      <h3>Solid mid-tier</h3>
+      <p class="price-note">Biggest leap from ultra-budget</p>
+      <ul>
+        <li><b>Transients</b>Cleaner and better controlled</li>
+        <li><b>Bass control</b>Tighter stop</li>
+        <li><b>Detail &amp; separation</b>Cleaner distinct layers</li>
+        <li><b>Imaging</b>Tighter</li>
+        <li><b>Coherence</b>Simpler crossovers</li>
+        <li><b>Tuning</b>More varied, still preference-driven</li>
+        <li><b>Unit variance</b>More consistent</li>
+        <li><b>Materials &amp; extras</b>Better build</li>
+      </ul>
+    </article>
+    <article class="price-card">
+      <h3>High-end</h3>
+      <p class="price-note">Diminishing returns are steep; preference dominates</p>
+      <ul>
+        <li><b>Transients</b>Cleanest and best controlled</li>
+        <li><b>Bass control</b>Tighter stop and punch</li>
+        <li><b>Detail &amp; separation</b>Cleanest distinct layers</li>
+        <li><b>Imaging</b>Tighter positional accuracy</li>
+        <li><b>Coherence</b>Refined crossovers (when done well)</li>
+        <li><b>Tuning</b>More varied, still preference-driven</li>
+        <li><b>Unit variance</b>Tighter QC matching</li>
+        <li><b>Materials &amp; extras</b>More durable and complete</li>
+      </ul>
+    </article>
   </div>
+  <p class="hint price-hint">Broad tendencies, not rules: great budget gems and disappointing flagships both exist.</p>
+  <p class="lab-t price-h">What price does not decide</p>
+  <div class="tw"><table class="price-tbl">
+    <thead><tr><th>Question</th><th>Short answer</th></tr></thead>
+    <tbody>
+      <tr><td>What separates the tiers?</td><td>Mostly technicality: cleaner transients, better separation, tighter imaging, smoother multi-driver coherence, plus tighter unit-to-unit QC matching. Tonality depends mostly on tuning, so an affordable well-tuned set can outperform pricey gear tuned poorly.</td></tr>
+      <tr><td>Is more expensive always better?</td><td>No. The biggest leap is from ultra-budget to solid mid-tier; beyond that, diminishing returns hit steeply and personal preference dominates.</td></tr>
+      <tr><td>Do THD specs decide sound quality?</td><td>Usually no. Modern THD stays under 1%, dominated by 2nd and 3rd harmonics below 1 kHz and largely hidden by auditory masking. Research cited by Crinacle found THD fails to predict listener preference, though debate continues on distortion spectra subtly influencing plastic timbre.</td></tr>
+      <tr><td>Need an expensive DAC/amp?</td><td>No: a clean budget USB-C dongle DAC is plenty. Prioritize a low noise floor, enough power, and low output impedance (source &lt; 1/8 of IEM impedance, so multi-BA crossovers don't tilt tonality).</td></tr>
+      <tr><td>Why does louder sound better?</td><td>Loudness bias and ISO 226: even 1 dB makes the louder unit seem clearer and punchier, while lower volume thins perceived bass. Volume-match carefully—or test it in the <a href="#tools" data-open-ttab="bias">Loudness bias (ISO 226) lab</a>.</td></tr>
+      <tr><td>Is Bluetooth always worse?</td><td>No. Quality hinges on the codec, DSP tuning, and acoustic build—not just the wire. Wired gives zero latency and consistent fidelity; modern Bluetooth sounds great for casual listening. Note that <a href="#multipoint">multipoint</a> can limit high-bitrate codecs like LDAC.</td></tr>
+      <tr><td>Worth paying extra for?</td><td>Comfort and build materials, detachable cables, quality ear tips, passive isolation or ANC, mic clarity, warranty, and tight channel matching. Daily ergonomics shape enjoyment just as much as sound.</td></tr>
+    </tbody></table></div>
 </section>
 
 <!-- ===== TEST TOOLS ===== -->
@@ -571,6 +644,7 @@
       <button type="button" role="tab" aria-selected="false" data-ttab="bias" id="ttab-bias" aria-controls="labBias">Loudness bias · ISO 226</button>
     </div>
     <div class="lab" id="labSweep" role="tabpanel" aria-labelledby="ttab-sweep">
+      <p class="lab-challenge"><span class="lc-k">Try this</span> Jump to 40 Hz, then 120 Hz, and compare bass solidity for seal.</p>
       <p class="lab-t">Tone sweep &amp; IEM seal check</p>
       <canvas id="plotSweep" class="plot s" role="img" aria-label="Test tone position on frequency graph"></canvas>
       <div class="chips" id="swJumps" role="group" aria-label="Quick test frequencies">
@@ -584,6 +658,7 @@
       <p class="hint live-readout notice-inline" id="swInfo" aria-live="polite">Start at very low volume. For IEM seal check, 40 Hz should feel nearly as solid as 120 Hz—if it drops off sharply, try larger ear tips.</p>
     </div>
     <div class="lab tab-hidden" id="labChan" role="tabpanel" aria-labelledby="ttab-chan">
+      <p class="lab-challenge"><span class="lc-k">Try this</span> Press Center, then Inverted phase, and hear the image turn wide and hollow.</p>
       <p class="lab-t">Left, right, and phase check</p>
       <div class="chips" id="chanBtns">
         <button class="btn" data-c="L">Left</button><button class="btn" data-c="C">Center</button><button class="btn" data-c="R">Right</button><button class="btn" data-c="P">Inverted phase</button>
@@ -592,6 +667,7 @@
       <p class="hint">Plays three short pink-noise bursts. <b>Center</b> should lock dead-center inside your head. <b>Inverted phase</b> flips the right channel's polarity so the image feels wide and hollow. If "Center" sounds like that, check your cable polarity or earpieces.</p>
     </div>
     <div class="lab tab-hidden" id="labBias" role="tabpanel" aria-labelledby="ttab-bias">
+      <p class="lab-challenge"><span class="lc-k">Try this</span> Switch loudness offsets and hear how +1.5 dB seems clearer.</p>
       <p class="lab-t">Loudness bias &amp; equal-loudness contours (ISO 226)</p>
       <canvas id="cvIso" class="plot s" role="img" aria-label="Simplified ISO 226 equal-loudness contours across 20 Hz to 20 kHz"></canvas>
       <div class="chips" id="biasModes" role="group" aria-label="Select loudness offset"></div>
@@ -599,6 +675,8 @@
     </div>
   </div>
   <div class="prose">
+    <p class="tldr">Seal, insertion depth, source impedance, codec, and volume change the sound as much as the driver. Check them before blaming the IEM.</p>
+    <details class="prose-more"><summary>Why? Read the theory</summary>
       <h3>Non-driver factors that change the sound</h3>
       <ul>
         <li><b>Ear tips.</b> Tip size and material determine seal, and seal determines bass. Try alternate sizes before judging an IEM as thin.</li>
@@ -608,6 +686,7 @@
         <li><b>Your own ears.</b> Ear-canal geometry shifts 2–5 kHz resonances—one reason the exact same IEM sounds shouty to one listener and balanced to another.</li>
         <li><b>Volume &amp; ISO 226.</b> Turning volume down reduces bass sensitivity fastest; always volume-match carefully before comparing gear.</li>
       </ul>
+    </details>
   </div>
 </section>
 
@@ -616,7 +695,7 @@
   <div class="sec-head">
     <p class="eyebrow">Test tools</p>
     <h2>Listening checklist &amp; A/B comparison</h2>
-    <p class="lead">Evaluate your gear criterion by criterion, save snapshots locally, copy a formatted summary, or compare two devices side by side.</p>
+    <p class="lead">Evaluate gear criterion by criterion, save snapshots, and compare two devices side by side.</p>
   </div>
   <div class="ck-layout">
     <div class="lab">
@@ -648,7 +727,7 @@
   <div class="sec-head">
     <p class="eyebrow">Summary</p>
     <h2>All terms in one table</h2>
-    <p class="lead">Grouped into <b>Tonality</b>, <b>Technicality</b>, and <b>Overlap</b> (timbre, warmth, texture). Detail and clarity appear in the frequency map, though true resolution belongs to technicality (low distortion and fast drivers) rather than treble brightness alone.</p>
+    <p class="lead">Terms grouped by Tonality, Technicality, and Overlap; true resolution belongs to technicality, not treble brightness.</p>
   </div>
   <div class="gl-bar">
     <div class="field"><label for="glSearch">Search terms</label><input type="search" id="glSearch" placeholder="For example: sibilance or 4 kHz"></div>
