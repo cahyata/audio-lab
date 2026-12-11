@@ -1,50 +1,50 @@
-# Lab Audio IEM
+# Audio Lab for IEMs & Headsets
 
-Lab dengar interaktif untuk IEM dan headset: teori singkat dan percobaan suara untuk istilah seperti muddy, boxy, shouty, piercing, soundstage, separation, koheren, open-back, dan multipoint. Semua efek dibuat dengan Web Audio API di browser.
+An interactive listening lab for IEMs and headphones: concise acoustic theory paired with real-time Web Audio experiments for tonal terms (muddy, boxy, shouty, piercing, sibilance, bass tuck, air), technicalities (soundstage, separation, coherence, minimum-phase transients), enclosure acoustics (open/closed-back/ANC), modern IEM drivers (DD, BA, planar, EST, BCD, PZT, xMEMS), and calibration tools (tone sweep, IEM seal check, ISO 226 loudness bias, L/R/phase check). All processing runs locally in the browser via the Web Audio API.
 
-## Menjalankan
+## Running Locally
 
-Halaman memuat file lagu lewat `fetch`, jadi harus dibuka lewat server, bukan klik dua kali `index.html`.
+The page loads the built-in demo track via `fetch`, so serve it over HTTP rather than opening `index.html` directly from `file://`.
 
 ```bash
-python -m http.server 8000
+python -m http.server 8765
 ```
 
-Lalu buka `http://localhost:8000/` (pakai `http://`, bukan `https://`).
+Then open `http://localhost:8765/` (use `http://`, not `https://`).
 
-## Tes otomatis
+## Automated Tests
 
-Buka `http://localhost:8000/tests.html`. Halaman itu memuat aplikasi di iframe tersembunyi lalu menjalankan tes terhadap fungsi aslinya: kurva EQ, crossover, level campuran lagu sintetis, pemilihan sumber lagu, konsistensi langkah belajar, keutuhan DOM, dan tautan. Hasilnya tampil sebagai daftar lolos atau gagal.
+Open `http://localhost:8765/tests.html`. It loads the application inside a hidden same-origin iframe and tests the live functions: EQ curves, crossover alignment, synth track mix levels, source selection priority, A/B bypass & ANC parameters, modern drivers & tonal presets, guided course consistency, DOM integrity, and anchor links.
 
-## Struktur
+## Structure
 
-| File | Isi |
+| File | Contents |
 | --- | --- |
-| `index.html` | Markup semua bagian |
-| `style.css` | Seluruh gaya, dengan token warna terang dan gelap |
-| `js/01-core.js` | Fungsi bantu, tema, dan state bersama (`P`) |
-| `js/02-audio.js` | Graf audio, sintesis lagu, penjadwal, pemilihan sumber lagu |
-| `js/03-plot.js` | Grafik frekuensi (`FreqPlot`) dan respons filter bayangan |
-| `js/04-transport.js` | Pemutar bawah, lagu bawaan, lagu sendiri, posisi lagu |
-| `js/05-tonality.js` | Peta frekuensi, vokal, timbre |
-| `js/06-technicality.js` | Punch, ruang, open/closed, driver, koheren, multipoint |
-| `js/07-tools.js` | Sapuan nada, tes kiri-kanan, lembar uji, tabel istilah |
-| `js/08-course.js` | Mode belajar bertahap |
-| `js/09-ui.js` | Sidebar, scroll-spy, tautan `#bagian` tanpa mengubah URL |
+| `index.html` | Workspace shell markup, lab views, segmented tabs, and transport bar |
+| `style.css` | Light/dark theme tokens, Workspace App Shell layout, split-pane labs, and transport bar |
+| `js/01-core.js` | Helpers, persistent theme toggle, and shared state (`P`) |
+| `js/02-audio.js` | Audio graph (including `G.bias` & split noise rumble/mid paths), multi-track synth engine, Web Worker scheduler, and `pickSource()` |
+| `js/03-plot.js` | Frequency plot (`FreqPlot`) with hover crosshair/dB readout and shadow filter responses |
+| `js/04-transport.js` | Bottom transport bar, A/B Bypass (`P.bypass`), source switcher, drag-and-drop audio, and seek |
+| `js/05-tonality.js` | Frequency map (`TERMS`), vocals lab (`Vox`), and interactive drag-bar timbre lab (`Tim`) |
+| `js/06-technicality.js` | Tabbed Punch & Transients, click-to-mute Soundstage, Open/Closed/ANC, 7 Driver types, Coherence, and Multipoint |
+| `js/07-tools.js` | Tone sweep & IEM seal check, L/R/phase check, ISO 226 Loudness Bias lab, listening checklist, and filterable glossary (`GL`) |
+| `js/08-course.js` | Fullscreen 10-step guided course |
+| `js/09-ui.js` | Workspace router (`wsOpen`), sidebar quick search, lab focus mode, keyboard shortcuts, and audio status |
 
-Skrip dimuat berurutan sebagai skrip biasa dan berbagi satu lingkup global, jadi urutan di `index.html` penting.
+Scripts load sequentially as classic `<script>` tags and share a single global scope, so load order in `index.html` matters.
 
-### Cara kerja audio
+### How the Audio Graph Works
 
-- Satu graf: bus tiap instrumen, lalu pembagi crossover, lalu EQ 9 band, lalu penyaring tipe cup, lalu pembatas.
-- Satu pemilik demo pada satu waktu (`P.owner`): EQ, ruang, open/closed, atau koheren. `engage()` mengembalikan pengaturan pemilik lain ke netral.
-- Sumber lagu (`pickSource()`): lab ruang selalu memakai lagu sintetis agar instrumen bisa digeser. Lab lain memakai lagu sendiri, lalu rekaman bawaan, lalu lagu sintetis bila file tidak ada.
-- Penjadwal lagu sintetis memakai Web Worker sebagai pencatat waktu supaya tidak tersendat saat tab berada di latar belakang.
+- Single chain: per-instrument buses → crossover splitter → 9-band EQ → cup enclosure shelf → loudness bias gain (`G.bias`) → master limiter (`G.lim`).
+- One active demo owner at a time (`P.owner`): EQ (`eq`), stage (`stage`), open/closed/ANC (`enc`), coherence (`xo`), or loudness bias (`bias`). `engage()` resets other owners back to neutral.
+- Source priority (`pickSource()`): the stage lab always uses the multi-track synth so instruments can pan and mute independently; other labs prefer a user-loaded track, then the built-in recording, and fall back to synth if unavailable.
+- The synth scheduler ticks inside a Web Worker so playback stays steady even when the browser tab is backgrounded.
 
-## Sumber konsep
+## Conceptual Source
 
-Pembagian **tonality**, **technicality**, dan **irisan** (timbre, hangat, tekstur), serta kerangka transient (attack dan decay), dirangkum dengan kata-kata sendiri dari ["The Tonal-Technical Dichotomy: The IEF Evaluation System"](https://crinacle.com/2021/06/04/the-tonal-technical-dichotomy-the-ief-evaluation-system/) oleh Crinacle (In-Ear Fidelity, 2021). Penulisnya menyebut bagian technicality sebagai pengamatan pribadi yang belum diteliti secara ilmiah, dan halaman ini mencantumkan catatan yang sama. Tanya jawab tentang distorsi (THD) mengikuti argumen artikel itu sekaligus mencatat bahwa tidak semua orang sependapat.
+The **tonality**, **technicality**, and **overlap** (timbre, warmth, texture) division, along with the transient (attack/decay) framing, is summarized in plain words from ["The Tonal-Technical Dichotomy: The IEF Evaluation System"](https://crinacle.com/2021/06/04/the-tonal-technical-dichotomy-the-ief-evaluation-system/) by Crinacle (In-Ear Fidelity, 2021), complemented with modern minimum-phase acoustics, B&K 5128 / JM-1 target discussions, Harman preference research by Dr. Sean Olive, and ISO 226 equal-loudness contours.
 
-## Lagu bawaan
+## Built-in Demo Track
 
-“Two-Timing Lady” oleh Dazie Mae, lisensi [CC BY-NC-SA 3.0 US](https://creativecommons.org/licenses/by-nc-sa/3.0/us/). Penggunaan harus non-komersial, dengan atribusi, dan file lagunya tidak boleh diubah lalu disebarkan. Jika file `Dazie Mae - Two-Timing Lady.mp3` tidak ada, halaman memakai lagu sintetis.
+“Two-Timing Lady” by Dazie Mae, licensed under [CC BY-NC-SA 3.0 US](https://creativecommons.org/licenses/by-nc-sa/3.0/us/). Non-commercial use with attribution; the audio file must remain unmodified. If `Dazie Mae - Two-Timing Lady.mp3` is missing, the lab falls back to the built-in multi-track synth.
