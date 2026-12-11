@@ -81,29 +81,48 @@
 <main id="mainContent">
 <h1 class="sr-only" id="wsHeading" tabindex="-1" hidden>Audio Lab for IEMs &amp; Headsets</h1>
 <header class="hero ws-view" id="home">
-  <div class="hero-main">
-    <div class="hero-brand">
-      <img class="hero-logo" src="favicon.png" alt="Audio Lab logo" width="64" height="64">
-      <div>
-        <h1 tabindex="-1">Audio Lab<span>for IEMs and headsets</span></h1>
+  <div class="home-grid">
+    <div class="home-main">
+      <div class="hero-brand">
+        <img class="hero-logo" src="favicon.png" alt="Audio Lab logo" width="44" height="44">
+        <h1 tabindex="-1">Hear what the graph means.<span>Audio Lab for IEMs and headsets</span></h1>
       </div>
+      <p class="lead">Every term below is a curve you can play. Pick a term, then switch between A (flat, blue) and B (processed, red) to hear what it does.</p>
+      <figure class="fig-plate" id="homeFig">
+        <figcaption class="fig-cap"><span class="fig-n">Fig. 1</span><span class="fig-t">Frequency response, current preset: <b id="homeFigTerm">Flat</b></span><span class="fig-zone num" id="homeFigZone"></span></figcaption>
+        <div class="fig-body"><canvas id="plotHome" role="img" aria-label="Frequency response of the current preset"></canvas></div>
+        <div class="fig-foot">
+          <div class="fig-terms" id="homeTerms" role="group" aria-label="Try a term"></div>
+          <div class="fig-actions">
+            <button class="btn primary" id="heroPlay" aria-pressed="false">Play demo track</button>
+            <div class="fig-ab" role="group" aria-label="Compare A and B">
+              <button class="btn fig-a" id="homeA" type="button" aria-pressed="false" disabled><b>A</b> Flat</button>
+              <button class="btn fig-b" id="homeB" type="button" aria-pressed="false" disabled><b>B</b> Processed</button>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <p class="notice"><b>Start at low volume:</b> some demos boost treble or bass. <span class="song-credit" hidden>Built-in track: Dazie Mae, “Two-Timing Lady”. </span>You can also load your own audio locally via the <b>Source</b> menu in the bottom player bar.</p>
     </div>
-    <p class="lead">Muddy, boxy, shouty, piercing, soundstage, separation, coherence. Each term comes with a concise explanation and an interactive experiment you can hear right away.</p>
-    <div class="hero-actions">
-      <button class="btn primary" id="heroPlay" aria-pressed="false">Play demo track</button>
-      <button class="btn" id="heroStart">Start 10-step guided course</button>
-    </div>
-    <p class="notice"><b>Start at low volume:</b> some demos boost treble or bass. <span class="song-credit" hidden>Built-in track: Dazie Mae, “Two-Timing Lady”. </span>You can also load your own audio locally via the <b>Source</b> menu in the bottom player bar.</p>
-    <div class="quick-paths" aria-label="Quick entry points">
-      <a href="#map"><strong>Frequency Map</strong><span>Hear muddy, boxy, shouty, piercing, and sibilance side by side.</span></a>
-      <a href="#quiz"><strong>Ear Training Quiz</strong><span>Identify mystery EQ problems by ear with A/B Flat compare.</span></a>
-      <a href="#stage"><strong>Soundstage &amp; Stage</strong><span>Compare stage width, depth, and instrument separation.</span></a>
-      <a href="#tools"><strong>Test Your Gear</strong><span>20 Hz–20 kHz sweep, IEM seal check, ISO 226 bias, and checklist.</span></a>
-    </div>
-  </div>
-  <div class="cats">
-    <a href="#tonality"><strong>Tonality</strong><span>Tonal color and frequency balance. Judged by preference: muddy, boxy, shouty, piercing, warm, vocals.</span></a>
-    <a href="#technicality"><strong>Technicality</strong><span>Hard-to-measure capabilities: transients, imaging, separation, plus hardware factors: drivers, cups, coherence, multipoint.</span></a>
+    <aside class="home-side" aria-labelledby="homeIdxH">
+      <h2 class="side-h" id="homeIdxH">Figures in this lab</h2>
+      <ol class="fig-index">
+        <li><a href="#map"><span class="fi-n num">1</span><span class="fi-t">Frequency map</span><span class="fi-s">Muddy, boxy, shouty, piercing</span></a></li>
+        <li><a href="#vocals"><span class="fi-n num">2</span><span class="fi-t">Vocals</span><span class="fi-s">Male and female voice by band</span></a></li>
+        <li><a href="#timbre"><span class="fi-n num">3</span><span class="fi-t">Timbre</span><span class="fi-s">Harmonics you can draw</span></a></li>
+        <li><a href="#punch"><span class="fi-n num">4</span><span class="fi-t">Punch and transients</span><span class="fi-s">Attack and decay</span></a></li>
+        <li><a href="#stage"><span class="fi-n num">5</span><span class="fi-t">Soundstage and separation</span><span class="fi-s">Width, depth, imaging</span></a></li>
+        <li><a href="#driver"><span class="fi-n num">6</span><span class="fi-t">Drivers</span><span class="fi-s">DD, BA, planar, EST and more</span></a></li>
+        <li><a href="#coherence"><span class="fi-n num">7</span><span class="fi-t">Coherence</span><span class="fi-s">Two drivers, one crossover</span></a></li>
+        <li><a href="#tools"><span class="fi-n num">8</span><span class="fi-t">Test your gear</span><span class="fi-s">Sweep, seal, left/right, ISO 226</span></a></li>
+      </ol>
+      <p class="side-more">Overviews: <a href="#tonality">Tonality</a> · <a href="#technicality">Technicality</a> · <a href="#quiz">Ear training quiz</a> · <a href="#glossary">Glossary</a></p>
+      <div class="home-course">
+        <h2 class="side-h">New to IEMs?</h2>
+        <p>Ten short steps, from checking your gear to testing it by ear.</p>
+        <button class="btn" id="heroStart">Start 10-step guided course</button>
+      </div>
+    </aside>
   </div>
   <footer class="home-foot"><span class="song-credit" hidden>Demo track: “Two-Timing Lady” by Dazie Mae, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/us/" target="_blank" rel="noopener">CC BY-NC-SA 3.0 US</a>. Used unmodified for non-commercial educational purposes. </span>The tonality/technicality framework is summarized in plain words from <a href="https://crinacle.com/2021/06/04/the-tonal-technical-dichotomy-the-ief-evaluation-system/" target="_blank" rel="noopener">“The Tonal-Technical Dichotomy”</a> by Crinacle (In-Ear Fidelity, 2021). Effects and simulations use the Web Audio API and are learning approximations. Ear anatomy, fit, and playback gear vary from person to person, so trust your own ears and keep listening volume safe.</footer>
 </header>

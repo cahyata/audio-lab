@@ -87,6 +87,7 @@ function syncTransport(){
     b.setAttribute('aria-pressed',String(!P.mute[b.dataset.mute]));
   });
   $('#seekBox').hidden=src==='synth';
+  if(typeof homeSync==='function')homeSync();
 
   const lbl=src==='user'?(Song.name?Song.name.slice(0,18):'Your track'):src==='real'?'Built-in track':(P.owner==='stage'?'Synth (Stage Lab)':'Synth');
   $('#tSrcLbl').textContent=lbl;

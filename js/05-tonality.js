@@ -87,6 +87,46 @@ TERM_GROUPS.forEach(([grp,keys])=>{
   box.appendChild(lbl);box.appendChild(row);termChips.appendChild(box);
 });
 
+/* Home Fig. 1: the frequency-map EQ curve, playable from the landing view */
+const HOME_TERMS=['muddy','boxy','shouty','piercing','sibilance','warm','vshape','tuck'];
+const plotHome=$('#plotHome')?new FreqPlot($('#plotHome'),{range:[-12,12],step:6,curve:eqCurve,hi:[]}):null;
+if(plotHome){
+  HOME_TERMS.forEach(k=>{
+    const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=k;b.setAttribute('aria-pressed','false');
+    b.innerHTML=TERMS[k].name+(TERM_SHORT[k]?' <small>'+TERM_SHORT[k]+'</small>':'');
+    b.addEventListener('click',()=>{
+      engage('eq');P.eq=[...TERMS[k].eq];commit();
+      if(!playing())startTrack();
+      if(typeof coursePing==='function'){
+        coursePing('eq:any');coursePing('eq:'+k);
+        if(k==='vshape')coursePing('eq:vshape_dull');
+        if(k==='warm'||k==='muddy')coursePing('eq:warm_muddy');
+      }
+    });
+    $('#homeTerms').appendChild(b);
+  });
+  const homeAB=toA=>{
+    if(P.owner!=='eq')return;
+    if(!!P.bypass!==toA)toggleBypass();
+    if(!playing())startTrack();
+  };
+  $('#homeA').addEventListener('click',()=>homeAB(true));
+  $('#homeB').addEventListener('click',()=>homeAB(false));
+}
+function homeSync(){
+  if(!plotHome)return;
+  const eqOn=P.owner==='eq',k=eqOn?matchTerm():null,t=k?TERMS[k]:null,byp=eqOn&&!!P.bypass;
+  plotHome.o.hi=t?t.hi:[];
+  $('#homeFigTerm').textContent=!eqOn?'Flat':t?t.name:'Custom EQ';
+  $('#homeFigTerm').classList.toggle('is-flat',!eqOn||k==='flat');
+  $('#homeFigZone').textContent=t&&k!=='flat'?t.zone:'';
+  $$('#homeTerms .chip').forEach(b=>b.setAttribute('aria-pressed',String(eqOn&&b.dataset.k===k)));
+  const a=$('#homeA'),b=$('#homeB');
+  a.disabled=b.disabled=!eqOn;
+  a.setAttribute('aria-pressed',String(byp));
+  b.setAttribute('aria-pressed',String(eqOn&&!byp));
+}
+
 const eqBank=$('#eqBank');
 EQ_BANDS.forEach((b,i)=>{
   const col=document.createElement('div');col.className='eqcol';
