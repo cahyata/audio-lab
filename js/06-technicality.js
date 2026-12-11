@@ -45,7 +45,13 @@ function kSync(){
 $('#kClick').addEventListener('input',e=>{KP.click=e.target.value/100;kSync()});
 $('#kF').addEventListener('input',e=>{KP.f=+e.target.value;kSync()});
 $('#kD').addEventListener('input',e=>{KP.decay=e.target.value/1000;kSync()});
-$('#kickHit').addEventListener('click',()=>{claim('kick');ensureAudio();kickVoice(ctx,G.util,ctx.currentTime+.02,KP,.9);busy.add('kickhit');setTimeout(()=>busy.delete('kickhit'),900)});
+function flashHit(el){
+  if(!el)return;
+  const prev=el._hitTimer;if(prev)clearTimeout(prev);
+  el.classList.add('is-hit');
+  el._hitTimer=setTimeout(()=>{el.classList.remove('is-hit');el._hitTimer=null},600);
+}
+$('#kickHit').addEventListener('click',()=>{flashHit($('#kickHit'));claim('kick');ensureAudio();kickVoice(ctx,G.util,ctx.currentTime+.02,KP,.9);busy.add('kickhit');setTimeout(()=>busy.delete('kickhit'),900)});
 const kLoop=new Sched(60/96/4,(i,t,D)=>{
   const s=i%16;
   if(s===0||s===6||s===8)kickVoice(ctx,D.kick,t,KP,.9);
@@ -119,7 +125,7 @@ function trSync(){
 $('#trA').addEventListener('input',e=>{TR.a=+e.target.value;trSync()});
 $('#trD').addEventListener('input',e=>{TR.d=+e.target.value;trSync()});
 $('#trR').addEventListener('input',e=>{TR.r=+e.target.value;trSync()});
-$('#trPlay').addEventListener('click',()=>{claim('tr');ensureAudio();trTrio(ctx,G.util,ctx.currentTime+.03);busy.add('trhit');setTimeout(()=>busy.delete('trhit'),2200)});
+$('#trPlay').addEventListener('click',()=>{flashHit($('#trPlay'));claim('tr');ensureAudio();trTrio(ctx,G.util,ctx.currentTime+.03);busy.add('trhit');setTimeout(()=>busy.delete('trhit'),2200)});
 const trLoop=new Sched(TR_GAP,(i,t,D)=>{const s=i%12;if(s<3)trVoice(ctx,D.kick,t,TR,TR_NOTES[s])},'util','trloop');
 function trLoopStop(){if(trLoop.on){trLoop.stop();$('#trLoop').setAttribute('aria-pressed','false');$('#trLoop').textContent='Repeat';if(typeof syncNavStatus==='function')syncNavStatus()}}
 stoppers.set('trloop',trLoopStop);
@@ -132,8 +138,10 @@ $$('#punchTabs [data-ptab]').forEach(btn=>btn.addEventListener('click',()=>{
   $$('#punchTabs [data-ptab]').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));
   $('#labKick').classList.toggle('tab-hidden',tab!=='kick');
   $('#labTr').classList.toggle('tab-hidden',tab!=='tr');
+  if(typeof syncTablistRoving==='function')syncTablistRoving($('#punchTabs'));
   if(typeof refreshPlots==='function')refreshPlots();
 }));
+if(typeof bindTablist==='function')bindTablist($('#punchTabs'),btn=>btn.click());
 
 /* ================= SOUNDSTAGE ================= */
 const SPRE={
@@ -151,7 +159,7 @@ const stageSvg=$('#stageMap');
   let h='<ellipse cx="200" cy="232" rx="16" ry="13" fill="var(--panel2)" stroke="var(--ink)" stroke-width="1.6"/><rect x="180" y="226" width="5" height="12" rx="2" fill="var(--ink)"/><rect x="215" y="226" width="5" height="12" rx="2" fill="var(--ink)"/>';
   h+='<path d="M200 214 L200 214" stroke="var(--ink)"/><text x="200" y="22" text-anchor="middle" class="sv-t">front</text>';
   [70,120,170].forEach(r=>{h+='<path d="M'+(200-r*1.35)+' 232 A'+r*1.35+' '+r+' 0 0 1 '+(200+r*1.35)+' 232" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 5"/>'});
-  SRC.forEach(s=>{h+='<g id="sg-'+s[1]+'" data-mute-grp="'+s[4]+'" tabindex="0" role="button" aria-label="Toggle '+s[0]+' mute"><circle class="halo" r="8" fill="var(--accent-soft)"/><circle class="dot" r="7" fill="var(--accent)"/><text class="lbl" text-anchor="middle" y="-13" fill="var(--ink)" style="font:600 10px var(--font-ui)">'+s[0]+'</text></g>'});
+  SRC.forEach(s=>{h+='<g id="sg-'+s[1]+'" data-mute-grp="'+s[4]+'" tabindex="0" role="button" aria-label="Toggle '+s[0]+' mute"><circle class="hit" r="22" fill="transparent"/><circle class="halo" r="8" fill="var(--accent-soft)"/><circle class="dot" r="7" fill="var(--accent)"/><text class="lbl" text-anchor="middle" y="-13" fill="var(--ink)" style="font:600 10px var(--font-ui)">'+s[0]+'</text></g>'});
   stageSvg.innerHTML=h;
 })();
 function toggleStageGrp(grp){
@@ -180,6 +188,9 @@ function syncStage(){
     const g=$('#sg-'+s[1]);
     const muted=!!P.mute[s[4]];
     g.classList.toggle('muted',muted);
+    g.setAttribute('aria-pressed',String(muted));
+    g.setAttribute('aria-label',s[0]+(muted?' (muted, press to unmute)':' (active, press to mute)'));
+    $('.lbl',g).textContent=muted?s[0]+' ×':s[0];
     const x=200+clamp(s[2]*st.spread,-1,1)*170,y=196-s[3]*95-st.depth*52;
     g.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');
     $('.halo',g).setAttribute('r',(8+(1-P.sep)*18).toFixed(1));
@@ -217,13 +228,13 @@ const DRV={
     minus:'Struggles to move enough air for deep physical sub-bass on its own. Multi-driver crossovers risk impedance swings and coherence dips.',
     char:'Crisp, articulate mids and treble with lean bass weight.'},
   planar:{name:'Planar magnetic',
-    svg:'<svg viewBox="0 0 340 180" role="img" aria-label="Planar magnetic cross-section"><g fill="var(--panel2)" stroke="var(--ink)" stroke-width="1.4"><rect x="40" y="36" width="24" height="26"/><rect x="82" y="36" width="24" height="26"/><rect x="124" y="36" width="24" height="26"/><rect x="166" y="36" width="24" height="26"/><rect x="208" y="36" width="24" height="26"/><rect x="40" y="118" width="24" height="26"/><rect x="82" y="118" width="24" height="26"/><rect x="124" y="118" width="24" height="26"/><rect x="166" y="118" width="24" height="26"/><rect x="208" y="118" width="24" height="26"/></g><path d="M36 90 Q60 82 84 90 T132 90 T180 90 T228 90 T252 90" stroke="var(--accent)" stroke-width="3" fill="none"/><path class="sv-sig" d="M144 74 V66 M140 70 L144 65 L148 70 M144 106 V114 M140 110 L144 115 L148 110"/>'+L(40,28,'magnet array')+L(40,164,'magnet array')+L(262,94,'thin diaphragm')+'</svg>',
+    svg:'<svg viewBox="0 0 380 180" role="img" aria-label="Planar magnetic cross-section"><g fill="var(--panel2)" stroke="var(--ink)" stroke-width="1.4"><rect x="40" y="36" width="24" height="26"/><rect x="82" y="36" width="24" height="26"/><rect x="124" y="36" width="24" height="26"/><rect x="166" y="36" width="24" height="26"/><rect x="208" y="36" width="24" height="26"/><rect x="40" y="118" width="24" height="26"/><rect x="82" y="118" width="24" height="26"/><rect x="124" y="118" width="24" height="26"/><rect x="166" y="118" width="24" height="26"/><rect x="208" y="118" width="24" height="26"/></g><path d="M36 90 Q60 82 84 90 T132 90 T180 90 T228 90 T252 90" stroke="var(--accent)" stroke-width="3" fill="none"/><path class="sv-sig" d="M144 74 V66 M140 70 L144 65 L148 70 M144 106 V114 M140 110 L144 115 L148 110"/>'+L(40,28,'magnet array')+L(40,164,'magnet array')+L(262,94,'thin diaphragm')+'</svg>',
     how:'<b>An ultra-thin flat film traced with conductive leads</b> suspended between magnet arrays. Magnetic force moves the entire surface uniformly.',
     plus:'Very low distortion, flat electrical impedance, and well-controlled bass extension.',
     minus:'Over-ear planars are often heavy and power-hungry; IEM planars can require dampening to tame upper-treble peaks.',
     char:'Clean, controlled bass and crisp upper-frequency resolution.'},
   est:{name:'EST / Electret',
-    svg:'<svg viewBox="0 0 340 180" role="img" aria-label="Electrostatic driver cross-section"><path d="M40 60 H250" stroke="var(--ink)" stroke-width="2.4" stroke-dasharray="8 5" fill="none"/><path d="M40 122 H250" stroke="var(--ink)" stroke-width="2.4" stroke-dasharray="8 5" fill="none"/><path d="M40 91 Q90 80 145 91 T250 91" stroke="var(--accent)" stroke-width="3" fill="none"/><path class="sv-sig" d="M274 74 V108 M268 82 L274 72 L280 82"/>'+L(40,50,'perforated stator')+L(40,142,'perforated stator')+L(40,172,'charged ultra-thin film')+L(262,128,'bias / transformer')+'</svg>',
+    svg:'<svg viewBox="0 0 400 180" role="img" aria-label="Electrostatic driver cross-section"><path d="M40 60 H250" stroke="var(--ink)" stroke-width="2.4" stroke-dasharray="8 5" fill="none"/><path d="M40 122 H250" stroke="var(--ink)" stroke-width="2.4" stroke-dasharray="8 5" fill="none"/><path d="M40 91 Q90 80 145 91 T250 91" stroke="var(--accent)" stroke-width="3" fill="none"/><path class="sv-sig" d="M274 74 V108 M268 82 L274 72 L280 82"/>'+L(40,50,'perforated stator')+L(40,142,'perforated stator')+L(40,172,'charged ultra-thin film')+L(262,128,'bias / transformer')+'</svg>',
     how:'<b>A featherweight charged film</b> sits between perforated stators. Full-size EST headphones need an external high-voltage energizer amp; modern IEMs use <b>electret EST</b> modules with a permanently charged membrane and tiny passive step-up transformers.',
     plus:'Minimal moving mass delivers silky, extended ultra-treble air with vanishingly low distortion.',
     minus:'Electret super-tweeters only work effectively in high treble (requiring tribrid crossovers) and can be sensitive to humidity.',
@@ -235,26 +246,29 @@ const DRV={
     minus:'Fit-dependent—requires snug shell-to-ear contact, and poorly damped units can buzz or color mids.',
     char:'Tactile physical bass texture and added spatial immersion.'},
   pzt:{name:'Piezoelectric (PZT)',
-    svg:'<svg viewBox="0 0 340 180" role="img" aria-label="Piezoelectric transducer diagram"><rect class="sv-fill" x="55" y="72" width="175" height="36" rx="4"/><path d="M55 90 Q142 64 230 90" stroke="var(--accent)" stroke-width="3" fill="none"/><path d="M55 90 Q142 116 230 90" stroke="var(--signal)" stroke-width="2" stroke-dasharray="4 4" fill="none"/><path class="sv-sig" d="M250 74 Q266 90 250 106 M262 64 Q282 90 262 116"/>'+L(55,54,'ceramic piezo plate')+L(55,140,'flexes under voltage')+L(250,140,'high-freq output')+'</svg>',
+    svg:'<svg viewBox="0 0 380 180" role="img" aria-label="Piezoelectric transducer diagram"><rect class="sv-fill" x="55" y="72" width="175" height="36" rx="4"/><path d="M55 90 Q142 64 230 90" stroke="var(--accent)" stroke-width="3" fill="none"/><path d="M55 90 Q142 116 230 90" stroke="var(--signal)" stroke-width="2" stroke-dasharray="4 4" fill="none"/><path class="sv-sig" d="M250 74 Q266 90 250 106 M262 64 Q282 90 262 116"/>'+L(55,54,'ceramic piezo plate')+L(55,140,'flexes under voltage')+L(250,140,'high-freq output')+'</svg>',
     how:'<b>A thin ceramic plate bends mechanically</b> when audio voltage is applied across it—requiring no magnet or voice coil.',
     plus:'Inexpensive, compact super-tweeter capable of crisp high-frequency shimmer in budget hybrids.',
     minus:'Can sound metallic, zingy, or harsh if acoustic damping and crossover integration are neglected.',
     char:'Crisp upper-treble energy; unforgiving if poorly tuned.'},
   xmems:{name:'xMEMS (Solid-state)',
-    svg:'<svg viewBox="0 0 340 180" role="img" aria-label="Silicon MEMS solid-state speaker"><rect class="sv-fill" x="50" y="54" width="180" height="72" rx="6"/><path class="sv-acc" d="M70 90 H210 L210 80 H70 Z"/><path class="sv-line" d="M90 54 V78 M140 54 V78 M190 54 V78"/><path class="sv-sig" d="M105 38 V22 M140 38 V22 M175 38 V22"/>'+L(52,150,'etched silicon wafer')+L(242,74,'piezo micro-membrane')+L(242,102,'uniform piston motion')+'</svg>',
+    svg:'<svg viewBox="0 0 400 180" role="img" aria-label="Silicon MEMS solid-state speaker"><rect class="sv-fill" x="50" y="54" width="180" height="72" rx="6"/><path class="sv-acc" d="M70 90 H210 L210 80 H70 Z"/><path class="sv-line" d="M90 54 V78 M140 54 V78 M190 54 V78"/><path class="sv-sig" d="M105 38 V22 M140 38 V22 M175 38 V22"/>'+L(52,150,'etched silicon wafer')+L(242,74,'piezo micro-membrane')+L(242,102,'uniform piston motion')+'</svg>',
     how:'<b>Semiconductor-etched silicon piezo membranes</b> move air like microscopic solid-state pistons—no voice coils, magnets, or hand-assembled paper cones.',
     plus:'Virtually zero unit-to-unit variance, ultra-low phase shift, and pinpoint upper-frequency transient accuracy.',
     minus:'Limited excursion for deep sub-bass (usually paired with a dynamic woofer) and needs dedicated bias/amp circuitry.',
     char:'Laser-sharp detail, unmatched channel matching, ultra-clean highs.'}
 };
 const drvTabs=$('#drvTabs');let drvCur='dd';
-Object.entries(DRV).forEach(([k,v])=>{const b=document.createElement('button');b.setAttribute('role','tab');b.dataset.k=k;b.textContent=v.name;b.addEventListener('click',()=>{drvCur=k;drvRender();if(typeof coursePing==='function')coursePing('drv:switch')});drvTabs.appendChild(b)});
+Object.entries(DRV).forEach(([k,v])=>{const b=document.createElement('button');b.setAttribute('role','tab');b.id='drvTab-'+k;b.setAttribute('aria-controls','drvBody');b.dataset.k=k;b.textContent=v.name;b.addEventListener('click',()=>{drvCur=k;drvRender();if(typeof coursePing==='function')coursePing('drv:switch')});drvTabs.appendChild(b)});
 function drvRender(){
   const d=DRV[drvCur];
   $$('button',drvTabs).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===drvCur)));
+  $('#drvBody').setAttribute('aria-labelledby','drvTab-'+drvCur);
   $('#drvBody').innerHTML='<div>'+d.svg+'</div><dl><div><dt>How it works</dt><dd>'+d.how+'</dd></div><div><dt>Strengths</dt><dd>'+d.plus+'</dd></div><div><dt>Trade-offs</dt><dd>'+d.minus+'</dd></div><div><dt>Typical character</dt><dd>'+d.char+'</dd></div></dl>';
+  if(typeof syncTablistRoving==='function')syncTablistRoving(drvTabs);
 }
 drvRender();
+if(typeof bindTablist==='function')bindTablist(drvTabs,btn=>btn.click());
 
 /* ================= COHERENCE ================= */
 const XPRE={
@@ -289,6 +303,7 @@ function syncXo(){
   const cm=(x.delay/1000)*343*100;
   $('#xoInfo').innerHTML='A <b>'+fmt(x.delay,2)+' ms</b> offset equals roughly <b>'+fmt(cm,1)+' cm</b> of acoustic path difference. Deepest dip near crossover: <b>'+(dip>-1?'negligible':fmt(dip,0)+' dB')+'</b>. '+(dip<-6?'Vocals in this zone sound hollowed out or missing.':'Driver handoff is seamless.');
   drawXoTime();
+  if(typeof requestPlotDraw==='function')requestPlotDraw();
 }
 
 /* ================= MULTIPOINT ================= */
@@ -320,6 +335,11 @@ function renderMP(){
   $('#mpCodec').textContent=s==='phone'?'HFP / mSBC (call profile)':MP.mode==='multi'?'SBC or AAC (typical)':'AAC, aptX, or LDAC (device-dependent)';
   $$('#mpMode .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===MP.mode)));
   $('#mpSwitch').hidden=MP.mode!=='single';
+  const musicBtn=$('#mpActs [data-a="music"]');
+  if(musicBtn){musicBtn.setAttribute('aria-pressed',String(MP.music));musicBtn.textContent=MP.music?'Laptop: pause music':'Laptop: play music'}
+  const callBtn=$('#mpActs [data-a="call"]');if(callBtn)callBtn.disabled=MP.call!=='idle';
+  const answerBtn=$('#mpActs [data-a="answer"]');if(answerBtn)answerBtn.disabled=MP.call!=='ringing';
+  const hangupBtn=$('#mpActs [data-a="hangup"]');if(hangupBtn)hangupBtn.disabled=MP.call==='idle';
   $('#mpLog').innerHTML=MP.log.map(t=>'<li>'+t+'</li>').join('')||'<li>Trigger an event above to see how connection routing behaves.</li>';
 }
 function mpSetMode(m){

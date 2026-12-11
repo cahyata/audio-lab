@@ -51,10 +51,14 @@ STEPS.forEach((s,i)=>{
 });
 let moved=[];
 function mv(node,to){moved.push({node,parent:node.parentNode,next:node.nextSibling});to.appendChild(node)}
-function restore(){while(moved.length){const m=moved.pop();m.parent.insertBefore(m.node,m.next&&m.next.parentNode===m.parent?m.next:null)}}
+function restore(){
+  $$('.course-opt-hidden').forEach(el=>el.classList.remove('course-opt-hidden'));
+  while(moved.length){const m=moved.pop();m.parent.insertBefore(m.node,m.next&&m.next.parentNode===m.parent?m.next:null)}
+}
 function buildCourse(s){
   const L=$('#cLeft'),R=$('#cRight');
   L.textContent='';R.textContent='';
+  const lb=$('#labBias');if(St.step===0&&lb)lb.classList.add('course-opt-hidden');
   mv($('#stepCard'),L);
   const more=document.createElement('details');more.className='more';
   more.innerHTML='<summary>Read full explanation</summary>';
@@ -112,16 +116,24 @@ function stApply(){
   $$('.cb-dot',dots).forEach((b,i)=>{b.classList.toggle('cur',i===St.step);b.classList.toggle('done',!!St.done[i]&&i!==St.step);$('span',b).innerHTML=St.done[i]&&i!==St.step?CHECK.replace(/18/g,'12'):String(i+1);if(i===St.step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
   $('#cbTitle').textContent='Step '+(St.step+1)+' of '+STEPS.length+': '+s.s;
   $('#cbProg').style.width=((St.step+1)/STEPS.length*100)+'%';
+  const pb=$('.cb-prog');
+  if(pb){
+    pb.setAttribute('aria-valuemin','0');
+    pb.setAttribute('aria-valuemax',String(STEPS.length));
+    pb.setAttribute('aria-valuenow',String(St.step+1));
+    pb.setAttribute('aria-valuetext','Step '+(St.step+1)+' of '+STEPS.length+': '+s.s);
+  }
   const last=St.step===STEPS.length-1;
   $('#cbPrev').disabled=St.step===0;$('#cbNext').textContent=last?'Finish':'Next';
   const tDone=St.tasks[St.step]||Array(s.todo.length).fill(false);
   const doneCnt=tDone.filter(Boolean).length;
-  $('#stepCard').innerHTML='<div class="sc-head"><span class="meta">Step '+(St.step+1)+' of '+STEPS.length+', about '+s.min+' min</span><span class="todo-prog" id="scTaskProg">'+doneCnt+' / '+s.todo.length+' missions</span></div><h3>'+s.t+'</h3><p class="goal">'+s.goal+'</p><ol class="todo">'+s.todo.map((x,idx)=>'<li class="'+(tDone[idx]?'is-done':'')+'"><label class="todo-check"><input type="checkbox" data-ti="'+idx+'"'+(tDone[idx]?' checked':'')+'><span>'+x+'</span></label></li>').join('')+'</ol>';
+  $('#stepCard').innerHTML='<div class="sc-head"><span class="meta">Step '+(St.step+1)+' of '+STEPS.length+', about '+s.min+' min</span><span class="todo-prog" id="scTaskProg">'+doneCnt+' / '+s.todo.length+' missions</span></div><h2>'+s.t+'</h2><p class="goal">'+s.goal+'</p><ol class="todo">'+s.todo.map((x,idx)=>'<li class="'+(tDone[idx]?'is-done':'')+'"><label class="todo-check"><input type="checkbox" data-ti="'+idx+'"'+(tDone[idx]?' checked':'')+'><span>'+x+'</span></label></li>').join('')+'</ol>';
   $$('#stepCard input[data-ti]').forEach(cb=>cb.addEventListener('change',()=>{
     const idx=+cb.dataset.ti;St.tasks[St.step][idx]=cb.checked;stSave();syncStepTasks();
   }));
   $('#stepFoot').innerHTML='<button class="btn" id="sfPrev"'+(St.step===0?' disabled':'')+'>Back</button><span class="sf-mid">Step '+(St.step+1)+' of '+STEPS.length+'</span><button class="btn primary" id="sfNext">'+(last?'Finish guided course':'Next: step '+(St.step+2))+'</button>';
   $('#sfPrev').addEventListener('click',stPrev);$('#sfNext').addEventListener('click',stNext);
+  const wh=$('#wsHeading');if(wh){wh.hidden=false;wh.textContent='Guided course — Step '+(St.step+1)+': '+s.t;}
   buildCourse(s);sizes();syncStepTasks();
   if(typeof refreshPlots==='function')refreshPlots();
 }

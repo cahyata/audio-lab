@@ -10,6 +10,8 @@ function swSet(f){
   Sw.f=f;
   $('#swFO').textContent=(f>=1000?fmt(f/1000,2)+' kHz':Math.round(f)+' Hz')+' ('+zoneOf(f).toLowerCase()+')';
   plotSw.o.marks=[{f,label:f>=1000?fmt(f/1000,2)+' kHz':Math.round(f)+' Hz'}];
+  $$('#swJumps [data-f]').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(f-+b.dataset.f)<1.5)));
+  if(typeof requestPlotDraw==='function')requestPlotDraw();
   if(Sw.on){const t=ctx.currentTime;Sw.osc.frequency.setTargetAtTime(f,t,.02);Sw.g.gain.setTargetAtTime(swComp(f),t,.05)}
 }
 function swStart(auto){
@@ -19,6 +21,7 @@ function swStart(auto){
   Sw.osc.connect(Sw.g);Sw.g.connect(G.util);Sw.osc.start();Sw.on=true;busy.add('sw');
   Sw.auto=!!auto;Sw.t0=performance.now();if(auto)Sw.startV=0;
   swBtns();if(auto)swTick();
+  if(typeof startPlotLoop==='function')startPlotLoop();
 }
 function swTick(){
   if(!Sw.on||!Sw.auto)return;
@@ -61,6 +64,7 @@ function sealTick(){
   $('#swF').value=swVal(f);
   $('#swFO').textContent=f+' Hz ('+(f===40?'sub-bass seal':'mid-bass ref')+')';
   plotSw.o.marks=[{f,label:f+' Hz'}];
+  if(typeof requestPlotDraw==='function')requestPlotDraw();
 }
 function sealStart(){
   claim('seal');ensureAudio();
@@ -73,6 +77,7 @@ function sealStart(){
   $('#sealCheck').textContent='Stop seal check';
   if(typeof syncNavStatus==='function')syncNavStatus();
   if(typeof coursePing==='function')coursePing('tools:seal');
+  if(typeof startPlotLoop==='function')startPlotLoop();
 }
 function sealStop(){
   if(!Seal.on)return;
@@ -95,6 +100,8 @@ function pinkBuffer(c,sec){
   for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}
   return b;
 }
+let chanTimer=0;
+const CHAN_NAMES={L:'Left channel',C:'Center (in-phase)',R:'Right channel',P:'Inverted phase (right polarity flipped)'};
 function chanTest(kind){
   claim('chan');ensureAudio();
   const src=ctx.createBufferSource();src.buffer=pinkBuffer(ctx,.5);
@@ -111,7 +118,16 @@ function chanTest(kind){
   env.gain.setValueAtTime(0,t);
   [0,.8,1.6].forEach(o=>{env.gain.setValueAtTime(0,t+o);env.gain.linearRampToValueAtTime(.25,t+o+.02);env.gain.setValueAtTime(.25,t+o+.4);env.gain.linearRampToValueAtTime(0,t+o+.45)});
   src.loop=true;src.start(t);src.stop(t+2.1);
-  busy.add('chan');setTimeout(()=>busy.delete('chan'),2200);
+  clearTimeout(chanTimer);
+  $$('#chanBtns [data-c]').forEach(b=>{b.classList.toggle('is-playing',b.dataset.c===kind);b.setAttribute('aria-pressed',String(b.dataset.c===kind))});
+  const status=$('#chanStatus');
+  if(status)status.textContent='Playing 3 pink-noise bursts: '+(CHAN_NAMES[kind]||kind);
+  busy.add('chan');
+  chanTimer=setTimeout(()=>{
+    $$('#chanBtns [data-c]').forEach(b=>{b.classList.remove('is-playing');b.setAttribute('aria-pressed','false')});
+    if(status)status.textContent='Finished: '+(CHAN_NAMES[kind]||kind)+'.';
+    busy.delete('chan');
+  },2200);
   if(typeof coursePing==='function')coursePing('chan:test');
 }
 stoppers.set('chan',()=>{});
@@ -165,7 +181,7 @@ const drawIso=cvIso?autoCanvas(cvIso,(c,w,h)=>{
     c.fillText(lbl,X(1100)+6,clamp(Y(ph)-8,top+6,bot-10));
   });
   c.fillStyle=T.ink2;c.font='500 9.5px "JetBrains Mono",monospace';c.textAlign='left';
-  c.fillText('ISO 226 equal-loudness (SPL needed for equal perceived volume)',pl+4,11);
+  c.fillText(w<440?'ISO 226 equal-loudness (SPL)':'ISO 226 equal-loudness (SPL needed for equal perceived volume)',pl+4,11);
   c.strokeStyle=T.line;c.lineWidth=1;c.strokeRect(pl,top,w-pl-pr,bot-top);
 }):()=>{};
 function syncBias(){
@@ -183,8 +199,10 @@ $$('#toolsTabs [data-ttab]').forEach(btn=>btn.addEventListener('click',()=>{
   $('#labSweep').classList.toggle('tab-hidden',tab!=='sweep');
   $('#labChan').classList.toggle('tab-hidden',tab!=='chan');
   $('#labBias').classList.toggle('tab-hidden',tab!=='bias');
+  if(typeof syncTablistRoving==='function')syncTablistRoving($('#toolsTabs'));
   if(typeof refreshPlots==='function')refreshPlots();
 }));
+if(typeof bindTablist==='function')bindTablist($('#toolsTabs'),btn=>btn.click());
 
 /* listening checklist + saved snapshots + A/B compare */
 const CK=[
@@ -239,6 +257,9 @@ function ckRenderCompare(){
     sel.innerHTML=opts.map(([v,lbl])=>'<option value="'+v+'">'+lbl.replace(/[<>&"]/g,'')+'</option>').join('');
     sel.value=opts.some(([v])=>v===target)?target:'__draft__';
   });
+  if(ckSaved.length===0&&selA.value==='__draft__'&&selB.value==='__draft__'){
+    tbl.innerHTML='<p class="hint live-readout" style="padding:12px">Save at least one device snapshot above to compare two devices side by side.</p>';return;
+  }
   const a=ckItemById(selA.value),b=ckItemById(selB.value);
   if(!a||!b){tbl.innerHTML='';return}
   const sa=a.c.filter(Boolean).length,sb=b.c.filter(Boolean).length;
@@ -270,9 +291,11 @@ function ckRenderSaved(){
     ckSync();
   }));
   $$('[data-del]',box).forEach(b=>b.addEventListener('click',()=>{
+    const idx=ckSaved.findIndex(x=>x.id===b.dataset.del),removed=ckSaved[idx];
     ckSaved=ckSaved.filter(x=>x.id!==b.dataset.del);
     store.set(CK_DEV_KEY,ckSaved);
     ckRenderSaved();
+    if(removed&&typeof showToast==='function')showToast('Deleted "'+removed.name+'".',{undo:()=>{ckSaved.splice(idx,0,removed);store.set(CK_DEV_KEY,ckSaved);ckRenderSaved()}});
   }));
   ckRenderCompare();
 }
@@ -294,6 +317,10 @@ if($('#ckSave'))$('#ckSave').addEventListener('click',()=>{
   store.set(CK_DEV_KEY,ckSaved);
   ckRenderSaved();
   if($('#ckCmpB')){$('#ckCmpB').value=item.id;ckRenderCompare()}
+  const btn=$('#ckSave'),prevTimer=btn._saveTimer;if(prevTimer)clearTimeout(prevTimer);
+  btn.textContent='Saved!';
+  btn._saveTimer=setTimeout(()=>{btn.textContent='Save snapshot';btn._saveTimer=null},1500);
+  if(typeof showToast==='function')showToast('Saved "'+item.name+'" ('+item.score+'/'+CK.length+').');
   if(typeof coursePing==='function')coursePing('ck:save');
 });
 if($('#ckCopy'))$('#ckCopy').addEventListener('click',async()=>{
@@ -303,14 +330,22 @@ if($('#ckCopy'))$('#ckCopy').addEventListener('click',async()=>{
     else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
     $('#ckCopy').textContent='Copied!';
     setTimeout(()=>{$('#ckCopy').textContent='Copy summary'},1600);
-  }catch(e){}
+  }catch(e){if(typeof showToast==='function')showToast('Could not copy summary to clipboard.',{isError:true})}
 });
 if($('#ckClear'))$('#ckClear').addEventListener('click',()=>{
+  const prev={c:[...ckState.c],name:ckState.name,note:ckState.note};
   ckState.c=Array(CK.length).fill(false);ckState.name='';ckState.note='';
   store.set('lab-audio-ck',ckState);
   CK.forEach((_,i)=>{$('#ck'+i).checked=false});
   $('#ckName').value='';$('#ckNote').value='';
   ckSync();
+  if(typeof showToast==='function')showToast('Checklist form reset.',{undo:()=>{
+    ckState.c=prev.c;ckState.name=prev.name;ckState.note=prev.note;
+    store.set('lab-audio-ck',ckState);
+    CK.forEach((_,i)=>{$('#ck'+i).checked=!!ckState.c[i]});
+    $('#ckName').value=ckState.name;$('#ckNote').value=ckState.note;
+    ckSync();
+  }});
 });
 ckSync();ckRenderSaved();
 
@@ -344,8 +379,10 @@ function quizRenderChoices(){
     if(Quiz.answered){
       if(k===Quiz.target)b.classList.add('is-ok');
       else if(k===Quiz.picked)b.classList.add('is-bad');
+      b.disabled=true;
     }
-    b.innerHTML='<strong>'+t.name+'</strong><small>'+t.zone+'</small>';
+    const mark=Quiz.answered?(k===Quiz.target?'✓ ':k===Quiz.picked?'× ':''):'';
+    b.innerHTML='<strong>'+mark+t.name+'</strong><small>'+t.zone+'</small>';
     b.addEventListener('click',()=>quizGuess(k));
     box.appendChild(b);
   });
@@ -373,6 +410,7 @@ function quizNext(autoplay){
   quizRenderChoices();quizRenderStats();
   if(autoplay){engage('quiz');commit()}
   else if(P.owner==='quiz'){applyParams();syncTransport()}
+  if(typeof requestPlotDraw==='function')requestPlotDraw();
 }
 function quizEnsureInit(){if(!Quiz.init)quizNext(false)}
 function quizPlay(){
@@ -397,6 +435,7 @@ function quizGuess(k){
     fb.innerHTML=(ok?'<b>Correct — '+t.name+'</b>':'<b>Not quite — that was '+t.name+'</b> (you guessed '+TERMS[k].name+')')+' · <span class="mono">'+t.zone+'</span><p>'+t.hear+'</p>';
   }
   if(P.owner==='quiz')syncTransport();
+  if(typeof requestPlotDraw==='function')requestPlotDraw();
 }
 function quizResetStats(){
   Quiz.score={ok:0,total:0,streak:0,best:0,misses:{}};
@@ -413,7 +452,11 @@ if($('#quizInt')){
 }
 if($('#quizNextBtn'))$('#quizNextBtn').addEventListener('click',()=>quizNext(true));
 if($('#quizAbBtn'))$('#quizAbBtn').addEventListener('click',()=>{if(P.owner!=='quiz')quizPlay();else if(typeof toggleBypass==='function')toggleBypass()});
-if($('#quizResetBtn'))$('#quizResetBtn').addEventListener('click',quizResetStats);
+if($('#quizResetBtn'))$('#quizResetBtn').addEventListener('click',()=>{
+  const prev=JSON.parse(JSON.stringify(Quiz.score));
+  quizResetStats();
+  if(typeof showToast==='function')showToast('Quiz stats reset.',{undo:()=>{Quiz.score=prev;store.set(QUIZ_KEY,Quiz.score);quizRenderStats()}});
+});
 quizRenderStats();
 
 /* glossary */
@@ -458,6 +501,7 @@ const glBody=$('#glTable tbody');
 const TON=['Vocals','Sibilance','Pinna gain (ear gain)','Sub-bass vs mid-bass','Bass tuck / bass bleed','Thin / lean','Air / extension','Piercing','Shouty','Muddy','Boxy','Dark / bright'];
 const OVL=['Timbre','Plastic timbre','Metallic timbre','Warm','Texture'];
 let glCat='all';
+let glSort={key:'cat',dir:1};
 function glBold(s){
   const i=s.indexOf('. ');
   if(i>0)return '<b>'+s.slice(0,i+1)+'</b>'+s.slice(i+1);
@@ -469,14 +513,36 @@ function glRender(q){
   const cat=n=>TON.includes(n)?'Tonality':OVL.includes(n)?'Overlap':'Technicality';
   const order={Tonality:0,Overlap:1,Technicality:2};
   const rows=GL.map(r=>[cat(r[0]),...r]);
-  rows.sort((a,b)=>order[a[0]]-order[b[0]]);
+  rows.sort((a,b)=>{
+    const d=glSort.key==='term'?a[1].localeCompare(b[1]):(order[a[0]]-order[b[0]])||a[1].localeCompare(b[1]);
+    return glSort.dir*d;
+  });
   const shown=rows.filter(r=>(glCat==='all'||r[0]===glCat)&&(!q||r.join(' ').toLowerCase().includes(q)));
   if($('#glCount'))$('#glCount').textContent='Showing '+shown.length+' of '+GL.length+' terms';
-  glBody.innerHTML=shown.map(r=>'<tr><td data-label="Term">'+r[1]+'</td><td data-label="Category" class="mono" style="font-size:.76rem;color:var(--signal)">'+r[0]+'</td><td data-label="Meaning">'+glBold(r[2])+'</td><td data-label="Region" class="mono num" style="font-size:.82rem">'+r[3]+'</td><td data-label="Try in"><a href="'+r[4]+'">Open</a></td></tr>').join('')||'<tr><td colspan="5">No matching terms.</td></tr>';
+  if(!shown.length){
+    glBody.innerHTML='<tr><td colspan="5">No matching terms. <button type="button" class="btn ghost tb-btn" id="glClearBtn">Clear filters</button></td></tr>';
+    const cb=$('#glClearBtn');
+    if(cb)cb.addEventListener('click',()=>{
+      $('#glSearch').value='';glCat='all';markChip($('#glCats'),'all');glRender('');$('#glSearch').focus();
+    });
+    return;
+  }
+  glBody.innerHTML=shown.map(r=>'<tr><td data-label="Term">'+r[1]+'</td><td data-label="Category" class="gl-cat">'+r[0]+'</td><td data-label="Meaning">'+glBold(r[2])+'</td><td data-label="Region" class="gl-reg">'+r[3]+'</td><td data-label="Try in"><a class="gl-open" href="'+r[4]+'" aria-label="Open '+r[1]+' in lab">Open</a></td></tr>').join('');
 }
 if($('#glCats')){
   chipRow($('#glCats'),[['all','All'],['Tonality','Tonality'],['Overlap','Overlap'],['Technicality','Technicality']],k=>{glCat=k;markChip($('#glCats'),k);glRender()});
   markChip($('#glCats'),'all');
 }
 $('#glSearch').addEventListener('input',e=>glRender(e.target.value));
+$$('#glTable thead .gl-sort').forEach(btn=>btn.addEventListener('click',()=>{
+  const key=btn.dataset.sort;
+  if(glSort.key===key)glSort.dir=-glSort.dir;
+  else{glSort.key=key;glSort.dir=1}
+  $$('#glTable thead .gl-sort').forEach(b=>{
+    const th=b.closest('th'),on=b.dataset.sort===glSort.key,ind=b.querySelector('span');
+    if(th)th.setAttribute('aria-sort',on?(glSort.dir>0?'ascending':'descending'):'none');
+    if(ind)ind.textContent=on?(glSort.dir>0?'↑':'↓'):'';
+  });
+  glRender();
+}));
 glRender('');

@@ -99,7 +99,7 @@ if(eqZero)eqZero.addEventListener('click',()=>{engage('eq');P.eq=Array(9).fill(0
 
 function matchTerm(){return TERM_ORDER.find(k=>TERMS[k].eq.every((v,i)=>v===P.eq[i]))||null}
 function syncMap(){
-  P.eq.forEach((v,i)=>{const s=$('#eqs'+i);if(+s.value!==v)s.value=v;$('#eqo'+i).textContent=(v>0?'+':'')+String(v)});
+  P.eq.forEach((v,i)=>{const s=$('#eqs'+i);if(+s.value!==v)s.value=v;s.setAttribute('aria-valuetext',(v>0?'+':'')+v+' dB');$('#eqo'+i).textContent=(v>0?'+':'')+String(v)});
   const k=matchTerm(),t=k?TERMS[k]:null;
   markChip($('#termChips'),k);
   plotEq.o.hi=t?t.hi:[];
@@ -111,6 +111,7 @@ function syncMap(){
   $('#tdDef').innerHTML=t?t.def:'Your own custom EQ curve. Watch the orange curve on the graph to see the response shape and compare it to the terms above.';
   $('#tdHear').textContent=t?t.hear:'Move one band at a time so you can pinpoint which frequency region causes the change.';
   $('#tdCause').textContent=t?t.cause:'Depends on the overall curve shape.';
+  if(typeof requestPlotDraw==='function')requestPlotDraw();
 }
 
 /* ================= VOCALS ================= */
@@ -157,6 +158,7 @@ function voxStart(){
   $('#voxPlay').setAttribute('aria-pressed','true');$('#voxPlay').textContent='Stop vocals';
   if(typeof syncNavStatus==='function')syncNavStatus();
   if(typeof coursePing==='function')coursePing('vox:play');
+  if(typeof startPlotLoop==='function')startPlotLoop();
 }
 function voxRestart(){const t=ctx.currentTime;Vox.live.forEach(v=>v.kill(t));Vox.live=[];clearInterval(Vox.id);voxCycle();Vox.id=setInterval(voxCycle,2000)}
 function voxStop(){
@@ -187,7 +189,7 @@ chipRow($('#timNotes'),[['110','A2, 110 Hz'],['220','A3, 220 Hz'],['440','A4, 44
 const hb=$('#harmBank');
 for(let i=0;i<NH;i++){
   const col=document.createElement('div');col.className='eqcol';
-  col.innerHTML='<input class="vs" style="height:90px;width:20px" id="hs'+i+'" type="range" min="0" max="100" value="0" orient="vertical" aria-label="Harmonic #'+(i+1)+'"><span>'+(i+1)+'</span>';
+  col.innerHTML='<input class="vs" id="hs'+i+'" type="range" min="0" max="100" value="0" orient="vertical" aria-label="Harmonic #'+(i+1)+'"><span>'+(i+1)+'</span>';
   hb.appendChild(col);
   $('#hs'+i).addEventListener('input',e=>{Tim.amps[i]=e.target.value/100;timSync(true);timUpdate()});
 }
@@ -207,6 +209,7 @@ const drawWave=autoCanvas($('#cvWave'),(c,w,h)=>{
   c.fillStyle=T.ink2;c.font='500 10px "JetBrains Mono",monospace';c.textAlign='left';c.fillText('waveform, 2 periods',8,12);
 });
 const cvHarm=$('#cvHarm');
+let harmHoverIdx=-1;
 const drawHarm=autoCanvas(cvHarm,(c,w,h)=>{
   const T=theme,orig=Tim.amps,eff=timEff(),mx=Math.max(1,...eff)*1.08,pad=8,bw=(w-pad*2)/NH,bot=h-18;
   c.font='500 10px "JetBrains Mono",monospace';c.textAlign='center';
@@ -218,27 +221,40 @@ const drawHarm=autoCanvas(cvHarm,(c,w,h)=>{
     c.fillStyle=T.ink2;c.fillText(String(i+1),x+ww/2,h-5);
   }
   c.textAlign='left';c.fillText(Tim.f0+' Hz × harmonics (drag bars)',8,12);
+  if(harmHoverIdx>=0){
+    c.textAlign='right';c.fillStyle=T.signal;c.font='700 10px "JetBrains Mono",monospace';
+    c.fillText('H'+(harmHoverIdx+1)+': '+Math.round(eff[harmHoverIdx]*100)+'%',w-8,12);
+  }
 });
 
 let harmDrag=false;
+function harmIdxAt(e){
+  const r=cvHarm.getBoundingClientRect(),pad=8;
+  if(r.width<=pad*2)return -1;
+  return clamp(Math.floor((e.clientX-r.left-pad)/(r.width-pad*2)*NH),0,NH-1);
+}
 function paintHarm(e){
   const r=cvHarm.getBoundingClientRect(),pad=8,bot=r.height-18,top=14;
   if(r.width<=pad*2||bot<=top)return;
-  const x=e.clientX-r.left,y=e.clientY-r.top;
-  const idx=clamp(Math.floor((x-pad)/(r.width-pad*2)*NH),0,NH-1);
+  const idx=harmIdxAt(e);
+  harmHoverIdx=idx;
+  const y=e.clientY-r.top;
   const val=clamp(1-(y-top)/(bot-top),0,1);
   Tim.amps[idx]=Math.round(val*100)/100;
   timSync(false);timUpdate();
 }
 cvHarm.addEventListener('pointerdown',e=>{harmDrag=true;try{cvHarm.setPointerCapture(e.pointerId)}catch(err){}paintHarm(e)});
-cvHarm.addEventListener('pointermove',e=>{if(harmDrag)paintHarm(e)});
+cvHarm.addEventListener('pointermove',e=>{if(harmDrag)paintHarm(e);else{harmHoverIdx=harmIdxAt(e);drawHarm()}});
+cvHarm.addEventListener('pointerleave',()=>{harmHoverIdx=-1;drawHarm()});
 ['pointerup','pointercancel'].forEach(ev=>cvHarm.addEventListener(ev,()=>{harmDrag=false}));
 
 function timSync(fromSlider){
   if(!fromSlider)Tim.amps.forEach((a,i)=>{$('#hs'+i).value=Math.round(a*100)});
+  Tim.amps.forEach((a,i)=>$('#hs'+i).setAttribute('aria-valuetext',Math.round(a*100)+'%'));
   markChip($('#timNotes'),Tim.f0);
   const k=Object.keys(TPRE).find(k=>TPRE[k][1].every((v,i)=>Math.abs(v-Tim.amps[i])<.005));markChip($('#timPresets'),k||'');
   $('#timPeakFo').textContent=Tim.peakF+' Hz';
+  $('#timPeakF').disabled=!Tim.peak;
   drawWave();drawHarm();
 }
 function timWave(){
