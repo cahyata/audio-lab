@@ -20,7 +20,10 @@ function buildGraph(c){
   g.master.connect(g.lim);g.lim.connect(g.an);g.an.connect(c.destination);
   g.util=c.createGain();g.util.connect(g.master);
   g.noiseOut=c.createGain();g.noiseOut.gain.value=0;g.noiseOut.connect(g.master);
-  g.enc=c.createBiquadFilter();g.enc.type='lowshelf';g.enc.frequency.value=110;g.enc.connect(g.master);
+  g.noiseLow=c.createGain();g.noiseLow.gain.value=ENC.none.low;g.noiseLow.connect(g.noiseOut);
+  g.noiseMid=c.createGain();g.noiseMid.gain.value=ENC.none.mid;g.noiseMid.connect(g.noiseOut);
+  g.bias=c.createGain();g.bias.gain.value=1;g.bias.connect(g.master);
+  g.enc=c.createBiquadFilter();g.enc.type='lowshelf';g.enc.frequency.value=110;g.enc.connect(g.bias);
   g.trim=c.createGain();g.trim.connect(g.enc);
   g.eq=EQ_BANDS.map(b=>{const f=c.createBiquadFilter();f.type=b.type;f.frequency.value=b.f;f.Q.value=b.q;f.gain.value=0;return f});
   g.eq.forEach((f,i)=>f.connect(i<g.eq.length-1?g.eq[i+1]:g.trim));
@@ -41,16 +44,16 @@ function buildGraph(c){
     p.connect(g.xin);p.connect(s);s.connect(g.rev);
     g[b.n]={in:inn,pan:p,send:s};
   });
-  /* kebisingan ruangan: dengung + obrolan samar */
+  /* room noise: low-frequency hum + faint chatter */
   const bb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),bd=bb.getChannelData(0);let last=0;
   for(let i=0;i<bd.length;i++){last=(last+.02*(Math.random()*2-1))/1.02;bd[i]=last*3.5}
   const rs=c.createBufferSource();rs.buffer=bb;rs.loop=true;
-  const rl=c.createBiquadFilter();rl.type='lowpass';rl.frequency.value=320;rs.connect(rl);rl.connect(g.noiseOut);rs.start();
+  const rl=c.createBiquadFilter();rl.type='lowpass';rl.frequency.value=320;rs.connect(rl);rl.connect(g.noiseLow);rs.start();
   const cs=c.createBufferSource();cs.buffer=getNoise(c);cs.loop=true;
   const cb=c.createBiquadFilter();cb.type='bandpass';cb.frequency.value=1100;cb.Q.value=.6;
   const cg=c.createGain();cg.gain.value=.12;
   const lfo=c.createOscillator();lfo.frequency.value=3.4;const ld=c.createGain();ld.gain.value=.1;lfo.connect(ld);ld.connect(cg.gain);
-  cs.connect(cb);cb.connect(cg);cg.connect(g.noiseOut);cs.start();lfo.start();
+  cs.connect(cb);cb.connect(cg);cg.connect(g.noiseMid);cs.start();lfo.start();
   return g;
 }
 function ensureAudio(){
@@ -69,16 +72,27 @@ function stageEff(){
 }
 function applyParams(){
   if(!G||!ctx)return;
-  const t=ctx.currentTime,e=ENC[P.enc],st=stageEff(),m=P.mute,x=P.xo;
-  P.eq.forEach((v,i)=>G.eq[i].gain.setTargetAtTime(v,t,.03));
-  G.trim.gain.setTargetAtTime(dB(-.7*Math.max(0,...P.eq)),t,.03);
+  const t=ctx.currentTime,byp=!!P.bypass;
+  const eqVals=byp?[0,0,0,0,0,0,0,0,0]:P.eq;
+  const e=byp?ENC.none:ENC[P.enc];
+  const st=byp?{spread:.7,depth:.25}:stageEff();
+  const sep=byp?1:P.sep;
+  const x=byp?{on:false,delay:0,pol:false,hi:0}:P.xo;
+  const noise=byp?0:P.noise;
+  const biasDb=byp?0:(P.bias||0);
+  const m=P.mute;
+  eqVals.forEach((v,i)=>G.eq[i].gain.setTargetAtTime(v,t,.03));
+  G.trim.gain.setTargetAtTime(dB(-.7*Math.max(0,...eqVals)),t,.03);
   G.master.gain.setTargetAtTime(P.vol*P.vol*1.5,t,.03);
-  const pad=m.pad?0:lerp(1.9,1,P.sep);
+  G.bias.gain.setTargetAtTime(dB(biasDb),t,.03);
+  const pad=m.pad?0:lerp(1.9,1,sep);
   const lv={vox:m.vox?0:1,kick:m.drums?0:1,snare:m.drums?0:1,hat:m.drums?0:1,bass:m.bass?0:1,padL:pad,padR:pad};
   BUS.forEach(b=>{const n=G[b.n];n.in.gain.setTargetAtTime(lv[b.n],t,.03);n.pan.pan.setTargetAtTime(clamp(b.pan*st.spread,-1,1),t,.05);n.send.gain.setTargetAtTime(b.send*st.depth*1.6,t,.05)});
-  G.pres.gain.setTargetAtTime(lerp(-5,0,P.sep),t,.05);
+  G.pres.gain.setTargetAtTime(lerp(-5,0,sep),t,.05);
   G.enc.gain.setTargetAtTime(e.bass,t,.05);
-  G.noiseOut.gain.setTargetAtTime(playing()?P.noise*e.leak*.3:0,t,.05);
+  G.noiseLow.gain.setTargetAtTime(e.low,t,.05);
+  G.noiseMid.gain.setTargetAtTime(e.mid,t,.05);
+  G.noiseOut.gain.setTargetAtTime(playing()?noise*.32:0,t,.05);
   G.byp.gain.setTargetAtTime(x.on?0:1,t,.02);G.lo.gain.setTargetAtTime(x.on?1:0,t,.02);
   G.hi.gain.setTargetAtTime(x.on?dB(x.hi):0,t,.02);
   G.pol.gain.setTargetAtTime(x.pol?-1:1,t,.02);
@@ -139,7 +153,7 @@ function voiceNote(c,dest,t,dur,f,vowel,g,fs){
 }
 function sBurst(c,dest,t,dur,g){noiseBurst(c,dest,t,dur,{type:'bandpass',f:6800,q:.8},g,.02)}
 
-/* ---- lagu demo ---- */
+/* ---- demo track ---- */
 const STEP=60/92/4;
 const CHORDS=[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]];
 const ROOTS=[55,43.65,65.41,49];
@@ -165,7 +179,7 @@ function makeRun(kind){
   else{const u=ctx.createGain();u.connect(G.util);['kick','snare','hat','bass','padL','padR','vox'].forEach(k=>out[k]=u);nodes.push(u)}
   return {out,kill(){const t=ctx.currentTime;nodes.forEach(n=>{n.gain.cancelScheduledValues(t);n.gain.setTargetAtTime(0,t,.02)});setTimeout(()=>nodes.forEach(n=>{try{n.disconnect()}catch(e){}}),500)}};
 }
-/* pencatat waktu di Web Worker: tidak ikut diperlambat saat tab di latar belakang (setInterval bisa tertahan ~1 detik) */
+/* Web Worker ticker: prevents background-tab throttling (setInterval can clamp to ~1 s) */
 function makeTicker(fn,ms){
   try{
     const url=URL.createObjectURL(new Blob(['let id;onmessage=e=>{clearInterval(id);if(e.data>0)id=setInterval(()=>postMessage(0),e.data)}'],{type:'text/javascript'}));
@@ -182,8 +196,8 @@ class Sched{
   stop(){if(!this.on)return;this.on=false;this.id.stop();this.run.kill();busy.delete(this.name)}
 }
 const Track=new Sched(STEP,(i,t,D)=>scheduleStep(ctx,D,i%64,t),'track','track');
-/* lagu sendiri (vokal asli): file audio dari perangkat, lewat rantai EQ yang sama */
-const Song={buf:null,use:false,on:false,src:null,g:null,name:'',cur:null,t0:0};
+/* user track (real vocals): local audio file routed through the same EQ chain */
+const Song={buf:null,use:false,forceSynth:false,on:false,src:null,g:null,name:'',cur:null,t0:0};
 const playing=()=>Track.on||Song.on;
 const offs=new Map(),gains=new Map();
 function normGain(buf){
@@ -207,12 +221,13 @@ function songStop(){
   setTimeout(()=>{try{s.stop();s.disconnect();g.disconnect()}catch(e){}},300);
 }
 stoppers.set('track',()=>{Track.stop();songStop();syncTransport()});
-/* sumber lagu: lab ruang selalu sintetis; lainnya lagu sendiri, lalu rekaman bawaan, lalu sintetis */
+/* audio source: stage lab always uses synth; others prefer user track, then built-in track, then synth */
 const Real={buf:null,state:'idle',pending:false};
 let curSrc=null;
 function pickSource(){
   if(P.owner==='stage')return 'synth';
   if(Song.use&&Song.buf)return 'user';
+  if(Song.forceSynth)return 'synth';
   if(Real.state==='ok')return 'real';
   return 'synth';
 }
@@ -234,11 +249,12 @@ function engage(owner){
     if(owner!=='eq')P.eq=d.eq;
     if(owner!=='stage'){P.width=d.width;P.depth=d.depth;P.sep=d.sep}
     if(owner!=='enc'){P.enc='none';P.noise=0}
+    if(owner!=='bias')P.bias=0;
     if(owner!=='xo')P.xo=d.xo;
     P.owner=owner;
   }
   if(playing()&&curSrc!==pickSource())stopTrack();
   if(!playing())startTrack();
 }
-function commit(){syncAll();applyParams()}
-function resetAll(){Object.assign(P,DEF(),{owner:null});P.mute={vox:false,drums:false,bass:false,pad:false};commit()}
+function commit(){P.bypass=false;syncAll();applyParams()}
+function resetAll(){Object.assign(P,DEF(),{owner:null,bypass:false});P.mute={vox:false,drums:false,bass:false,pad:false};commit()}

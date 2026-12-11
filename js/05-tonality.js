@@ -1,50 +1,85 @@
 'use strict';
-/* ================= PETA ================= */
+/* ================= FREQUENCY MAP ================= */
 const TERMS={
-  flat:{name:'Flat (acuan)',zone:'Tanpa penekanan',eq:[0,0,0,0,0,0,0,0,0],hi:[],
-    def:'<b>Semua daerah frekuensi setara.</b> Ini titik awal untuk membandingkan. Dengarkan satu putaran lagu dulu sebelum mencoba istilah lain.',
-    hear:'Vokal di depan, bass jelas tapi tidak mengganggu, hi-hat tidak tajam.',
-    cause:'Tidak ada headset yang benar-benar flat. Pakai Flat sebagai acuan untuk membandingkan.'},
-  warm:{name:'Hangat (warm)',zone:'60–500 Hz naik',eq:[3,3,2,0,-1,-1,-2,-2,-3],hi:[[60,500]],
-    def:'<b>Kehangatan</b> datang dari bass dan low-mid yang sedikit naik, ditambah decay yang cukup. Suara terasa kaya dan berbobot tanpa kehilangan kejelasan.',
-    hear:'Vokal dan instrumen terasa lebih tebal. Bandingkan dengan Muddy: di sana semuanya jadi berkabut.',
-    cause:'Tonality condong ke frekuensi rendah. Kalau terlalu jauh, hangat berubah jadi lumpur. Hangat bukan lebih baik atau lebih buruk, hanya soal selera.'},
+  flat:{name:'Flat (reference)',zone:'Uncolored',eq:[0,0,0,0,0,0,0,0,0],hi:[],
+    def:'<b>All frequency regions are level.</b> Use this as your baseline for comparison. Listen to one loop first before trying other terms.',
+    hear:'Vocals sit up front, bass stays clear without overpowering, and hi-hats remain smooth.',
+    cause:'No real headset is perfectly flat. Use Flat here as an A/B reference point.'},
+  warm:{name:'Warm',zone:'60–500 Hz boost',eq:[3,3,2,0,-1,-1,-2,-2,-3],hi:[[60,500]],
+    def:'<b>Warmth</b> comes from gently elevated bass and low-mids paired with natural decay. Instruments sound rich and weighty without losing clarity.',
+    hear:'Vocals and instruments sound fuller and thicker. Compare with Muddy, where everything blurs together.',
+    cause:'Tonality tilts toward low frequencies. Pushed too far, warm turns into mud. Neither warm nor cool is objectively better—it is a matter of preference.'},
+  tuck:{name:'Bass tuck',zone:'Sub-bass + 200 Hz dip',eq:[6,1,-2,0,0,1,1,0,0],hi:[[20,120],[180,320]],
+    def:'<b>Elevated sub-bass paired with a clean dip around 200 Hz</b> so deep rumble hits hard without bleeding into vocals.',
+    hear:'Notice deep sub-bass punch while male vocals and lower guitars stay tidy and unmasked.',
+    cause:'Modern Harman IE and JM-1 ("Meta") tunings use a bass tuck to separate bass impact from lower mids.'},
+  vshape:{name:'V-shape',zone:'Boosted bass & treble',eq:[5,3,-1,-3,-3,-1,3,4,5],hi:[[20,150],[5000,20000]],
+    def:'<b>Bass and treble are boosted while mids sit back.</b> Exciting on a quick listen thanks to punch and sparkle, though vocals sound recessed.',
+    hear:'Kick drums and hi-hats pop forward while vocals step back compared to Flat.',
+    cause:'Consumer-friendly tuning designed to deliver instant "wow" factor on first impression.'},
+  clear:{name:'Detail & clarity',zone:'3–14 kHz lift',eq:[0,-1,-2,-1,0,2,3,3,5],hi:[[3000,14000]],
+    def:'<b>Detail is hearing subtle cues</b> like cymbal tails, breaths, and string texture. <b>Clarity is the impression of clean separation</b>. A modest treble lift increases perceived clarity.',
+    hear:'Hi-hat shimmer and breath noise stand out more. Push it too far and it crosses into piercing.',
+    cause:'True detail comes from low distortion and fast transients. Boosting treble creates the impression of detail without adding real resolution.'},
+  air:{name:'Airy',zone:'10–16 kHz lift',eq:[0,0,0,0,0,0,1,2,7],hi:[[10000,20000]],
+    def:'<b>Extended upper treble</b> adds shimmer, studio ambience, and an open halo around instruments.',
+    hear:'Listen to cymbal trails and vocal breathiness floating above the mix without making vocals shouty.',
+    cause:'Strong upper-treble extension (often assisted by EST, planar, or well-vented acoustic chambers).'},
+  thin:{name:'Thin / lean',zone:'60–350 Hz cut',eq:[-7,-6,-4,0,1,2,1,0,0],hi:[[60,350]],
+    def:'<b>Under-represented bass and low-mids</b> strip chest weight and fullness from vocals and instruments.',
+    hear:'Kick drums sound papery and vocals lose lower body compared to Flat or Warm.',
+    cause:'Diffuse-field-like lean bass tuning, early low-end roll-off, or a leaky ear-tip seal on IEMs.'},
   muddy:{name:'Muddy',zone:'150–400 Hz',eq:[2,4,8,2,0,-2,-2,-2,-3],hi:[[150,400]],
-    def:'Suara terdengar <b>berkabut, seperti ada selimut di atas musik</b>. Bass dan low-mid menumpuk sehingga garis bass, pad, dan badan vokal saling menutupi.',
-    hear:'Fokus pada bass dan badan vokal. Ujung tiap not bass tidak jelas, dan lirik vokal lebih sulit ditangkap dibanding Flat.',
-    cause:'Gundukan di 150–400 Hz, bass yang lambat berhenti, ear tips yang menumpuk tekanan bass di kanal telinga, atau cup headset yang bergaung.'},
+    def:'Music sounds <b>veiled, like a thick blanket over the track</b>. Excess bass and low-mids pile up so bass lines, pads, and vocal body mask each other.',
+    hear:'Focus on bass notes and lower vocal body. Note edges blur together and lyrics become harder to follow than on Flat.',
+    cause:'A hump around 150–400 Hz, sluggish bass decay, ear tips trapping pressure in the ear canal, or resonant closed cups.'},
   boxy:{name:'Boxy',zone:'400–900 Hz',eq:[0,0,1,8,4,0,0,-1,-1],hi:[[400,900]],
-    def:'Suara <b>seperti keluar dari dalam kotak kardus</b>. Vokal bernada hidung, tertutup, dan kurang udara.',
-    hear:'Vokal menyempit dan terdengar "ho-hong". Pad terdengar sesak di tengah.',
-    cause:'Puncak di 400–900 Hz, resonansi di nozzle atau rumah IEM yang kecil, atau cup tertutup yang kurang diredam.'},
+    def:'Sounds <b>like music playing inside a cardboard box</b>. Vocals take on a hollow, nasal, closed-in character.',
+    hear:'Vocals narrow and sound honky ("haw-haw"). Synth pads feel congested right in the middle.',
+    cause:'A peak in the 400–900 Hz band, nozzle/shell resonance in compact IEM housings, or under-damped closed cups.'},
   shouty:{name:'Shouty',zone:'2–4 kHz',eq:[0,0,0,0,2,8,3,0,0],hi:[[2000,4000]],
-    def:'Vokal dan instrumen mid <b>maju secara agresif, seperti orang berteriak</b>. Awalnya terasa dekat dan jelas, tetapi cepat melelahkan.',
-    hear:'Vokal menusuk ke depan dan terdengar keras walau volume sama. Telinga paling peka di daerah ini, jadi beberapa dB saja sudah terasa.',
-    cause:'Penekanan 2–4 kHz yang berlebihan pada tuning, atau resonansi telinga pemakai yang bertabrakan dengan puncak tuning.'},
+    def:'Vocals and midrange instruments jump <b>aggressively forward, like someone shouting</b>. Sounds hyper-clear at first, then fatiguing fast.',
+    hear:'Vocals push right into your face and seem louder even at the same volume. Human hearing peaks in sensitivity here, so a few dB makes a big difference.',
+    cause:'Excessive 2–4 kHz pinna-gain emphasis, or your ear canal resonance stacking on top of a tuning peak.'},
   piercing:{name:'Piercing',zone:'4–7 kHz',eq:[0,0,0,0,0,1,8,4,3],hi:[[4000,7000]],
-    def:'Nada tinggi terasa <b>menusuk atau menyakitkan</b>, terutama snare, cymbal, dan vokal tinggi. Lebih tinggi dan lebih tajam daripada shouty.',
-    hear:'Hi-hat terdengar seperti jarum, snare retak kasar. Setelah beberapa menit telinga ingin istirahat.',
-    cause:'Puncak sempit di 4–7 kHz (resonansi driver atau nozzle), treble yang dibuat agresif demi kesan detail, atau ear tips yang menggeser resonansi.'},
+    def:'High frequencies feel <b>sharp, metallic, or painful</b>, especially snares, cymbals, and high vocals. Higher and sharper than shouty.',
+    hear:'Hi-hats stab like needles and snare hits crack harshly. Within minutes your ears want a break.',
+    cause:'A narrow resonance peak at 4–7 kHz (driver or nozzle), aggressive treble tuning faking extra detail, or tip insertion depth shifting resonance.'},
   sibilance:{name:'Sibilance',zone:'6–9 kHz',eq:[0,0,0,0,0,0,2,10,3],hi:[[6000,9000]],
-    def:'Huruf s, sy, t, dan c pada vokal berubah jadi <b>desis tajam</b>. Sedikit sibilance ada di rekaman, dan headset dengan puncak di 6–9 kHz memperburuknya.',
-    hear:'Tunggu akhir kata pada vokal, saat desis "ssss" muncul. Bandingkan kerasnya dengan Flat. Bagian Vokal di bawah punya pita khusus untuk ini.',
-    cause:'Puncak di 6–9 kHz, atau rekaman yang terlalu terang tanpa de-esser.'},
-  clear:{name:'Detail dan clarity',zone:'3–14 kHz naik',eq:[0,-1,-2,-1,0,2,3,3,5],hi:[[3000,14000]],
-    def:'<b>Detail adalah kemampuan mendengar hal halus</b>: ekor cymbal, napas penyanyi, gesekan senar. <b>Clarity adalah kesan bahwa semuanya terpisah jelas</b>. Menaikkan treble sedikit memberi kesan lebih jernih.',
-    hear:'Ekor hi-hat dan desis napas lebih terdengar. Jika mulai tajam, kamu sudah melewati batas dan masuk ke piercing.',
-    cause:'Detail sejati berasal dari distorsi rendah dan transient cepat. Treble yang dinaikkan hanya membuat kesan detail, bukan detail yang bertambah.'},
-  dull:{name:'Tumpul',zone:'5–20 kHz turun',eq:[1,1,1,0,0,-2,-5,-7,-10],hi:[[5000,20000]],
-    def:'Kebalikan clarity: <b>treble dan udara turun</b> sehingga suara tertutup dan detail halus hilang.',
-    hear:'Hi-hat hanya "tek" pendek, desis vokal hampir hilang, musik terdengar seperti dari balik pintu.',
-    cause:'Roll-off treble pada driver, ear tips yang meredam, atau seal yang bocor sehingga keseimbangan bergeser.'},
-  vshape:{name:'V-shape',zone:'Bass dan treble naik',eq:[5,3,-1,-3,-3,-1,3,4,5],hi:[[20,150],[5000,20000]],
-    def:'<b>Bass dan treble dinaikkan, mid diturunkan.</b> Awalnya seru karena dentuman dan kilau terdengar jelas, tetapi vokal terdorong mundur.',
-    hear:'Kick dan hi-hat menonjol, vokal terdengar lebih jauh dibanding Flat.',
-    cause:'Tuning ala konsumen yang mengejar kesan "wow" pada sekali dengar.'}
+    def:'Consonants like s, sh, t, and ch turn into a <b>sharp, piercing hiss</b>. Recordings naturally carry some sibilance, and a 6–9 kHz peak blows it out of proportion.',
+    hear:'Listen to word endings on vocals when "ssss" hits. Compare the bite against Flat. The Vocals lab includes a dedicated sibilance band.',
+    cause:'A tuning spike at 6–9 kHz, or overly bright mastering without a de-esser.'},
+  dull:{name:'Dull',zone:'5–20 kHz cut',eq:[1,1,1,0,0,-2,-5,-7,-10],hi:[[5000,20000]],
+    def:'The opposite of clarity: <b>treble and air roll off early</b>, leaving music muffled and stripped of fine textures.',
+    hear:'Hi-hats shrink to dry ticks, vocal air disappears, and the mix sounds like it is behind a closed door.',
+    cause:'Early driver treble roll-off, foam tips absorbing highs, or a leaky seal tilting tonal balance.'}
 };
-const TERM_ORDER=['flat','warm','muddy','boxy','shouty','piercing','sibilance','clear','dull','vshape'];
+const TERM_ORDER=['flat','warm','tuck','vshape','clear','air','thin','muddy','boxy','shouty','piercing','sibilance','dull'];
+const TERM_GROUPS=[
+  ['Reference',['flat']],
+  ['Signatures',['warm','tuck','vshape','clear','air']],
+  ['Common issues',['thin','muddy','boxy','shouty','piercing','sibilance','dull']]
+];
+const TERM_SHORT={
+  warm:'60–500',tuck:'200 dip',vshape:'U/V',clear:'3–14k',air:'10–16k',
+  thin:'60–350↓',muddy:'150–400',boxy:'400–900',shouty:'2–4k',piercing:'4–7k',sibilance:'6–9k',dull:'5–20k↓'
+};
 const plotEq=new FreqPlot($('#plotEq'),{range:[-18,18],step:6,curve:eqCurve,hi:[]});
-chipRow($('#termChips'),TERM_ORDER.map(k=>[k,TERMS[k].name]),k=>{engage('eq');P.eq=[...TERMS[k].eq];commit()});
+const termChips=$('#termChips');
+termChips.innerHTML='';
+TERM_GROUPS.forEach(([grp,keys])=>{
+  const box=document.createElement('div');box.className='chip-group';
+  const lbl=document.createElement('span');lbl.className='cg-lbl';lbl.textContent=grp;
+  const row=document.createElement('div');row.className='chips';
+  keys.forEach(k=>{
+    const b=document.createElement('button');b.className='chip';b.dataset.k=k;b.setAttribute('aria-pressed','false');
+    b.innerHTML=TERMS[k].name+(TERM_SHORT[k]?' <small>'+TERM_SHORT[k]+'</small>':'');
+    b.addEventListener('click',()=>{engage('eq');P.eq=[...TERMS[k].eq];commit()});
+    row.appendChild(b);
+  });
+  box.appendChild(lbl);box.appendChild(row);termChips.appendChild(box);
+});
+
 const eqBank=$('#eqBank');
 EQ_BANDS.forEach((b,i)=>{
   const col=document.createElement('div');col.className='eqcol';
@@ -52,34 +87,39 @@ EQ_BANDS.forEach((b,i)=>{
   eqBank.appendChild(col);
   $('#eqs'+i).addEventListener('input',e=>{engage('eq');P.eq[i]=+e.target.value;commit()});
 });
+const eqZero=$('#eqZero');
+if(eqZero)eqZero.addEventListener('click',()=>{engage('eq');P.eq=Array(9).fill(0);commit()});
+
 function matchTerm(){return TERM_ORDER.find(k=>TERMS[k].eq.every((v,i)=>v===P.eq[i]))||null}
-function syncPeta(){
-  P.eq.forEach((v,i)=>{const s=$('#eqs'+i);if(+s.value!==v)s.value=v;$('#eqo'+i).textContent=(v>0?'+':'')+String(v).replace('.',',')});
+function syncMap(){
+  P.eq.forEach((v,i)=>{const s=$('#eqs'+i);if(+s.value!==v)s.value=v;$('#eqo'+i).textContent=(v>0?'+':'')+String(v)});
   const k=matchTerm(),t=k?TERMS[k]:null;
   markChip($('#termChips'),k);
   plotEq.o.hi=t?t.hi:[];
-  $('#tdName').textContent=t?t.name:'Kustom';
-  $('#tdZone').textContent=t?t.zone:'Atur sendiri';
+  const badge=$('#eqStateBadge');
+  if(badge)badge.textContent=t?(k==='flat'?'Flat':t.name):'Custom';
+  $('#tdName').textContent=t?t.name:'Custom';
+  $('#tdZone').textContent=t?t.zone:'User-tuned';
   $('#tdZone').style.display='';
-  $('#tdDef').innerHTML=t?t.def:'Kombinasi pengaturanmu sendiri. Lihat kurva oranye di grafik untuk bentuk responsnya, lalu cocokkan dengan istilah di atas.';
-  $('#tdHear').textContent=t?t.hear:'Geser satu band saja pada satu waktu, supaya kamu tahu daerah mana yang menyebabkan perubahan.';
-  $('#tdCause').textContent=t?t.cause:'Tergantung bentuk kurvanya.';
+  $('#tdDef').innerHTML=t?t.def:'Your own custom EQ curve. Watch the orange curve on the graph to see the response shape and compare it to the terms above.';
+  $('#tdHear').textContent=t?t.hear:'Move one band at a time so you can pinpoint which frequency region causes the change.';
+  $('#tdCause').textContent=t?t.cause:'Depends on the overall curve shape.';
 }
 
-/* ================= VOKAL ================= */
+/* ================= VOCALS ================= */
 const VBANDS={
-  all:['Semua',20,20000,'Seluruh pita, suara aslinya.'],
-  body:['Tubuh',80,400,'80–400 Hz: tubuh dan kehangatan vokal. Terlalu banyak jadi muddy, terlalu sedikit vokal terdengar kurus.'],
-  nasal:['Hidung',400,1000,'400 Hz–1 kHz: bagian "hidung". Terlalu banyak jadi boxy.'],
-  art:['Artikulasi',1000,3000,'1–3 kHz: bagian yang membuat kata mudah dimengerti.'],
-  pres:['Presence',3000,5000,'3–5 kHz: vokal terasa dekat dan hidup. Terlalu banyak jadi shouty.'],
-  sib:['Sibilan',5000,9000,'5–9 kHz: desis s dan t. Terlalu banyak jadi sibilance dan piercing. Hanya terdengar saat bagian "s" diputar.'],
-  air:['Udara',9000,16000,'9–16 kHz: napas dan udara di sekitar vokal. Jika hilang, suara terasa tumpul.']
+  all:['All',20,20000,'Full bandwidth, the complete un-filtered voice.'],
+  body:['Body',80,400,'80–400 Hz: vocal body and warmth. Too much sounds muddy; too little sounds thin.'],
+  nasal:['Nasal',400,1000,'400 Hz–1 kHz: the nasal resonance region. Too much sounds boxy.'],
+  art:['Articulation',1000,3000,'1–3 kHz: keeps lyrics intelligible and consonant edges crisp.'],
+  pres:['Presence',3000,5000,'3–5 kHz: makes vocals feel close and vivid. Too much turns shouty.'],
+  sib:['Sibilance',5000,9000,'5–9 kHz: "s" and "t" hiss. Excess causes sibilance and piercing treble. Heard during the "s" burst.'],
+  air:['Air',9000,16000,'9–16 kHz: breathiness and open air around the voice. Missing air sounds dull.']
 };
 const Vox={on:false,vowel:'a',who:'m',band:'all',id:null,live:[],hp:[],lp:[],inn:null};
-const plotVox=new FreqPlot($('#plotVox'),{range:[0,1],axis:false,hi:[],marks:[],hint:'Tekan Putar vokal'});
+const plotVox=new FreqPlot($('#plotVox'),{range:[0,1],axis:false,hi:[],marks:[],hint:'Press Play vocals'});
 chipRow($('#voxVowels'),[['a','A'],['e','E'],['i','I'],['o','O'],['u','U']],k=>{Vox.vowel=k;voxSync();if(Vox.on)voxRestart()});
-chipRow($('#voxWho'),[['m','Pria, ±120 Hz'],['f','Wanita, ±220 Hz']],k=>{Vox.who=k;voxSync();if(Vox.on)voxRestart()});
+chipRow($('#voxWho'),[['m','Male, ~120 Hz'],['f','Female, ~220 Hz']],k=>{Vox.who=k;voxSync();if(Vox.on)voxRestart()});
 chipRow($('#voxBands'),Object.entries(VBANDS).map(([k,v])=>[k,v[0]]),k=>{Vox.band=k;voxSync();voxFilters()});
 function voxSync(){
   markChip($('#voxVowels'),Vox.vowel);markChip($('#voxWho'),Vox.who);markChip($('#voxBands'),Vox.band);
@@ -107,14 +147,16 @@ function voxStart(){
   Vox.inn.connect(Vox.hp[0]);Vox.hp[0].connect(Vox.hp[1]);Vox.hp[1].connect(Vox.lp[0]);Vox.lp[0].connect(Vox.lp[1]);Vox.lp[1].connect(G.util);
   voxFilters();Vox.on=true;busy.add('vox');
   voxCycle();Vox.id=setInterval(voxCycle,2000);
-  $('#voxPlay').setAttribute('aria-pressed','true');$('#voxPlay').textContent='Hentikan vokal';
+  $('#voxPlay').setAttribute('aria-pressed','true');$('#voxPlay').textContent='Stop vocals';
+  if(typeof syncNavStatus==='function')syncNavStatus();
 }
 function voxRestart(){const t=ctx.currentTime;Vox.live.forEach(v=>v.kill(t));Vox.live=[];clearInterval(Vox.id);voxCycle();Vox.id=setInterval(voxCycle,2000)}
 function voxStop(){
   if(!Vox.on)return;Vox.on=false;clearInterval(Vox.id);busy.delete('vox');
   const t=ctx.currentTime;Vox.live.forEach(v=>v.kill(t));Vox.live=[];
   const inn=Vox.inn;if(inn){inn.gain.setTargetAtTime(0,t,.02);setTimeout(()=>{try{inn.disconnect()}catch(e){}},400)}
-  $('#voxPlay').setAttribute('aria-pressed','false');$('#voxPlay').textContent='Putar vokal';
+  $('#voxPlay').setAttribute('aria-pressed','false');$('#voxPlay').textContent='Play vocals';
+  if(typeof syncNavStatus==='function')syncNavStatus();
 }
 stoppers.set('vox',voxStop);
 $('#voxPlay').addEventListener('click',()=>Vox.on?voxStop():voxStart());
@@ -124,20 +166,20 @@ voxSync();
 const NH=12;
 const Tim={amps:[1,.5,.33,.25,.2,.17,.14,.12,.11,.1,.09,.08],f0:220,peak:false,peakF:1500,osc:null,on:false};
 const TPRE={
-  sin:['Sinus',[1,0,0,0,0,0,0,0,0,0,0,0]],
-  tri:['Segitiga',[1,0,.11,0,.04,0,.02,0,.012,0,.008,0]],
-  saw:['Gergaji',Array.from({length:NH},(_,i)=>1/(i+1))],
-  sq:['Persegi',Array.from({length:NH},(_,i)=>(i%2===0)?1/(i+1):0)],
-  clar:['Klarinet',[1,.02,.75,.03,.5,.04,.3,.03,.15,.02,.08,0]],
-  flute:['Seruling',[1,.35,.12,.06,.03,.02,.01,0,0,0,0,0]],
-  brass:['Trompet',[1,.9,.8,.7,.55,.4,.3,.2,.12,.08,.05,.03]]
+  sin:['Sine',[1,0,0,0,0,0,0,0,0,0,0,0]],
+  tri:['Triangle',[1,0,.11,0,.04,0,.02,0,.012,0,.008,0]],
+  saw:['Sawtooth',Array.from({length:NH},(_,i)=>1/(i+1))],
+  sq:['Square',Array.from({length:NH},(_,i)=>(i%2===0)?1/(i+1):0)],
+  clar:['Clarinet',[1,.02,.75,.03,.5,.04,.3,.03,.15,.02,.08,0]],
+  flute:['Flute',[1,.35,.12,.06,.03,.02,.01,0,0,0,0,0]],
+  brass:['Brass',[1,.9,.8,.7,.55,.4,.3,.2,.12,.08,.05,.03]]
 };
 chipRow($('#timPresets'),Object.entries(TPRE).map(([k,v])=>[k,v[0]]),k=>{Tim.amps=[...TPRE[k][1]];timSync();timUpdate()});
 chipRow($('#timNotes'),[['110','A2, 110 Hz'],['220','A3, 220 Hz'],['440','A4, 440 Hz']],k=>{Tim.f0=+k;timSync();timUpdate()});
 const hb=$('#harmBank');
 for(let i=0;i<NH;i++){
   const col=document.createElement('div');col.className='eqcol';
-  col.innerHTML='<input class="vs" style="height:90px;width:20px" id="hs'+i+'" type="range" min="0" max="100" value="0" orient="vertical" aria-label="Harmonik ke-'+(i+1)+'"><span>'+(i+1)+'</span>';
+  col.innerHTML='<input class="vs" style="height:90px;width:20px" id="hs'+i+'" type="range" min="0" max="100" value="0" orient="vertical" aria-label="Harmonic #'+(i+1)+'"><span>'+(i+1)+'</span>';
   hb.appendChild(col);
   $('#hs'+i).addEventListener('input',e=>{Tim.amps[i]=e.target.value/100;timSync(true);timUpdate()});
 }
@@ -154,20 +196,36 @@ const drawWave=autoCanvas($('#cvWave'),(c,w,h)=>{
   const path=(W,col,wd,dash)=>{c.beginPath();W.ys.forEach((y,s)=>{const X=s/(W.ys.length-1)*w,Y=h/2-y/mx*(h/2-8);s?c.lineTo(X,Y):c.moveTo(X,Y)});c.strokeStyle=col;c.lineWidth=wd;c.setLineDash(dash);c.stroke();c.setLineDash([])};
   if(Tim.peak)path(A,T.ink2,1.2,[4,4]);
   path(B,T.accent,2.2,[]);
-  c.fillStyle=T.ink2;c.font='500 10px "JetBrains Mono",monospace';c.textAlign='left';c.fillText('bentuk gelombang, 2 periode',8,12);
+  c.fillStyle=T.ink2;c.font='500 10px "JetBrains Mono",monospace';c.textAlign='left';c.fillText('waveform, 2 periods',8,12);
 });
-const drawHarm=autoCanvas($('#cvHarm'),(c,w,h)=>{
+const cvHarm=$('#cvHarm');
+const drawHarm=autoCanvas(cvHarm,(c,w,h)=>{
   const T=theme,orig=Tim.amps,eff=timEff(),mx=Math.max(1,...eff)*1.08,pad=8,bw=(w-pad*2)/NH,bot=h-18;
   c.font='500 10px "JetBrains Mono",monospace';c.textAlign='center';
   for(let i=0;i<NH;i++){
     const x=pad+i*bw+bw*.18,ww=bw*.64,ho=orig[i]/mx*(bot-14),he=eff[i]/mx*(bot-14);
+    c.fillStyle=T.shade;c.fillRect(x,14,ww,bot-14);
     c.fillStyle=T.accent;c.fillRect(x,bot-he,ww,he);
     if(Tim.peak){c.strokeStyle=T.ink2;c.lineWidth=1.2;c.setLineDash([3,3]);c.strokeRect(x,bot-ho,ww,ho);c.setLineDash([])}
     c.fillStyle=T.ink2;c.fillText(String(i+1),x+ww/2,h-5);
   }
-  if(Tim.peak){const px=pad+(Math.log(Tim.peakF/Tim.f0)/Math.log(NH)*0+0)}
-  c.textAlign='left';c.fillText(Tim.f0+' Hz x harmonik',8,12);
+  c.textAlign='left';c.fillText(Tim.f0+' Hz × harmonics (drag bars)',8,12);
 });
+
+let harmDrag=false;
+function paintHarm(e){
+  const r=cvHarm.getBoundingClientRect(),pad=8,bot=r.height-18,top=14;
+  if(r.width<=pad*2||bot<=top)return;
+  const x=e.clientX-r.left,y=e.clientY-r.top;
+  const idx=clamp(Math.floor((x-pad)/(r.width-pad*2)*NH),0,NH-1);
+  const val=clamp(1-(y-top)/(bot-top),0,1);
+  Tim.amps[idx]=Math.round(val*100)/100;
+  timSync(false);timUpdate();
+}
+cvHarm.addEventListener('pointerdown',e=>{harmDrag=true;try{cvHarm.setPointerCapture(e.pointerId)}catch(err){}paintHarm(e)});
+cvHarm.addEventListener('pointermove',e=>{if(harmDrag)paintHarm(e)});
+['pointerup','pointercancel'].forEach(ev=>cvHarm.addEventListener(ev,()=>{harmDrag=false}));
+
 function timSync(fromSlider){
   if(!fromSlider)Tim.amps.forEach((a,i)=>{$('#hs'+i).value=Math.round(a*100)});
   markChip($('#timNotes'),Tim.f0);
@@ -193,13 +251,15 @@ function timStart(){
   Tim.pk=ctx.createBiquadFilter();Tim.pk.type='peaking';Tim.pk.Q.value=2.5;Tim.pk.frequency.value=Tim.peakF;Tim.pk.gain.value=Tim.peak?9:0;
   Tim.g=ctx.createGain();Tim.g.gain.setValueAtTime(0,ctx.currentTime);Tim.g.gain.linearRampToValueAtTime(.12,ctx.currentTime+.06);
   Tim.osc.connect(Tim.pk);Tim.pk.connect(Tim.g);Tim.g.connect(G.util);Tim.osc.start();
-  Tim.on=true;busy.add('tim');$('#timPlay').setAttribute('aria-pressed','true');$('#timPlay').textContent='Hentikan nada';
+  Tim.on=true;busy.add('tim');$('#timPlay').setAttribute('aria-pressed','true');$('#timPlay').textContent='Stop tone';
+  if(typeof syncNavStatus==='function')syncNavStatus();
 }
 function timStop(){
   if(!Tim.on)return;Tim.on=false;busy.delete('tim');
   const t=ctx.currentTime,o=Tim.osc,g=Tim.g;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.02);
   setTimeout(()=>{try{o.stop();o.disconnect();g.disconnect()}catch(e){}},200);
-  $('#timPlay').setAttribute('aria-pressed','false');$('#timPlay').textContent='Putar nada';
+  $('#timPlay').setAttribute('aria-pressed','false');$('#timPlay').textContent='Play tone';
+  if(typeof syncNavStatus==='function')syncNavStatus();
 }
 stoppers.set('tim',timStop);
 $('#timPlay').addEventListener('click',()=>Tim.on?timStop():timStart());

@@ -7,14 +7,17 @@ const FGRID=[[20,'20'],[50,'50'],[100,'100'],[200,'200'],[500,'500'],[1000,'1k']
 const plots=[];
 class FreqPlot{
   constructor(cv,o){
-    this.cv=cv;this.o=Object.assign({range:[-18,18],step:6,axis:true,zones:true,spec:true,hi:[],marks:[],curve:null,hint:'Tekan Putar untuk melihat spektrum langsung'},o);
-    this.vis=true;this.buf=null;plots.push(this);
+    this.cv=cv;this.o=Object.assign({range:[-18,18],step:6,axis:true,zones:true,spec:true,hi:[],marks:[],curve:null,hint:'Press Play to view live spectrum'},o);
+    this.vis=true;this.buf=null;this.hx=null;this.hy=null;plots.push(this);
+    cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();this.hx=e.clientX-r.left;this.hy=e.clientY-r.top});
+    cv.addEventListener('pointerleave',()=>{this.hx=null;this.hy=null});
     new ResizeObserver(()=>this.resize()).observe(cv);
     if('IntersectionObserver' in window)new IntersectionObserver(e=>{this.vis=e[0].isIntersecting},{rootMargin:'120px'}).observe(cv);
     this.resize();
   }
   resize(){const r=this.cv.getBoundingClientRect();this.d=Math.min(2,window.devicePixelRatio||1);this.w=r.width;this.h=r.height;this.cv.width=Math.max(1,Math.round(r.width*this.d));this.cv.height=Math.max(1,Math.round(r.height*this.d))}
   X(f){return this.pl+(Math.log10(f)-1.30103)/3*(this.w-this.pl-this.pr)}
+  F(x){return 20*Math.pow(1000,(x-this.pl)/(this.w-this.pl-this.pr))}
   draw(){
     const c=this.cv.getContext('2d'),o=this.o,T=theme,w=this.w,h=this.h;
     if(w<2)return;
@@ -49,19 +52,57 @@ class FreqPlot{
       c.lineTo(w-this.pr,bot);c.closePath();c.globalAlpha=.3;c.fillStyle=T.accent;c.fill();c.globalAlpha=1;
       c.strokeStyle=T.accent;c.lineWidth=1.2;c.stroke();
     }else if(o.hint){c.fillStyle=T.ink2;c.font='500 11px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(o.hint,(this.pl+w-this.pr)/2,(top+bot)/2)}
+    let cvData=null;
     if(o.curve){
-      const cv=o.curve();c.beginPath();
-      for(let i=0;i<cv.length;i++){const x=this.X(FREQS[i]),y=clamp(Y(cv[i]),top,bot);i?c.lineTo(x,y):c.moveTo(x,y)}
+      cvData=o.curve();
+      const isByp=!!P.bypass&&!!P.owner&&((o.curve===eqCurve&&P.owner==='eq')||(o.curve===xoCurve&&P.owner==='xo'));
+      c.beginPath();
+      for(let i=0;i<cvData.length;i++){const x=this.X(FREQS[i]),y=clamp(Y(cvData[i]),top,bot);i?c.lineTo(x,y):c.moveTo(x,y)}
+      if(isByp){c.globalAlpha=.38;c.setLineDash([6,4])}
       c.strokeStyle=T.signal;c.lineWidth=2.4;c.lineJoin='round';c.stroke();
+      c.globalAlpha=1;c.setLineDash([]);
+      if(isByp){
+        const tag='BYPASS · FLAT';
+        c.font='600 9.5px "JetBrains Mono",monospace';
+        const tw=c.measureText(tag).width+14,bx=w-this.pr-tw-6,by=top+6;
+        c.fillStyle=T.panel;c.fillRect(bx,by,tw,18);
+        c.strokeStyle=T.ink2;c.lineWidth=1;c.strokeRect(bx,by,tw,18);
+        c.fillStyle=T.ink;c.textAlign='center';c.textBaseline='middle';c.fillText(tag,bx+tw/2,by+9.5);
+      }
     }
     o.marks.forEach(mk=>{const x=this.X(mk.f);c.strokeStyle=mk.c||T.ink;c.lineWidth=1.2;c.setLineDash([4,4]);c.beginPath();c.moveTo(x,top);c.lineTo(x,bot);c.stroke();c.setLineDash([]);
       if(mk.label){c.fillStyle=mk.c||T.ink;c.font='600 10px "JetBrains Mono",monospace';c.textBaseline='top';c.textAlign=x>w-60?'right':'left';c.fillText(mk.label,x+(x>w-60?-4:4),top+3)}});
     c.strokeStyle=T.line;c.lineWidth=1;c.strokeRect(this.pl,top,w-this.pl-this.pr,bot-top);
+    if(this.hx!=null&&this.hx>=this.pl&&this.hx<=w-this.pr){
+      const hf=clamp(this.F(this.hx),20,20000);
+      const hz=ZONES.find(z=>hf>=z[1]&&hf<z[2])||ZONES[ZONES.length-1];
+      let dbTxt='';
+      if(cvData){
+        const idx=clamp(Math.round((Math.log10(hf)-1.30103)/3*(FREQS.length-1)),0,FREQS.length-1);
+        const db=cvData[idx];
+        dbTxt=' · '+(db>0?'+':'')+db.toFixed(1)+' dB';
+      }
+      const fTxt=hf>=1000?(hf/1000).toFixed(hf>=10000?1:2)+' kHz':Math.round(hf)+' Hz';
+      const pill=fTxt+' · '+hz[0]+dbTxt;
+      c.save();
+      c.strokeStyle=T.ink2;c.lineWidth=1;c.setLineDash([3,3]);
+      c.beginPath();c.moveTo(this.hx,top);c.lineTo(this.hx,bot);c.stroke();
+      c.setLineDash([]);
+      c.font='600 10px "JetBrains Mono",monospace';
+      const pw=c.measureText(pill).width+12,ph=19;
+      const px=clamp(this.hx+8>w-this.pr-pw?this.hx-pw-8:this.hx+8,this.pl+4,w-this.pr-pw-4);
+      const py=top+5;
+      c.fillStyle=T.panel;c.fillRect(px,py,pw,ph);
+      c.strokeStyle=T.line;c.strokeRect(px,py,pw,ph);
+      c.fillStyle=T.ink;c.textAlign='left';c.textBaseline='middle';
+      c.fillText(pill,px+6,py+10);
+      c.restore();
+    }
   }
 }
 (function loop(){plots.forEach(p=>{if(p.vis)p.draw()});requestAnimationFrame(loop)})();
 
-/* respons filter bayangan (tanpa perlu audio berjalan) */
+/* shadow filter responses (computed offline without running audio) */
 const calc=(()=>{try{return new OfflineAudioContext(1,128,48000)}catch(e){return null}})();
 const shadow=calc?{
   eq:EQ_BANDS.map(b=>{const f=calc.createBiquadFilter();f.type=b.type;f.frequency.value=b.f;f.Q.value=b.q;return f}),

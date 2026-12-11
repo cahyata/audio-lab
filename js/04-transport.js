@@ -1,52 +1,176 @@
 'use strict';
 /* ================= transport ================= */
-const tPlay=$('#tPlay'),heroPlay=$('#heroPlay');
+const tPlay=$('#tPlay'),heroPlay=$('#heroPlay'),tBypass=$('#tBypass'),tBypassTxt=$('#tBypassTxt');
+const srcBtn=$('#tSrcBtn'),srcMenu=$('#tSrcMenu'),tpBar=$('#transportBar');
+
 function togglePlay(){playing()?stopTrack():startTrack()}
-tPlay.addEventListener('click',togglePlay);heroPlay.addEventListener('click',togglePlay);
-$('#tVol').addEventListener('input',e=>{P.vol=e.target.value/100;applyParams()});
-$$('[data-mute]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.mute;P.mute[k]=!P.mute[k];b.setAttribute('aria-pressed',String(!P.mute[k]));applyParams()}));
-$('#tReset').addEventListener('click',resetAll);
-function syncTransport(){
-  const on=playing();
-  [tPlay,heroPlay].forEach(b=>{b.setAttribute('aria-pressed',String(on));b.textContent=on?'Hentikan lagu demo':'Putar lagu demo'});
-  let m=P.owner?'Demo aktif: <b>'+MODES[P.owner]+'</b>':'Pengaturan netral (flat)';
-  if(Real.pending)m='Memuat lagu demo...';
-  $('#tMode').innerHTML=m;
-  $$('.lab-play').forEach(b=>{b.setAttribute('aria-pressed',String(on));b.textContent=on?'Jeda lagu':'Putar lagu'});
+function toggleBypass(){
+  if(!P.owner)return;
+  P.bypass=!P.bypass;
   applyParams();
-  const sb=$('#tSong');
-  sb.textContent=Song.use?'Kembali ke lagu bawaan':Song.buf?'Pakai lagu sendiri: '+Song.name.slice(0,18):'Pakai lagu sendiri';
-  $$('[data-mute]').forEach(b=>b.disabled=pickSource()!=='synth');
-  $('#seekBox').hidden=pickSource()==='synth';
+  syncTransport();
+  if(typeof plots!=='undefined')plots.forEach(p=>{if(p.vis)p.draw()});
 }
-/* tombol putar/jeda di tiap lab yang memakai lagu */
-['#plotEq','#stageMap','#encFig','#plotXo'].forEach(id=>{
-  const lab=$(id).closest('.lab'),b=document.createElement('button');
-  b.className='btn primary lab-play';b.style.justifySelf='start';b.setAttribute('aria-pressed','false');b.textContent='Putar lagu';
-  b.addEventListener('click',id==='#stageMap'?()=>{playing()?stopTrack():engage('stage')}:togglePlay);
+
+tPlay.addEventListener('click',togglePlay);
+heroPlay.addEventListener('click',togglePlay);
+tBypass.addEventListener('click',toggleBypass);
+$('#tVol').addEventListener('input',e=>{P.vol=e.target.value/100;$('#tVolO').textContent=e.target.value+'%';applyParams()});
+$$('[data-mute]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.mute;P.mute[k]=!P.mute[k];b.setAttribute('aria-pressed',String(!P.mute[k]));applyParams();syncTransport()}));
+$('#tReset').addEventListener('click',resetAll);
+
+function syncTransport(){
+  const on=playing(),src=pickSource();
+  tPlay.setAttribute('aria-pressed',String(on));
+  tPlay.textContent=on?'Stop':'Play demo';
+  heroPlay.setAttribute('aria-pressed',String(on));
+  heroPlay.textContent=on?'Stop demo track':'Play demo track';
+  $$('.lab-play').forEach(b=>{b.setAttribute('aria-pressed',String(on));b.textContent=on?'Pause track':'Play track'});
+
+  const vPct=Math.round(P.vol*100);
+  if(+$('#tVol').value!==vPct)$('#tVol').value=vPct;
+  $('#tVolO').textContent=vPct+'%';
+
+  const hasOwner=!!P.owner,byp=hasOwner&&!!P.bypass;
+  tBypass.disabled=!hasOwner;
+  tBypass.setAttribute('aria-pressed',String(byp));
+  tBypassTxt.textContent=!hasOwner?'Flat':byp?'Original (Bypass)':'Effect active';
+
+  const dot=$('#tDot');
+  dot.classList.toggle('on',on&&!byp);
+  dot.classList.toggle('byp',byp);
+
+  let modeLabel=hasOwner?MODES[P.owner]:'';
+  if(P.owner==='eq'&&typeof matchTerm==='function'&&typeof TERMS!=='undefined'){
+    const mk=matchTerm();
+    modeLabel=mk?TERMS[mk].name:'Custom EQ';
+  }else if(P.owner==='bias'){
+    modeLabel='Loudness bias ('+(P.bias>0?'+':'')+P.bias+' dB)';
+  }
+  let m=hasOwner?'Active: <b>'+modeLabel+'</b>':'Neutral (Flat)';
+  if(byp)m='BYPASS (Original) · comparing with <b>'+modeLabel+'</b>';
+  if(Real.pending)m='Loading demo track...';
+  $('#tMode').innerHTML=m;
+
+  const anyMute=Object.values(P.mute).some(Boolean);
+  $('#tReset').disabled=!hasOwner&&!anyMute;
+
+  $('#muteBox').hidden=src!=='synth';
+  $$('[data-mute]').forEach(b=>{
+    b.disabled=src!=='synth';
+    b.setAttribute('aria-pressed',String(!P.mute[b.dataset.mute]));
+  });
+  $('#seekBox').hidden=src==='synth';
+
+  const lbl=src==='user'?(Song.name?Song.name.slice(0,18):'Your track'):src==='real'?'Built-in track':(P.owner==='stage'?'Synth (Stage Lab)':'Synth');
+  $('#tSrcLbl').textContent=lbl;
+
+  const optReal=$('#srcOptReal'),optSynth=$('#srcOptSynth'),optUser=$('#srcOptUser');
+  optReal.disabled=Real.state==='err';
+  $('small',optReal).textContent=Real.state==='err'?'Built-in track file not found':'Dazie Mae — Two-Timing Lady';
+  $('#srcUserTitle').textContent=Song.buf?Song.name.slice(0,26):'Your track (local)';
+  $('#srcUserSub').textContent=Song.buf?'Click to use this track':'MP3, WAV, M4A — played locally in browser';
+  [[optReal,'real'],[optSynth,'synth'],[optUser,'user']].forEach(([el,k])=>el.setAttribute('aria-checked',String(src===k)));
+
+  applyParams();
+  if(typeof syncNavStatus==='function')syncNavStatus();
+  if(typeof sizes==='function')sizes();
+}
+
+/* play/pause button inside each track-driven lab */
+['#plotEq','#stageMap','#encFig','#plotXo','#cvIso'].forEach(id=>{
+  const el=$(id);if(!el)return;
+  const lab=el.closest('.lab'),b=document.createElement('button');
+  b.className='btn primary lab-play';b.style.justifySelf='start';b.setAttribute('aria-pressed','false');b.textContent='Play track';
+  b.addEventListener('click',id==='#stageMap'?()=>{playing()?stopTrack():engage('stage')}:id==='#cvIso'?()=>{playing()&&P.owner==='bias'?stopTrack():engage('bias')}:togglePlay);
   const t=$(':scope > .lab-t',lab);lab.insertBefore(b,t?t.nextSibling:lab.firstChild);
 });
+
 function useSong(v){
   const was=playing();stopTrack();Song.use=v;
+  if(v)Song.forceSynth=false;
   if(was||v)startTrack();else syncTransport();
 }
-$('#tSong').addEventListener('click',()=>{
-  if(Song.use)useSong(false);
-  else if(Song.buf)useSong(true);
-  else $('#tFile').click();
+
+function closeSrcMenu(){
+  if(srcMenu.hidden)return;
+  srcMenu.hidden=true;
+  srcBtn.setAttribute('aria-expanded','false');
+}
+srcBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  const open=srcMenu.hidden;
+  srcMenu.hidden=!open;
+  srcBtn.setAttribute('aria-expanded',String(open));
 });
-$('#tFile').addEventListener('change',async e=>{
-  const f=e.target.files[0];if(!f)return;
+document.addEventListener('click',e=>{
+  if(!srcMenu.hidden&&!e.target.closest('.src-wrap'))closeSrcMenu();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!srcMenu.hidden){closeSrcMenu();srcBtn.focus()}
+});
+
+$$('.src-opt',srcMenu).forEach(btn=>btn.addEventListener('click',()=>{
+  const s=btn.dataset.src;
+  closeSrcMenu();
+  if(s==='real'){
+    if(Real.state==='err')return;
+    const was=playing();stopTrack();Song.use=false;Song.forceSynth=false;
+    if(was)startTrack();else syncTransport();
+  }else if(s==='synth'){
+    const was=playing();stopTrack();Song.use=false;Song.forceSynth=true;
+    if(was)startTrack();else syncTransport();
+  }else if(s==='user'){
+    if(Song.buf){Song.forceSynth=false;useSong(true)}
+    else $('#tFile').click();
+  }
+}));
+$('#tSongPick').addEventListener('click',()=>{closeSrcMenu();$('#tFile').click()});
+
+async function loadUserAudio(f){
+  if(!f)return;
   try{
     ensureAudio();
-    Song.buf=await ctx.decodeAudioData(await f.arrayBuffer());Song.name=f.name;useSong(true);
-  }catch(err){$('#tMode').textContent='File tidak bisa dibaca. Coba MP3, WAV, atau M4A lain.'}
+    Song.buf=await ctx.decodeAudioData(await f.arrayBuffer());
+    Song.name=f.name;Song.forceSynth=false;
+    useSong(true);
+  }catch(err){
+    $('#tMode').textContent='Could not read file. Try another MP3, WAV, or M4A file.';
+  }
+}
+$('#tFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];
+  await loadUserAudio(f);
   e.target.value='';
 });
+
+/* drag-and-drop audio file onto transport bar */
+tpBar.addEventListener('dragover',e=>{
+  if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();tpBar.classList.add('dragover')}
+});
+tpBar.addEventListener('dragleave',e=>{
+  if(!tpBar.contains(e.relatedTarget))tpBar.classList.remove('dragover');
+});
+tpBar.addEventListener('drop',async e=>{
+  tpBar.classList.remove('dragover');
+  const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(!f)return;
+  e.preventDefault();
+  await loadUserAudio(f);
+});
+
+/* collapsible transport drawer on narrow screens */
+$('#tExpand').addEventListener('click',()=>{
+  const open=tpBar.classList.toggle('tp-open');
+  $('#tExpand').setAttribute('aria-expanded',String(open));
+  if(typeof sizes==='function')sizes();
+});
+
 const wake=()=>{if(ctx&&ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().catch(()=>{})};
 document.addEventListener('pointerdown',wake,true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playing())wake()});
-/* rekaman bawaan: dimuat dari file di samping halaman. Jika tidak ada, lab memakai lagu sintetis. */
+
+/* built-in recording: fetched next to page; falls back to synth if unavailable */
 const SONG_URL='Dazie%20Mae%20-%20Two-Timing%20Lady.mp3';
 async function loadReal(){
   Real.state='loading';
@@ -60,7 +184,7 @@ async function loadReal(){
 }
 loadReal();
 
-/* posisi lagu: geser untuk melompat, jeda lalu putar melanjutkan dari posisi terakhir */
+/* track position: drag to seek; pause/resume continues from last position */
 const seek=$('#tSeek');let seeking=false;
 const songBuf=()=>{const s=pickSource();return s==='user'?Song.buf:s==='real'?Real.buf:null};
 function songPos(buf){const o=offs.get(buf)||0;return Song.on&&Song.cur===buf?(o+ctx.currentTime-Song.t0)%buf.duration:o}

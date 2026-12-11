@@ -1,539 +1,635 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lab Audio IEM</title>
+<title>Audio Lab for IEMs &amp; Headsets</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#peta">Lewati ke konten</a>
-<nav class="nav" aria-label="Bagian halaman">
-  <i class="nav-ind" id="navInd" aria-hidden="true"></i>
-  <b id="navBrand" role="link" tabindex="0" title="Kembali ke atas">Lab Audio</b>
-  <span class="ng">Mulai</span>
-  <a href="#jalur">Belajar bertahap</a>
-  <span class="ng">Tonality</span>
-  <a href="#peta">Peta</a><a href="#vokal">Vokal</a><a href="#timbre">Timbre</a>
-  <span class="ng">Technicality</span>
-  <a href="#punch">Transient</a><a href="#ruang">Ruang</a><a href="#bukatutup">Open/Closed</a><a href="#driver">Driver</a><a href="#koheren">Koheren</a>
-  <a href="#multipoint">Multipoint</a>
-  <span class="ng">Lainnya</span>
-  <a href="#harga">Murah vs mahal</a><a href="#alat">Alat uji</a><a href="#uji">Lembar uji</a><a href="#istilah">Istilah</a>
+<a class="skip" href="#mainContent">Skip to content</a>
+<div class="nav-backdrop" id="navBackdrop" hidden></div>
+<nav class="nav" id="sideNav" aria-label="Lab navigation">
+  <div class="nav-head">
+    <b id="navBrand" role="link" tabindex="0" title="Go to Home">Audio Lab</b>
+    <button class="icon-btn" id="themeToggle" type="button" title="Switch theme" aria-label="Switch theme"></button>
+  </div>
+  <div class="nav-search-wrap">
+    <input type="search" id="navSearch" placeholder="Search labs / terms... (/)" aria-label="Search modules or terms" autocomplete="off">
+    <div class="nav-results" id="navResults" hidden role="listbox" aria-label="Search results"></div>
+  </div>
+  <div class="nav-list" id="navList">
+    <i class="nav-ind" id="navInd" aria-hidden="true"></i>
+    <span class="ng">Start</span>
+    <a href="#home" data-view="home"><span>Home</span></a>
+    <a href="#path" data-view="path"><span>Guided course</span><span class="nav-badge" id="navProg">0/10</span></a>
+    <span class="ng">Tonality</span>
+    <a href="#map" data-view="map" data-owner="eq"><span>Frequency map</span><i class="nav-dot" aria-hidden="true"></i></a>
+    <a href="#vocals" data-view="vocals" data-audio="vox"><span>Vocals</span><i class="nav-dot" aria-hidden="true"></i></a>
+    <a href="#timbre" data-view="timbre" data-audio="tim"><span>Timbre</span><i class="nav-dot" aria-hidden="true"></i></a>
+    <span class="ng">Technicality</span>
+    <a href="#punch" data-view="punch" data-audio="punch"><span>Punch &amp; transients</span><i class="nav-dot" aria-hidden="true"></i></a>
+    <a href="#stage" data-view="stage" data-owner="stage"><span>Soundstage &amp; stage</span><i class="nav-dot" aria-hidden="true"></i></a>
+    <a href="#enclosure" data-view="enclosure" data-owner="enc"><span>Open / Closed-back</span><i class="nav-dot" aria-hidden="true"></i></a>
+    <a href="#driver" data-view="driver"><span>Drivers</span></a>
+    <a href="#coherence" data-view="coherence" data-owner="xo"><span>Coherence</span><i class="nav-dot" aria-hidden="true"></i></a>
+    <span class="ng">Tools &amp; Reference</span>
+    <a href="#tools" data-view="tools" data-audio="sw"><span>Test tools</span><i class="nav-dot" aria-hidden="true"></i></a>
+    <a href="#checklist" data-view="checklist"><span>Checklist</span></a>
+    <a href="#multipoint" data-view="multipoint" data-audio="mp"><span>Multipoint</span><i class="nav-dot" aria-hidden="true"></i></a>
+    <a href="#pricing" data-view="pricing"><span>Budget vs expensive</span></a>
+    <a href="#glossary" data-view="glossary"><span>Glossary</span></a>
+  </div>
 </nav>
-<div class="coursebar" id="courseBar" hidden>
-  <div class="cb-in">
-    <button class="btn ghost" id="cbExit">Keluar</button>
-    <div class="cb-steps" id="cbSteps" role="group" aria-label="Langkah belajar"></div>
-    <span class="cb-title" id="cbTitle"></span>
-    <div class="cb-nav"><button class="btn" id="cbPrev">Kembali</button><button class="btn primary" id="cbNext">Lanjut</button></div>
+<header class="topbar" id="topBar">
+  <div class="tb-left">
+    <button class="icon-btn tb-menu" id="navMenuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+    <div class="tb-crumb">
+      <span class="tb-cat" id="tbCat">Start</span>
+      <span class="tb-sep" aria-hidden="true">/</span>
+      <strong class="tb-title" id="tbTitle">Home</strong>
+    </div>
   </div>
-  <div class="cb-prog" role="progressbar" aria-label="Kemajuan belajar"><i id="cbProg"></i></div>
-</div>
-
-<main>
-<header class="hero">
-  <div>
-    <p class="eyebrow">Teori dan percobaan dengar</p>
-    <h1>Lab Audio<span>untuk IEM dan headset</span></h1>
-  </div>
-  <p class="lead">Muddy, boxy, shouty, piercing, soundstage, separation, koheren. Istilah ini sering dipakai saat orang membahas headset, tetapi jarang ada yang membuat kamu mendengarnya. Di sini tiap istilah punya penjelasan singkat dan satu percobaan yang bisa diputar.</p>
-  <p class="notice"><b>Pakai IEM atau headset kamu sekarang, volume kecil dulu.</b> Beberapa demo sengaja menaikkan treble atau bass, jadi naikkan volume pelan-pelan. <span class="song-credit" hidden>Lagu bawaan adalah rekaman Dazie Mae, “Two-Timing Lady”. </span>Mau pakai lagumu sendiri? Tekan <b>Pakai lagu sendiri</b> di bar bawah: file diputar di browser dan tidak diunggah ke mana pun. Lab soundstage memakai lagu sintetis agar tiap instrumen bisa digeser.</p>
-  <div class="cats">
-    <a href="#tonality"><strong>Tonality</strong><span>Warna dan keseimbangan nada dari grafik frekuensi. Dinilai dengan selera: muddy, boxy, shouty, piercing, warm, vokal.</span></a>
-    <a href="#technicality"><strong>Technicality</strong><span>Kemampuan yang sulit diukur: transient, imaging, separation, serta perangkat kerasnya: driver, cup, koheren, multipoint.</span></a>
-  </div>
-  <div class="hero-actions">
-    <button class="btn primary" id="heroPlay" aria-pressed="false">Putar lagu demo</button>
-    <button class="btn" id="heroStart">Baru mulai? Belajar bertahap layar penuh</button>
+  <div class="tb-right">
+    <button class="btn ghost tb-btn" id="tbFocus" type="button" aria-pressed="false" hidden>Focus lab</button>
+    <div class="tb-pager">
+      <button class="btn ghost tb-btn" id="tbPrev" type="button" title="Previous module">←</button>
+      <button class="btn ghost tb-btn" id="tbNext" type="button" title="Next module">→</button>
+    </div>
+    <button class="btn tb-btn tb-course" id="tbCourse" type="button">10-step tour</button>
   </div>
 </header>
-
-<!-- ===== JALUR BELAJAR ===== -->
-<section class="sec" id="jalur">
-  <div class="sec-head">
-    <p class="eyebrow">Untuk pemula</p>
-    <h2>Belajar bertahap</h2>
-    <p class="lead">Ikuti <b>10 langkah dalam tampilan layar penuh</b>. Tiap langkah adalah satu halaman berisi penjelasan dan lab yang kamu butuhkan. Selesai satu langkah, tekan lanjut dan halaman berikutnya muncul. Tanpa scroll bolak-balik.</p>
-    <div class="hero-actions"><button class="btn primary" id="stStart">Mulai belajar bertahap</button></div>
+<div class="coursebar" id="courseBar" hidden>
+  <div class="cb-in">
+    <button class="btn ghost" id="cbExit">Exit</button>
+    <div class="cb-steps" id="cbSteps" role="group" aria-label="Course steps"></div>
+    <span class="cb-title" id="cbTitle"></span>
+    <div class="cb-nav"><button class="btn" id="cbPrev">Back</button><button class="btn primary" id="cbNext">Next</button></div>
   </div>
-  <div class="steps" id="stepStrip" role="list" aria-label="Daftar langkah"></div>
+  <div class="cb-prog" role="progressbar" aria-label="Course progress"><i id="cbProg"></i></div>
+</div>
+
+<main id="mainContent">
+<header class="hero ws-view" id="home">
+  <div class="hero-main">
+    <div>
+      <p class="eyebrow">Theory and listening demos</p>
+      <h1>Audio Lab<span>for IEMs and headsets</span></h1>
+    </div>
+    <p class="lead">Muddy, boxy, shouty, piercing, soundstage, separation, coherence. Each term comes with a concise explanation and an interactive experiment you can hear right away.</p>
+    <div class="hero-actions">
+      <button class="btn primary" id="heroPlay" aria-pressed="false">Play demo track</button>
+      <button class="btn" id="heroStart">Start 10-step guided course</button>
+    </div>
+    <p class="notice"><b>Start at low volume:</b> some demos boost treble or bass. <span class="song-credit" hidden>Built-in track: Dazie Mae, “Two-Timing Lady”. </span>You can also load your own audio locally via the <b>Source</b> menu in the bottom player bar.</p>
+    <div class="quick-paths" aria-label="Quick entry points">
+      <a href="#map"><strong>Frequency Map</strong><span>Hear muddy, boxy, shouty, piercing, and sibilance side by side.</span></a>
+      <a href="#stage"><strong>Soundstage &amp; Stage</strong><span>Compare stage width, depth, and instrument separation.</span></a>
+      <a href="#tools"><strong>Test Your Gear</strong><span>20 Hz–20 kHz tone sweep, L/R/phase check, and listening checklist.</span></a>
+    </div>
+  </div>
+  <div class="cats">
+    <a href="#tonality"><strong>Tonality</strong><span>Tonal color and frequency balance. Judged by preference: muddy, boxy, shouty, piercing, warm, vocals.</span></a>
+    <a href="#technicality"><strong>Technicality</strong><span>Hard-to-measure capabilities: transients, imaging, separation, plus hardware factors: drivers, cups, coherence, multipoint.</span></a>
+  </div>
+  <footer class="home-foot"><span class="song-credit" hidden>Demo track: “Two-Timing Lady” by Dazie Mae, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/us/" target="_blank" rel="noopener">CC BY-NC-SA 3.0 US</a>. Used unmodified for non-commercial educational purposes. </span>The tonality/technicality framework is summarized in plain words from <a href="https://crinacle.com/2021/06/04/the-tonal-technical-dichotomy-the-ief-evaluation-system/" target="_blank" rel="noopener">“The Tonal-Technical Dichotomy”</a> by Crinacle (In-Ear Fidelity, 2021). Effects and simulations use the Web Audio API and are learning approximations. Ear anatomy, fit, and playback gear vary from person to person, so trust your own ears and keep listening volume safe.</footer>
+</header>
+
+<!-- ===== GUIDED COURSE ===== -->
+<section class="sec ws-view" id="path">
+  <div class="sec-head">
+    <p class="eyebrow">For beginners</p>
+    <h2>Guided course</h2>
+    <p class="lead">Follow <b>10 steps in a distraction-free fullscreen view</b>. Each step pairs short guidance with the exact interactive lab you need—no endless scrolling back and forth.</p>
+    <div class="hero-actions"><button class="btn primary" id="stStart">Start guided course</button></div>
+  </div>
+  <div class="steps" id="stepStrip" role="list" aria-label="Step list"></div>
+  <div class="step-grid" id="stepList" aria-label="Overview of 10 learning steps"></div>
   <div class="stepcard" id="stepCard" aria-live="polite" hidden></div>
 </section>
 <div id="cLayout"><div class="cpane" id="cLeft"></div><div class="cpane" id="cRight"></div></div>
 
-<div class="cat" id="tonality">
-  <p class="eyebrow">Kategori 1</p>
+<div class="cat ws-view" id="tonality">
+  <p class="eyebrow">Category 1</p>
   <h2 class="cat-t">Tonality</h2>
-  <p class="lead"><b>Tonality</b> adalah warna dan keseimbangan nada, yaitu tuning dan frekuensi respons. Ini aspek yang paling mudah diukur lewat grafik, tetapi penilaiannya paling subjektif karena soal selera. Yang dinilai bukan apakah suaranya netral, melainkan apakah <b>tanda suara yang dituju dijalankan dengan baik</b>: hangat, V-shape, atau terang boleh, asal tidak berlebihan.</p>
-  <div class="terms"><a href="#peta">Muddy</a><a href="#peta">Boxy</a><a href="#peta">Shouty</a><a href="#peta">Piercing</a><a href="#peta">Sibilance</a><a href="#peta">Warm</a><a href="#vokal">Vokal</a></div>
+  <p class="lead"><b>Tonality</b> is the tonal color and frequency balance—the tuning. It is the easiest part to measure on a graph, yet the most subjective to judge. The goal isn't strict neutrality, but <b>how well the intended sound signature is executed</b>: warm, V-shaped, or bright can all work if nothing goes overboard.</p>
+  <div class="terms"><a href="#map">Muddy</a><a href="#map">Boxy</a><a href="#map">Shouty</a><a href="#map">Piercing</a><a href="#map">Sibilance</a><a href="#map">Warm</a><a href="#vocals">Vocals</a></div>
   <div class="tw"><table>
     <thead><tr><th></th><th>Tonality</th><th>Technicality</th></tr></thead>
     <tbody>
-      <tr><td>Dasarnya</td><td>Tuning dan frekuensi respons</td><td>Resolusi, transient, imaging</td></tr>
-      <tr><td>Bisa diukur?</td><td>Ya, lewat grafik</td><td>Sulit, dinilai dengan telinga</td></tr>
-      <tr><td>Menilainya</td><td>Soal selera, tidak ada satu yang benar</td><td>Lebih baik, lebih bagus (kecuali decay dan tekstur yang butuh keseimbangan)</td></tr>
+      <tr><td>Basis</td><td>Tuning and frequency response</td><td>Resolution, transients, imaging</td></tr>
+      <tr><td>Measurable?</td><td>Yes, via frequency graphs</td><td>Hard to measure; judged by ear</td></tr>
+      <tr><td>Evaluation</td><td>Taste-driven; no single "correct" target</td><td>Objective direction: clearer/faster is better (except decay and texture, which need balance)</td></tr>
     </tbody></table></div>
 </div>
 
-<!-- ===== PETA ===== -->
-<section class="sec" id="peta">
+<!-- ===== FREQUENCY MAP ===== -->
+<section class="sec ws-view ws-lab" id="map">
   <div class="sec-head">
     <p class="eyebrow">Tonality</p>
-    <h2>Peta frekuensi dan istilahnya</h2>
-    <p class="lead">Hampir semua istilah warna suara menunjuk ke <b>satu daerah frekuensi yang terlalu menonjol atau terlalu lemah</b>. Pilih sebuah istilah, lalu dengarkan lagu demo dengan daerah itu diubah. Bandingkan dengan Flat.</p>
+    <h2>Frequency map and terms</h2>
+    <p class="lead">Almost every tonal descriptor points to <b>one frequency band being too boosted or too recessed</b>. Pick a term, listen to the demo track with that band altered, and toggle A/B to compare with Flat.</p>
   </div>
   <div class="lab">
-    <canvas id="plotEq" class="plot" role="img" aria-label="Grafik frekuensi 20 Hz sampai 20 kHz dengan kurva EQ dan spektrum langsung"></canvas>
-    <div class="legend"><span><i style="background:var(--accent);opacity:.5"></i>spektrum langsung</span><span><i style="background:var(--signal)"></i>kurva EQ</span><span><i style="background:var(--signal-soft);border:1px solid var(--signal)"></i>zona istilah</span></div>
-    <div class="chips" id="termChips" role="group" aria-label="Pilih istilah"></div>
+    <canvas id="plotEq" class="plot" role="img" aria-label="Frequency response plot from 20 Hz to 20 kHz with EQ curve and live spectrum"></canvas>
+    <div class="legend"><span><i style="background:var(--accent);opacity:.5"></i>live spectrum</span><span><i style="background:var(--signal)"></i>EQ curve</span><span><i style="background:var(--signal-soft);border:1px solid var(--signal)"></i>term zone</span></div>
+    <div class="chips" id="termChips" role="group" aria-label="Select a term"></div>
     <div class="term" aria-live="polite">
       <div class="term-top"><h3 id="tdName">Flat</h3><span class="tag" id="tdZone"></span></div>
       <dl class="term-grid">
-        <div><dt>Artinya</dt><dd id="tdDef"></dd></div>
-        <div><dt>Dengarkan</dt><dd id="tdHear"></dd></div>
-        <div><dt>Penyebab umum</dt><dd id="tdCause"></dd></div>
+        <div><dt>Meaning</dt><dd id="tdDef"></dd></div>
+        <div><dt>What to listen for</dt><dd id="tdHear"></dd></div>
+        <div><dt>Common causes</dt><dd id="tdCause"></dd></div>
       </dl>
     </div>
-    <div>
-      <p class="lab-t">Atur sendiri, 9 band (dB)</p>
-      <div class="eqbank" id="eqBank"></div>
-    </div>
+    <details class="eq-drawer" id="eqDrawer">
+      <summary><span>Manual 9-band EQ (dB)</span><span class="eq-badge" id="eqStateBadge">Flat</span></summary>
+      <div class="eq-drawer-body">
+        <div class="eqbank" id="eqBank"></div>
+        <div class="eq-actions"><button type="button" class="btn ghost tb-btn" id="eqZero">Zero all bands</button></div>
+      </div>
+    </details>
   </div>
-  <div class="prose" style="margin-top:28px">
-    <h3>Cara membaca grafik</h3>
+  <div class="prose">
+    <h3>How to read the graph</h3>
     <ul>
-      <li><b>Sub-bass dan bass (20–250 Hz)</b> memberi bobot dan getaran. <b>Low-mid (250–500 Hz)</b> memberi kehangatan, tetapi mudah menumpuk jadi muddy.</li>
-      <li><b>Mid (500 Hz–2 kHz)</b> adalah rumah vokal dan sebagian besar instrumen. <b>Upper-mid dan presence (2–6 kHz)</b> menentukan kejelasan, sekaligus daerah tempat telinga paling sensitif.</li>
-      <li><b>Treble dan air (6–20 kHz)</b> memberi kilau, desis, dan kesan ruang. Terlalu sedikit terasa tumpul, terlalu banyak terasa tajam.</li>
+      <li><b>Sub-bass (20–60 Hz) &amp; mid-bass (60–150 Hz)</b>: sub-bass brings physical rumble; mid-bass brings punch and fullness. Many modern IEMs use a <b>bass tuck</b> (~200 Hz dip) to keep deep bass from bleeding into vocals.</li>
+      <li><b>Midrange (500 Hz–2 kHz)</b> holds vocal fundamentals and core instruments. <b>Pinna gain / ear gain (1–4 kHz)</b> recreates the acoustic boost of our outer ear so vocals sound natural rather than distant or shouty.</li>
+      <li><b>Treble &amp; air (6–20 kHz)</b> add crispness, sibilance, and studio ambience. Too little sounds dull; too much feels piercing.</li>
     </ul>
-    <p>Satu hal yang sering terlewat: telinga kita paling peka di sekitar 2–5 kHz. Selisih 3 dB di sana terdengar jauh lebih jelas daripada 3 dB di sub-bass.</p>
-    <h3>Gelap, terang, dan hangat</h3>
+    <p>One crucial detail: human sensitivity peaks sharply around 2–5 kHz. A 3 dB peak there stands out far louder than 3 dB in sub-bass. Hover anywhere over the plot to inspect exact frequencies and dB values.</p>
+    <h3>Dark, bright, and warm</h3>
     <ul>
-      <li><b>Gelap (dark)</b>: condong ke frekuensi rendah. Fokus pada nada dasar dan harmonik rendah, jadi instrumen terasa kaya dan berbobot.</li>
-      <li><b>Terang (bright)</b>: condong ke frekuensi tinggi. Fokus pada harmonik tinggi, jadi kejernihan dan kesan udara naik.</li>
-      <li><b>Hangat (warm)</b>: kehangatan, sebagian besar dari tonality dan sebagian dari decay. Skalanya: <b>lumpur</b> (terburuk), <b>hangat</b>, lalu <b>suhu ruang</b> (tanpa kehangatan). Hangat berbeda dari muddy, dan tidak ada yang objektif lebih baik.</li>
+      <li><b>Dark</b>: tilted toward low frequencies. Emphasizes fundamentals and lower harmonics so instruments feel weighty and rich.</li>
+      <li><b>Bright</b>: tilted toward high frequencies. Emphasizes upper harmonics for extra crispness and air.</li>
+      <li><b>Warm</b>: warmth driven mostly by tonality and partly by decay. Think of a scale: <b>muddy</b> (worst), <b>warm</b>, then <b>neutral / room-temp</b> (no warmth). Warmth differs from mud, and neither warm nor cool is objectively superior.</li>
     </ul>
-    <h3>Netral itu tidak ada satu</h3>
-    <p>Kurva target seperti Harman dan IEF Neutral berbeda-beda, dan bentuk telinga tiap orang (HRTF) ikut menggeser hasilnya, terutama di IEM. Karena itu <b>Flat</b> di lab ini hanya acuan untuk membandingkan, bukan yang pasti benar.</p>
+    <h3>There is no single "neutral"</h3>
+    <p>Target curves reflect different acoustic baselines: <b>Harman IE 2019</b> captures empirically tested consumer preference (prominent sub-bass shelf + ~3 kHz ear gain), <b>IEF Neutral</b> serves as a balanced reviewer baseline, and modern <b>JM-1 / tilted Diffuse Field</b> curves on <b>B&amp;K 5128</b> heads correct older <b>711 coupler</b> quirks (such as the ~8 kHz coupler resonance spike). Because your own ear canal (HRTF) shifts high frequencies even further, treat <b>Flat</b> here as a reference baseline rather than a universal law.</p>
   </div>
 </section>
 
-<!-- ===== VOKAL ===== -->
-<section class="sec" id="vokal">
+<!-- ===== VOCALS ===== -->
+<section class="sec ws-view ws-lab" id="vocals">
   <div class="sec-head">
     <p class="eyebrow">Tonality</p>
-    <h2>Vokal</h2>
+    <h2>Vocals</h2>
   </div>
   <div class="split">
     <div class="prose">
-      <p><b>Vokal</b> adalah suara penyanyi dalam lagu, dan biasanya bagian yang paling diperhatikan. Suara manusia berawal dari pita suara yang bergetar pada satu <b>nada dasar (fundamental)</b>, lalu dibentuk oleh rongga mulut dan hidung menjadi vokal a, e, i, o, u. Rongga itu menguatkan beberapa daerah yang disebut <b>formant</b>. Huruf seperti s, t, dan c tidak punya nada sama sekali. Itu desis noise di frekuensi tinggi, dan di sanalah <b>sibilance</b> berasal.</p>
-      <p>Fundamental pria biasanya sekitar 85–180 Hz, wanita sekitar 165–255 Hz. Harmonik dan formant membawa suara itu sampai beberapa kHz.</p>
-      <p>Vokal terdengar natural jika enam daerah berikut seimbang. Pilih satu pita di panel untuk mendengar hanya bagian itu.</p>
+      <p><b>Vocals</b> carry the singer's voice in a track and are usually what listeners notice first. Vocal folds vibrate at a <b>fundamental pitch</b>, and mouth/nasal cavities shape that sound into vowels (a, e, i, o, u) by emphasizing specific resonances called <b>formants</b>. Consonants like s, t, and ch have no pitch at all—they are bursts of high-frequency noise, which is where <b>sibilance</b> lives.</p>
+      <p>Male fundamentals typically fall around 85–180 Hz, and female fundamentals around 165–255 Hz, while harmonics and formants carry vocal energy up into several kHz.</p>
+      <p>Vocals sound natural when these six bands stay balanced. Select a band in the lab to solo that exact slice.</p>
       <p class="hint" id="voxBandInfo"></p>
     </div>
     <div class="lab">
-      <p class="lab-t">Lab vokal</p>
-      <canvas id="plotVox" class="plot s" role="img" aria-label="Spektrum vokal dengan penanda formant"></canvas>
-      <div class="field"><span class="fl">Vokal</span><div class="chips" id="voxVowels" role="group" aria-label="Pilih vokal"></div></div>
-      <div class="field"><span class="fl">Suara</span><div class="chips" id="voxWho" role="group" aria-label="Pilih jenis suara"></div></div>
-      <div class="field"><span class="fl">Dengar hanya pita</span><div class="chips" id="voxBands" role="group" aria-label="Pilih pita frekuensi"></div></div>
-      <div><button class="btn primary" id="voxPlay" aria-pressed="false">Putar vokal</button></div>
-      <p class="hint">Setiap putaran: nada vokal lalu desis "s". Garis putus-putus di grafik adalah posisi formant F1, F2, F3.</p>
+      <p class="lab-t">Vocals lab</p>
+      <canvas id="plotVox" class="plot s" role="img" aria-label="Vocal spectrum with formant markers"></canvas>
+      <div class="field"><span class="fl">Vowel</span><div class="chips" id="voxVowels" role="group" aria-label="Select vowel"></div></div>
+      <div class="field"><span class="fl">Voice pitch</span><div class="chips" id="voxWho" role="group" aria-label="Select voice pitch"></div></div>
+      <div class="field"><span class="fl">Solo band</span><div class="chips" id="voxBands" role="group" aria-label="Select frequency band"></div></div>
+      <div><button class="btn primary" id="voxPlay" aria-pressed="false">Play vocals</button></div>
+      <p class="hint">Each loop plays a vowel tone followed by an "s" hiss. Dashed vertical lines mark formants F1, F2, and F3.</p>
     </div>
   </div>
 </section>
 
 <!-- ===== TIMBRE ===== -->
-<section class="sec" id="timbre">
+<section class="sec ws-view ws-lab" id="timbre">
   <div class="sec-head">
-    <p class="eyebrow">Irisan tonality dan technicality</p>
+    <p class="eyebrow">Where tonality meets technicality</p>
     <h2>Timbre</h2>
   </div>
   <div class="split">
     <div class="prose">
-      <p><b>Timbre adalah warna suara</b> yang membedakan satu sumber dari yang lain. Piano dan gitar bisa memainkan nada yang sama, tetapi kita langsung tahu mana yang mana. Perbedaannya ada di <b>harmonik</b>: selain nada dasar, setiap alat musik menghasilkan kelipatan frekuensinya dengan kekuatan yang berbeda-beda.</p>
-      <p>Headset yang baik menjaga perbandingan harmonik itu. Headset dengan puncak respons mengubahnya, sehingga piano terdengar plastik, gitar terdengar metalik, atau cello terdengar kurus. Itu yang dimaksud timbre tidak natural.</p>
-      <p>Timbre juga bergantung pada <b>pola decay</b> nada, jadi ia irisan tonality dan technicality. <b>Timbre plastik</b> terdengar hampa dan tanpa bobot: decay terlalu cepat dan tonality terang. <b>Timbre metalik</b> berasal dari decay yang berdenyut atau puncak treble yang salah tempat. Dengarkan polanya di <a href="#punch">lab transient</a>.</p>
-      <p>Geser batang harmonik di panel, atau pilih preset. Lalu nyalakan puncak respons dan lihat harmonik mana yang ikut terangkat.</p>
+      <p><b>Timbre is tonal texture and color</b>—what lets us tell one instrument from another. A piano and a guitar can play the exact same note, yet you instantly tell them apart because of their <b>harmonics</b>: each instrument mixes integer multiples of the fundamental frequency in unique proportions.</p>
+      <p>A natural-sounding headset preserves those harmonic ratios. Sharp response peaks distort them, making pianos sound plasticky, guitars sound metallic, or cellos sound thin.</p>
+      <p>Timbre also depends on a note's <b>decay envelope</b>, bridging tonality and technicality. <b>Plastic timbre</b> sounds hollow and weightless from overly fast decay paired with bright tuning. <b>Metallic timbre</b> stems from ringing decay or misplaced treble peaks. Hear decay patterns in the <a href="#punch">transients lab</a>.</p>
+      <p>Drag the harmonic sliders or load a waveform preset, then enable the response peak to see and hear how harmonics get skewed.</p>
     </div>
     <div class="lab">
-      <p class="lab-t">Lab timbre</p>
-      <canvas id="cvWave" class="plot xs" role="img" aria-label="Bentuk gelombang"></canvas>
-      <canvas id="cvHarm" class="plot xs" style="height:150px" role="img" aria-label="Kekuatan harmonik"></canvas>
-      <div class="eqbank" id="harmBank" style="grid-template-columns:repeat(12,minmax(0,1fr))"></div>
-      <div class="chips" id="timPresets" role="group" aria-label="Preset bentuk gelombang"></div>
+      <p class="lab-t">Timbre lab</p>
+      <canvas id="cvWave" class="plot xs" role="img" aria-label="Waveform display"></canvas>
+      <canvas id="cvHarm" class="plot xs" style="height:150px" role="img" aria-label="Interactive harmonic magnitudes bar chart"></canvas>
+      <details class="eq-drawer">
+        <summary><span>Fine-tune 12 harmonic sliders</span></summary>
+        <div class="eq-drawer-body"><div class="eqbank" id="harmBank" style="grid-template-columns:repeat(12,minmax(0,1fr))"></div></div>
+      </details>
+      <div class="chips" id="timPresets" role="group" aria-label="Waveform presets"></div>
       <div class="grid2">
-        <div class="field"><span class="fl">Nada dasar</span><div class="chips" id="timNotes" role="group" aria-label="Pilih nada dasar"></div></div>
+        <div class="field"><span class="fl">Fundamental</span><div class="chips" id="timNotes" role="group" aria-label="Select fundamental pitch"></div></div>
         <div class="field">
-          <label class="check" for="timPeak"><input type="checkbox" id="timPeak"><span>Simulasikan headset dengan puncak respons (+9 dB)</span></label>
-          <label for="timPeakF" style="margin-top:8px">Posisi puncak <output id="timPeakFo">1500 Hz</output></label>
+          <label class="check" for="timPeak"><input type="checkbox" id="timPeak"><span>Simulate headset with a resonance peak (+9 dB)</span></label>
+          <label for="timPeakF" style="margin-top:8px">Peak frequency <output id="timPeakFo">1500 Hz</output></label>
           <input type="range" id="timPeakF" min="300" max="6000" step="10" value="1500">
         </div>
       </div>
-      <div><button class="btn primary" id="timPlay" aria-pressed="false">Putar nada</button></div>
-      <p class="hint">Batang transparan = harmonik asli. Batang berisi = setelah melewati headset dengan puncak respons.</p>
+      <div><button class="btn primary" id="timPlay" aria-pressed="false">Play tone</button></div>
+      <p class="hint">Click or drag directly on the bars above to shape harmonics. Dashed outlines = original; solid bars = output after the headset peak.</p>
     </div>
   </div>
 </section>
 
-<div class="cat" id="technicality">
-  <p class="eyebrow">Kategori 2</p>
+<div class="cat ws-view" id="technicality">
+  <p class="eyebrow">Category 2</p>
   <h2 class="cat-t">Technicality</h2>
-  <p class="lead"><b>Technicality</b> adalah semua aspek non-tonal: <b>resolusi</b> (detail), <b>transient</b> (attack dan decay), dan <b>imaging</b> (akurasi posisi dan soundstage). Aspek ini sulit diukur, tetapi arahnya jelas: makin tinggi resolusi, makin cepat, dan makin akurat posisi, makin bagus. Bagian ini juga memuat perangkat keras dan fitur di baliknya: driver, tipe cup, koherensi, dan koneksi.</p>
-  <div class="terms"><a href="#punch">Transient</a><a href="#punch">Punch</a><a href="#ruang">Imaging</a><a href="#ruang">Soundstage</a><a href="#ruang">Separation</a><a href="#bukatutup">Open/closed</a><a href="#driver">Driver</a><a href="#koheren">Koheren</a><a href="#multipoint">Multipoint</a></div>
-  <p class="hint">Catatan: kerangka technicality di sini mengikuti sistem evaluasi IEF dari Crinacle. Penulisnya sendiri menyebutnya pengamatan pribadi yang belum diteliti secara ilmiah, dan istilah attack serta decay dipakai lebih longgar daripada di dunia synthesizer. Sebagian ahli tidak sepakat, jadi anggap ini kerangka untuk belajar mendengar, bukan hukum.</p>
+  <p class="lead"><b>Technicality</b> covers all non-tonal performance: <b>resolution</b> (fine detail), <b>transients</b> (attack and decay), and <b>imaging</b> (positional accuracy and soundstage). Unlike frequency response, technicalities are hard to measure reliably—yet higher resolution, cleaner attack, and sharper positioning are consistently better. This section also covers the hardware behind them: drivers, enclosures, coherence, and wireless multipoint.</p>
+  <div class="terms"><a href="#punch">Transient</a><a href="#punch">Punch</a><a href="#stage">Imaging</a><a href="#stage">Soundstage</a><a href="#stage">Separation</a><a href="#enclosure">Open/closed</a><a href="#driver">Driver</a><a href="#coherence">Coherence</a></div>
+  <p class="hint">Note: this technicality breakdown follows Crinacle's IEF evaluation framework (personal ear-based observation rather than peer-reviewed acoustics). Meanwhile, blind-test research by Dr. Sean Olive (Harman) shows frequency response accounts for roughly 80%+ of listener preference—so many traits perceived as "technicality" strongly reflect FR balance and individual ear anatomy (HRTF). Treat both perspectives as practical listening tools.</p>
 </div>
 
 <!-- ===== PUNCH ===== -->
-<section class="sec" id="punch">
+<section class="sec ws-view ws-lab" id="punch">
   <div class="sec-head">
     <p class="eyebrow">Technicality</p>
-    <h2>Punch dan transient</h2>
+    <h2>Punch and transients</h2>
   </div>
   <div class="split">
     <div class="prose">
-      <p><b>Transient</b> adalah pola sebuah nada: <b>attack</b> (seberapa lama titik awal nada diseret) dan <b>decay</b> (seberapa lama nada melingkar sesudahnya). Di lingkaran audio ini sering disebut kecepatan driver.</p>
+      <p><b>Transients</b> describe a note's envelope: <b>attack</b> (how fast the leading edge strikes) and <b>decay</b> (how long the note lingers afterward). Enthusiasts often call this driver speed.</p>
       <ul>
-        <li><b>Attack</b>: makin singkat makin baik. Attack panjang terdengar tumpul, petikan senar teredam dan perkusi seperti memukul bantal.</li>
-        <li><b>Decay</b>: butuh keseimbangan. Terlalu panjang, nada saling menempel dan jadi muddy. Terlalu pendek, nada sangat terdefinisi tetapi tidak natural, seolah hilang sebelum sempat berbunyi. Di dunia nyata tidak ada nada tanpa decay.</li>
-        <li><b>Punch</b> adalah transient pada bass: serangan awal tegas dan bass cepat berhenti. Bukan soal jumlah bass.</li>
-        <li><b>Tekstur</b> datang dari bentuk attack dan panjang decay. Decay cukup panjang terasa halus, decay pendek terasa bertekstur, dan berlebihan jadi berbutir.</li>
+        <li><b>Attack</b>: faster is better. Slow, smeared attack dulls plucked strings and makes drums sound like hitting a pillow.</li>
+        <li><b>Decay</b>: requires balance. Too long causes notes to bleed together into mud. Too short sounds hyper-defined yet unnatural—like a note vanishing before it blooms (no real instrument has zero decay).</li>
+        <li><b>Punch</b> is transient control in the bass: a crisp impact followed by tight, rapid stop—not sheer bass quantity.</li>
+        <li><b>Texture</b> arises from attack edge and decay length. Longer decay feels smooth; shorter feels textured, while extreme dryness turns grainy.</li>
       </ul>
-      <p>Pada perangkat nyata, kecepatan ini dipengaruhi driver, damping, dan seal. IEM dengan seal bocor kehilangan bass sekaligus rasa pukulannya.</p>
-      <p class="hint">Istilah attack dan decay di sini mengikuti pemakaian IEF (Crinacle), yang lebih longgar daripada istilah ADSR di dunia synthesizer.</p>
+      <p>In real IEMs and headphones, transient control depends on acoustic tuning, damping, and seal. A leaky IEM seal loses both bass weight and punch.</p>
+      <h3>Minimum phase &amp; "driver speed"</h3>
+      <p>Most single-driver headphones behave as <b>minimum-phase systems</b>: frequency magnitude, phase, and impulse timing are mathematically locked together. What sounds like a "slow" driver is almost always a tonal balance issue—bloated mid-bass masking clarity or recessed upper-mids robbing snap—rather than diaphragm mass lagging behind.</p>
+      <p class="hint">Attack and decay here follow IEF listening terminology (Crinacle), which differs slightly from strict synthesizer ADSR envelopes.</p>
     </div>
     <div class="labstack">
-    <div class="lab">
-      <p class="lab-t">Lab punch, bentuk gelombang kick</p>
-      <canvas id="cvKick" class="plot s" role="img" aria-label="Bentuk gelombang kick drum"></canvas>
-      <div class="chips" id="kickPresets" role="group" aria-label="Preset kick"></div>
-      <div class="grid3">
-        <div class="field"><label for="kClick">Serangan awal <output id="kClickO"></output></label><input type="range" id="kClick" min="0" max="100" value="85"></div>
-        <div class="field"><label for="kF">Nada bass <output id="kFO"></output></label><input type="range" id="kF" min="38" max="110" value="55"></div>
-        <div class="field"><label for="kD">Peluruhan <output id="kDO"></output></label><input type="range" id="kD" min="60" max="700" step="10" value="140"></div>
-      </div>
-      <div class="chips"><button class="btn primary" id="kickHit">Mainkan sekali</button><button class="btn" id="kickLoop" aria-pressed="false">Putar pola drum</button></div>
-      <p class="hint">Bandingkan preset Punchy dengan Boomy. Nada bassnya hampir sama, bedanya peluruhan dan serangan awal.</p>
+    <div class="seg-tabs" id="punchTabs" role="tablist" aria-label="Transient labs">
+      <button type="button" role="tab" aria-selected="true" data-ptab="kick">Kick &amp; punch</button>
+      <button type="button" role="tab" aria-selected="false" data-ptab="tr">Three-note transients</button>
     </div>
-    <div class="lab">
-      <p class="lab-t">Lab transient, tiga nada beruntun</p>
-      <canvas id="cvTr" class="plot s" role="img" aria-label="Bentuk gelombang tiga nada beruntun"></canvas>
-      <div class="chips" id="trPresets" role="group" aria-label="Preset transient"></div>
+    <div class="lab" id="labKick">
+      <p class="lab-t">Punch lab, kick drum waveform</p>
+      <canvas id="cvKick" class="plot s" role="img" aria-label="Kick drum waveform"></canvas>
+      <div class="chips" id="kickPresets" role="group" aria-label="Kick presets"></div>
+      <div class="grid3">
+        <div class="field"><label for="kClick">Initial snap <output id="kClickO"></output></label><input type="range" id="kClick" min="0" max="100" value="85"></div>
+        <div class="field"><label for="kF">Bass pitch <output id="kFO"></output></label><input type="range" id="kF" min="38" max="110" value="55"></div>
+        <div class="field"><label for="kD">Decay <output id="kDO"></output></label><input type="range" id="kD" min="60" max="700" step="10" value="140"></div>
+      </div>
+      <div class="chips"><button class="btn primary" id="kickHit">Hit once</button><button class="btn" id="kickLoop" aria-pressed="false">Play drum groove</button></div>
+      <p class="hint">Compare Punchy against Boomy. The bass pitch is nearly identical—only initial snap and decay length change.</p>
+    </div>
+    <div class="lab tab-hidden" id="labTr">
+      <p class="lab-t">Transient lab, three consecutive notes</p>
+      <canvas id="cvTr" class="plot s" role="img" aria-label="Waveform of three consecutive notes"></canvas>
+      <div class="chips" id="trPresets" role="group" aria-label="Transient presets"></div>
       <p class="tr-note" id="trNote"></p>
       <div class="grid3">
-        <div class="field"><label for="trA">Panjang attack <output id="trAO"></output></label><input type="range" id="trA" min="0" max="40" value="1"></div>
+        <div class="field"><label for="trA">Attack time <output id="trAO"></output></label><input type="range" id="trA" min="0" max="40" value="1"></div>
         <div class="field"><label for="trD">Decay <output id="trDO"></output></label><input type="range" id="trD" min="30" max="700" step="10" value="200"></div>
-        <div class="field"><label for="trR">Denyut decay <output id="trRO"></output></label><input type="range" id="trR" min="0" max="100" value="0"></div>
+        <div class="field"><label for="trR">Decay ringing <output id="trRO"></output></label><input type="range" id="trR" min="0" max="100" value="0"></div>
       </div>
-      <div class="chips"><button class="btn primary" id="trPlay">Mainkan tiga nada</button><button class="btn" id="trLoop" aria-pressed="false">Ulangi</button></div>
-      <p class="hint">Bandingkan Tajam dengan Attack tumpul, lalu dengan Decay terlalu panjang. Perhatikan apakah tiap nada masih terpisah.</p>
+      <div class="chips"><button class="btn primary" id="trPlay">Play three notes</button><button class="btn" id="trLoop" aria-pressed="false">Repeat</button></div>
+      <p class="hint">Compare Sharp against Blunt attack, then Decay too long. Notice whether each note stays cleanly separated.</p>
     </div>
     </div>
   </div>
 </section>
 
-<!-- ===== RUANG ===== -->
-<section class="sec" id="ruang">
+<!-- ===== SOUNDSTAGE ===== -->
+<section class="sec ws-view ws-lab" id="stage">
   <div class="sec-head">
     <p class="eyebrow">Technicality</p>
-    <h2>Soundstage dan separation</h2>
-    <p class="lead">Dua istilah yang sering tertukar. <b>Soundstage adalah seberapa besar ruangnya.</b> <b>Separation adalah seberapa jelas tiap instrumen bisa dibedakan</b> di dalam ruang itu.</p>
+    <h2>Soundstage and separation</h2>
+    <p class="lead">Two terms people often mix up. <b>Soundstage is how big the acoustic space feels.</b> <b>Separation is how clearly each instrument stands apart</b> inside that space.</p>
   </div>
   <div class="split">
     <div class="prose">
       <div class="tw"><table>
-        <thead><tr><th>Istilah</th><th>Pertanyaannya</th></tr></thead>
+        <thead><tr><th>Term</th><th>Key question</th></tr></thead>
         <tbody>
-          <tr><td>Soundstage</td><td>Seberapa lebar dan dalam ruang yang terbentuk? Ada kesan jarak dan udara, atau semuanya menempel di dalam kepala?</td></tr>
-          <tr><td>Separation</td><td>Apakah gitar, vokal, dan bass tetap terdengar sebagai lapisan terpisah ketika bermain bersamaan?</td></tr>
-          <tr><td>Imaging</td><td>Payung untuk <b>akurasi posisi</b> (seberapa tepat tiap sumber bisa ditunjuk) dan soundstage (ukuran ruang).</td></tr>
+          <tr><td>Soundstage</td><td>How wide and deep is the space? Does sound project outward with air, or stay crammed inside your head?</td></tr>
+          <tr><td>Separation</td><td>Do guitar, vocals, and bass remain distinct layers when playing at the same time?</td></tr>
+          <tr><td>Imaging</td><td>Umbrella term covering <b>positional accuracy</b> (how precisely you can point to each source) and soundstage size.</td></tr>
         </tbody></table></div>
-      <p style="margin-top:1em">Panggung lebar tetapi separation buruk terdengar luas namun berantakan. Panggung sempit dengan separation baik terdengar intim dan rapi. Keduanya bisa dicari terpisah.</p>
-      <p>Di dunia nyata, separation sangat berkaitan dengan <b>transient</b>: decay yang panjang membuat nada saling menempel sehingga lapisan sulit dibedakan. Tuning yang menumpuk di low-mid juga merusaknya. Soundstage dipengaruhi desain cup (open-back cenderung lebih lega), respons di sekitar 2–5 kHz, dan rekaman itu sendiri.</p>
-      <p class="hint">Di sini disimulasikan dengan panning, reverb, dan penumpukan frekuensi. Ini pendekatan untuk belajar, bukan ukuran produk nyata.</p>
+      <p style="margin-top:1em">A wide stage with poor separation sounds big yet messy. A narrow stage with strong separation sounds intimate yet tidy. You can evaluate both independently.</p>
+      <p>In real devices, separation ties closely to <b>transients</b>: sluggish decay causes notes to blur across layers, and bloated low-mids worsen congestion. Stage size is shaped by cup openness, 2–5 kHz tuning, and the recording itself.</p>
+      <p class="hint">Simulated here via panning, reverb, and frequency masking—an educational model, not a measurement of real hardware.</p>
     </div>
     <div class="lab">
-      <p class="lab-t">Lab ruang, tampak atas, lagu sintetis</p>
-      <svg id="stageMap" class="stage-svg" viewBox="0 0 400 250" role="img" aria-label="Denah posisi instrumen di sekitar kepala pendengar"></svg>
-      <div class="chips" id="stagePresets" role="group" aria-label="Preset ruang"></div>
-      <div class="field"><label for="stW">Lebar panggung <output id="stWO"></output></label><input type="range" id="stW" min="0" max="100" value="70"></div>
-      <div class="field"><label for="stD">Kedalaman dan udara <output id="stDO"></output></label><input type="range" id="stD" min="0" max="100" value="25"></div>
+      <p class="lab-t">Stage lab, top-down view (click instruments to mute)</p>
+      <svg id="stageMap" class="stage-svg" viewBox="0 0 400 250" role="img" aria-label="Top-down map of instrument positions around the listener's head"></svg>
+      <div class="chips" id="stagePresets" role="group" aria-label="Stage presets"></div>
+      <div class="field"><label for="stW">Stage width <output id="stWO"></output></label><input type="range" id="stW" min="0" max="100" value="70"></div>
+      <div class="field"><label for="stD">Depth and air <output id="stDO"></output></label><input type="range" id="stD" min="0" max="100" value="25"></div>
       <div class="field"><label for="stS">Separation <output id="stSO"></output></label><input type="range" id="stS" min="0" max="100" value="100"></div>
-      <p class="hint">Turunkan <b>Separation</b> ke nol: posisi mengumpul ke tengah dan pad menutupi vokal. Naikkan lagi, lalu bandingkan dengan preset "Lebar tapi berantakan".</p>
+      <p class="hint">Click any instrument dot on the stage map to mute/unmute that layer (uses multi-track synth). Drop <b>Separation</b> to zero and hear pads mask vocals.</p>
     </div>
   </div>
 </section>
 
 <!-- ===== OPEN / CLOSED ===== -->
-<section class="sec" id="bukatutup">
+<section class="sec ws-view ws-lab" id="enclosure">
   <div class="sec-head">
     <p class="eyebrow">Technicality</p>
-    <h2>Open-back dan closed-back</h2>
+    <h2>Open-back and closed-back</h2>
   </div>
   <div class="split">
     <div class="prose">
-      <p><b>Closed-back</b> menutup bagian belakang cup. Suara luar teredam, suara musik tidak bocor, dan bass menumpuk lebih kuat di dalam ruang kecil di depan telinga.</p>
-      <p><b>Open-back</b> membiarkan udara dan suara lewat grill di belakang cup. Tekanan tidak terjebak, jadi bass lebih ringan dan panggung biasanya terasa lebih lega. Imbalannya: suara dari luar masuk dan musik bocor ke orang di sekitarmu.</p>
+      <p><b>Closed-back</b> headphones seal the rear of the earcup. Outside noise is blocked, music stays private, and air pressure inside the front chamber reinforces bass slam.</p>
+      <p><b>Open-back</b> headphones vent air freely through a perforated grille behind the driver. Without trapped pressure, bass tends to sound lighter while the soundstage opens up. The trade-off: ambient noise leaks in and your music leaks out.</p>
       <div class="tw"><table>
         <thead><tr><th></th><th>Closed-back</th><th>Open-back</th></tr></thead>
         <tbody>
-          <tr><td>Isolasi</td><td>Tinggi</td><td>Rendah</td></tr>
-          <tr><td>Kebocoran suara</td><td>Kecil</td><td>Besar</td></tr>
-          <tr><td>Bass</td><td>Cenderung tebal dan menekan</td><td>Cenderung ringan dan natural</td></tr>
-          <tr><td>Soundstage</td><td>Lebih sempit</td><td>Lebih lega</td></tr>
-          <tr><td>Cocok untuk</td><td>Perjalanan, kantor, rekaman</td><td>Mendengar santai di ruang tenang, mixing</td></tr>
+          <tr><td>Isolation</td><td>High</td><td>Low</td></tr>
+          <tr><td>Sound leakage</td><td>Low</td><td>High</td></tr>
+          <tr><td>Bass</td><td>Fuller, punchier pressure</td><td>Lighter, more natural roll-off</td></tr>
+          <tr><td>Soundstage</td><td>More intimate</td><td>More open and airy</td></tr>
+          <tr><td>Best for</td><td>Commuting, offices, tracking</td><td>Quiet listening rooms, mixing</td></tr>
         </tbody></table></div>
-      <p style="margin-top:1em">Untuk <b>IEM</b>, padanannya adalah seal. IEM masuk ke kanal telinga sehingga hampir selalu tertutup, tetapi ear tips yang kurang rapat bocor seperti open-back kecil: bass hilang dan isolasi turun. Banyak IEM juga punya lubang kecil (vent) untuk menyeimbangkan tekanan.</p>
+      <p style="margin-top:1em">For <b>IEMs</b>, the equivalent is ear-tip seal. Because IEMs sit inside the ear canal, they act like tiny closed-backs—yet loose tips leak like an open-back, dropping sub-bass and isolation. Many dynamic-driver IEMs also include small vents to relieve air pressure.</p>
+      <h3>Passive isolation vs ANC</h3>
+      <p><b>Passive isolation</b> (sealed cups or ear tips) blocks higher-frequency chatter effectively, whereas <b>Active Noise Cancelling (ANC)</b> uses microphones to cancel steady low-frequency rumble below ~500 Hz (like airplane engines or road hum).</p>
     </div>
     <div class="lab">
-      <p class="lab-t">Lab perbandingan, simulasi</p>
+      <p class="lab-t">Comparison lab, simulated</p>
       <div class="enc-fig" id="encFig" data-enc="none">
-        <svg viewBox="0 0 360 190" role="img" aria-label="Penampang cup headphone dengan arah suara">
-          <circle cx="44" cy="95" r="26" class="sv-fill"/><text x="44" y="99" text-anchor="middle" class="sv-t">telinga</text>
+        <svg viewBox="0 0 360 190" role="img" aria-label="Cross-section of headphone cup showing sound paths">
+          <circle cx="44" cy="95" r="26" class="sv-fill"/><text x="44" y="99" text-anchor="middle" class="sv-t">ear</text>
           <rect x="78" y="52" width="22" height="86" rx="4" class="sv-fill"/>
           <path d="M104 66 Q122 95 104 124 Z" class="sv-acc"/><text x="112" y="150" text-anchor="middle" class="sv-t">driver</text>
           <path d="M104 40 H150 V150 H104" class="sv-line"/>
-          <g class="only-closed"><line x1="150" y1="40" x2="150" y2="150" stroke="var(--ink)" stroke-width="5"/><text x="162" y="44" class="sv-t">pelat tertutup</text></g>
-          <g class="only-open"><line x1="150" y1="40" x2="150" y2="150" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 7"/><text x="162" y="44" class="sv-t">grill terbuka</text></g>
+          <g class="only-closed"><line x1="150" y1="40" x2="150" y2="150" stroke="var(--ink)" stroke-width="5"/><text x="162" y="44" class="sv-t">sealed shell</text></g>
+          <g class="only-open"><line x1="150" y1="40" x2="150" y2="150" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 7"/><text x="162" y="44" class="sv-t">open grille</text></g>
           <path d="M80 80 Q66 95 80 110" class="sv-sig"/><path d="M70 72 Q50 95 70 118" class="sv-sig"/>
-          <g class="only-open"><path class="leak sv-sig" d="M156 80 H210"/><path class="leak sv-sig" d="M156 95 H225"/><path class="leak sv-sig" d="M156 110 H210"/><text x="228" y="99" class="sv-t">musik bocor</text></g>
+          <g class="only-open"><path class="leak sv-sig" d="M156 80 H210"/><path class="leak sv-sig" d="M156 95 H225"/><path class="leak sv-sig" d="M156 110 H210"/><text x="228" y="99" class="sv-t">music leaks</text></g>
           <g><path d="M350 70 H190" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="3 5" fill="none"/><path d="M350 118 H190" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
-            <text x="352" y="62" text-anchor="end" class="sv-t">kebisingan luar</text></g>
-          <g class="only-closed"><line x1="178" y1="58" x2="178" y2="132" stroke="var(--signal)" stroke-width="3"/><text x="182" y="170" class="sv-t" fill="var(--signal)">tertahan</text></g>
+            <text x="352" y="62" text-anchor="end" class="sv-t">outside noise</text></g>
+          <g class="only-closed"><line x1="178" y1="58" x2="178" y2="132" stroke="var(--signal)" stroke-width="3"/><text x="182" y="170" class="sv-t" fill="var(--signal)">blocked</text></g>
+          <g class="only-anc"><path d="M164 62 Q174 95 164 128" stroke="var(--accent)" stroke-width="2.5" fill="none"/><text x="182" y="182" class="sv-t" fill="var(--accent)">ANC cancels low rumble</text></g>
         </svg>
       </div>
-      <div class="chips" id="encModes" role="group" aria-label="Pilih tipe cup">
-        <button class="chip" data-enc="none" aria-pressed="true">Netral</button>
+      <div class="chips" id="encModes" role="group" aria-label="Select cup type">
+        <button class="chip" data-enc="none" aria-pressed="true">Neutral</button>
         <button class="chip" data-enc="closed" aria-pressed="false">Closed-back</button>
+        <button class="chip" data-enc="anc" aria-pressed="false">Closed + ANC</button>
         <button class="chip" data-enc="open" aria-pressed="false">Open-back</button>
       </div>
-      <div class="field"><label for="encNoise">Kebisingan ruangan <output id="encNoiseO"></output></label><input type="range" id="encNoise" min="0" max="100" value="0"></div>
+      <div class="field"><label for="encNoise">Room noise <output id="encNoiseO"></output></label><input type="range" id="encNoise" min="0" max="100" value="0"></div>
       <div class="readouts">
-        <div class="ro"><small>Peredam kebisingan</small><strong id="roIso"></strong></div>
-        <div class="ro"><small>Tebal bass</small><strong id="roBass"></strong></div>
-        <div class="ro"><small>Lebar panggung</small><strong id="roW"></strong></div>
-        <div class="ro"><small>Musik bocor keluar</small><strong id="roLeak"></strong></div>
+        <div class="ro"><small>Noise attenuation</small><strong id="roIso"></strong></div>
+        <div class="ro"><small>Bass weight</small><strong id="roBass"></strong></div>
+        <div class="ro"><small>Stage width</small><strong id="roW"></strong></div>
+        <div class="ro"><small>Sound leakage</small><strong id="roLeak"></strong></div>
       </div>
-      <p class="hint">Naikkan kebisingan ruangan (dengung dan obrolan), lalu ganti Closed dan Open. Angka di atas ilustrasi, bukan spesifikasi produk.</p>
+      <p class="hint">Turn up room noise (low hum + chatter), then switch between Closed-back and Open-back. Numbers above are illustrative, not product specs.</p>
     </div>
   </div>
 </section>
 
-<!-- ===== DRIVER ===== -->
-<section class="sec" id="driver">
+<!-- ===== DRIVERS ===== -->
+<section class="sec ws-view ws-lab" id="driver">
   <div class="sec-head">
     <p class="eyebrow">Technicality</p>
-    <h2>Driver</h2>
-    <p class="lead"><b>Driver adalah bagian yang mengubah sinyal listrik jadi getaran udara.</b> Jenisnya menentukan sifat dasar suara, tetapi tuning dan rancangan akustik tetap menentukan hasil akhirnya.</p>
+    <h2>Drivers</h2>
+    <p class="lead"><b>A driver is the transducer that turns electrical signals into air pressure waves.</b> Driver type shapes baseline behavior, though acoustic tuning ultimately decides the end result.</p>
   </div>
   <div class="lab">
-    <div class="tabs" role="tablist" aria-label="Jenis driver" id="drvTabs"></div>
+    <div class="tabs" role="tablist" aria-label="Driver types" id="drvTabs"></div>
     <div class="drv" id="drvBody" role="tabpanel"></div>
   </div>
-  <div class="prose" style="margin-top:28px">
-    <h3>Hybrid dan jumlah driver</h3>
-    <p><b>Hybrid</b> menggabungkan beberapa jenis, misalnya DD untuk bass dengan BA atau EST untuk mid dan treble. Tiap driver bekerja di rentang yang ia kuasai. Risikonya ada di sambungan antar-driver, yang dibahas di bagian Koheren.</p>
-    <p>Jumlah driver bukan ukuran kualitas. IEM satu DD yang di-tuning baik bisa terdengar lebih natural daripada IEM sepuluh driver yang sambungannya tidak mulus.</p>
+  <div class="prose">
+    <h3>Hybrids and driver count</h3>
+    <p><b>Hybrid</b> IEMs combine multiple driver types—such as a dynamic driver for bass paired with balanced armatures or ESTs for mids and treble—letting each specialize in its comfort zone. The main risk lies in blending them cleanly, covered in Coherence.</p>
+    <p>More drivers does not automatically equal better sound. A well-tuned single-DD IEM often sounds far more natural than a ten-driver setup with sloppy crossovers.</p>
   </div>
 </section>
 
-<!-- ===== KOHEREN ===== -->
-<section class="sec" id="koheren">
+<!-- ===== COHERENCE ===== -->
+<section class="sec ws-view ws-lab" id="coherence">
   <div class="sec-head">
     <p class="eyebrow">Technicality</p>
-    <h2>Koheren</h2>
+    <h2>Coherence</h2>
   </div>
   <div class="split">
     <div class="prose">
-      <p>Koheren berarti beberapa driver terdengar seperti <b>satu sumber suara</b>. Perpindahan dari driver bass ke driver treble mulus, waktu tibanya selaras, dan polaritasnya searah. Hasilnya vokal utuh dan kick serta hi-hat terasa dimainkan bersamaan.</p>
-      <p>Kalau tidak koheren, orang biasa bilang "driver-nya kedengaran terpisah": vokal berlubang, treble seperti melayang di atas bass, atau suara terasa hollow.</p>
-      <p>Penyebab teknisnya sederhana. Di titik crossover kedua driver sama-sama bersuara. Jika satu terlambat atau berlawanan polaritas, gelombangnya saling menghapus dan muncul <b>lekukan dalam</b> di respons frekuensi.</p>
-      <p>Istilah "koheren" juga dipakai untuk kesinambungan tonal, yaitu suara terasa menyatu dari bass sampai treble tanpa lompatan karakter.</p>
+      <p>Coherence means multiple drivers blend together into <b>one unified voice</b>. The handoff from bass woofer to treble tweeter is seamless, arrival timing aligns, and polarity matches—so kick, vocals, and cymbals lock together naturally.</p>
+      <p>When coherence breaks down, listeners notice drivers sounding disconnected: hollow vocals, floating detached treble, or plastic timbre.</p>
+      <p>The physics is straightforward: around the crossover frequency both drivers play simultaneously. If one lags slightly or has inverted polarity, their waves cancel each other out, carving a <b>deep dip</b> in frequency response.</p>
+      <p>People also use "coherence" for tonal continuity—no jarring shift in character between bass, mids, and treble.</p>
     </div>
     <div class="lab">
-      <p class="lab-t">Lab koheren, dua driver dengan crossover 2,5 kHz</p>
-      <canvas id="plotXo" class="plot s" role="img" aria-label="Respons gabungan dua driver"></canvas>
-      <canvas id="cvXoTime" class="plot xs" style="height:92px" role="img" aria-label="Waktu tiba suara dari tiap driver"></canvas>
-      <div class="chips" id="xoPresets" role="group" aria-label="Preset koherensi"></div>
+      <p class="lab-t">Coherence lab, dual-driver 2.5 kHz crossover</p>
+      <canvas id="plotXo" class="plot s" role="img" aria-label="Combined two-driver frequency response"></canvas>
+      <canvas id="cvXoTime" class="plot xs" style="height:92px" role="img" aria-label="Arrival timing of each driver"></canvas>
+      <div class="chips" id="xoPresets" role="group" aria-label="Coherence presets"></div>
       <div class="grid2">
-        <div class="field"><label for="xoD">Driver treble terlambat <output id="xoDO"></output></label><input type="range" id="xoD" min="0" max="80" value="0"></div>
-        <div class="field"><label for="xoL">Level driver treble <output id="xoLO"></output></label><input type="range" id="xoL" min="-60" max="60" value="0"></div>
+        <div class="field"><label for="xoD">Treble driver delay <output id="xoDO"></output></label><input type="range" id="xoD" min="0" max="80" value="0"></div>
+        <div class="field"><label for="xoL">Treble driver level <output id="xoLO"></output></label><input type="range" id="xoL" min="-60" max="60" value="0"></div>
       </div>
-      <label class="check" for="xoP"><input type="checkbox" id="xoP"><span>Balik polaritas driver treble</span></label>
+      <label class="check" for="xoP"><input type="checkbox" id="xoP"><span>Invert treble driver polarity</span></label>
       <p class="hint" id="xoInfo"></p>
     </div>
   </div>
 </section>
 
 <!-- ===== MULTIPOINT ===== -->
-<section class="sec" id="multipoint">
+<section class="sec ws-view ws-lab" id="multipoint">
   <div class="sec-head">
-    <p class="eyebrow">Technicality, fitur koneksi</p>
+    <p class="eyebrow">Technicality, connectivity</p>
     <h2>Multipoint connection</h2>
   </div>
   <div class="split">
     <div class="prose">
-      <p>Multipoint adalah fitur Bluetooth yang membuat satu headset <b>terhubung ke dua perangkat sekaligus</b>, misalnya laptop dan HP. Hanya satu aliran audio yang diputar pada satu waktu, tetapi headset siap menerima keduanya.</p>
-      <p>Tanpa multipoint, headset hanya terhubung ke satu perangkat. Berpindah ke perangkat lain berarti memutus dan menyambung ulang secara manual.</p>
-      <h3>Catatan praktis</h3>
+      <p>Bluetooth multipoint lets one headset stay <b>connected to two devices at once</b>—such as a laptop and a phone. Only one active audio stream plays at a time, while the headset listens for either device.</p>
+      <p>Without multipoint, a headset pairs to one device at a time. Switching requires disconnecting and reconnecting manually.</p>
+      <h3>Practical notes</h3>
       <ul>
-        <li>Telepon biasanya diprioritaskan. Musik dari perangkat lain dijeda lalu dilanjutkan, tetapi perilaku persisnya berbeda antar model dan sistem operasi.</li>
-        <li>Pada banyak model, multipoint membatasi pilihan codec ke SBC atau AAC. Codec berbitrate tinggi seperti LDAC atau aptX sering hanya aktif saat terhubung ke satu perangkat.</li>
-        <li>Panggilan memakai profil HFP: mikrofon aktif, kualitas turun ke mode telepon.</li>
-        <li>Ini berbeda dari fitur ganti perangkat otomatis, yang tetap hanya mempertahankan satu koneksi aktif.</li>
+        <li>Incoming phone calls usually take priority. Laptop music pauses and resumes afterward, though exact handoff behavior varies across brands and OSes.</li>
+        <li>Many headsets cap multipoint codecs to SBC or AAC. High-bitrate codecs like LDAC or aptX often require single-device mode.</li>
+        <li>Voice calls switch to Bluetooth HFP: the mic turns on and audio fidelity drops to narrowband call mode.</li>
+        <li>Multipoint differs from proprietary auto-switching ecosystems, which still hold only one active link at a time.</li>
       </ul>
     </div>
     <div class="lab">
-      <p class="lab-t">Simulasi, laptop + HP + headset</p>
-      <svg id="mpSvg" viewBox="0 0 420 170" role="img" aria-label="Diagram koneksi headset ke laptop dan HP">
+      <p class="lab-t">Simulation, laptop + phone + headset</p>
+      <svg id="mpSvg" viewBox="0 0 420 170" role="img" aria-label="Connection diagram between headset, laptop, and phone">
         <path id="lnLaptop" class="lnk" d="M84 90 H178" data-s="idle"/>
         <path id="lnPhone" class="lnk" d="M246 90 H340" data-s="idle"/>
         <g id="gLaptop"><rect class="dev" x="22" y="58" width="62" height="42" rx="4"/><rect class="dev" x="14" y="100" width="78" height="7" rx="2"/><text x="53" y="132" text-anchor="middle" class="sv-tt">Laptop</text><text id="bLaptop" x="53" y="48" text-anchor="middle" class="sv-t"></text></g>
         <g id="gHead"><path class="sv-line" d="M184 92 V76 Q212 40 240 76 V92"/><rect class="dev" x="176" y="86" width="16" height="30" rx="6"/><rect class="dev" x="232" y="86" width="16" height="30" rx="6"/><text x="212" y="132" text-anchor="middle" class="sv-tt">Headset</text></g>
-        <g id="gPhone"><rect class="dev" x="342" y="48" width="36" height="66" rx="6"/><text x="360" y="132" text-anchor="middle" class="sv-tt">HP</text><text id="bPhone" x="360" y="38" text-anchor="middle" class="sv-t"></text></g>
+        <g id="gPhone"><rect class="dev" x="342" y="48" width="36" height="66" rx="6"/><text x="360" y="132" text-anchor="middle" class="sv-tt">Phone</text><text id="bPhone" x="360" y="38" text-anchor="middle" class="sv-t"></text></g>
       </svg>
-      <div class="chips" id="mpMode" role="group" aria-label="Mode koneksi">
-        <button class="chip" data-m="single" aria-pressed="false">Tanpa multipoint</button>
+      <div class="chips" id="mpMode" role="group" aria-label="Connection mode">
+        <button class="chip" data-m="single" aria-pressed="false">Single-point</button>
         <button class="chip" data-m="multi" aria-pressed="true">Multipoint</button>
       </div>
       <div class="chips" id="mpActs">
-        <button class="btn" data-a="music">Laptop: putar atau jeda musik</button>
-        <button class="btn" data-a="call">HP: telepon masuk</button>
-        <button class="btn" data-a="answer">Angkat</button>
-        <button class="btn" data-a="hangup">Tutup telepon</button>
-        <button class="btn" data-a="ping">HP: notifikasi</button>
-        <button class="btn" data-a="switch" id="mpSwitch">Pindah koneksi manual</button>
+        <button class="btn" data-a="music">Laptop: play / pause music</button>
+        <button class="btn" data-a="call">Phone: incoming call</button>
+        <button class="btn" data-a="answer">Answer</button>
+        <button class="btn" data-a="hangup">Hang up</button>
+        <button class="btn" data-a="ping">Phone: notification</button>
+        <button class="btn" data-a="switch" id="mpSwitch">Switch connection manually</button>
       </div>
-      <div class="mp-state"><div><span class="mono" style="color:var(--ink2);font-size:.74rem">AUDIO AKTIF</span> <strong id="mpStream">-</strong></div><div><span class="mono" style="color:var(--ink2);font-size:.74rem">CODEC</span> <strong id="mpCodec">-</strong></div></div>
+      <div class="mp-state"><div><span class="mono" style="color:var(--ink2);font-size:.74rem">ACTIVE AUDIO</span> <strong id="mpStream">-</strong></div><div><span class="mono" style="color:var(--ink2);font-size:.74rem">CODEC</span> <strong id="mpCodec">-</strong></div></div>
       <ul class="mp-log" id="mpLog" aria-live="polite"></ul>
     </div>
   </div>
 </section>
 
-<!-- ===== MURAH VS MAHAL ===== -->
-<section class="sec" id="harga">
+<!-- ===== BUDGET VS EXPENSIVE ===== -->
+<section class="sec ws-view" id="pricing">
   <div class="sec-head">
-    <p class="eyebrow">Tanya jawab</p>
-    <h2>Perangkat murah dan mahal</h2>
-    <p class="lead">Pertanyaan yang paling sering muncul saat memilih IEM atau headset. <b>Harga memberi peluang suara lebih baik, bukan jaminan.</b></p>
+    <p class="eyebrow">Q &amp; A</p>
+    <h2>Budget vs expensive gear</h2>
+    <p class="lead">Common questions when comparing IEMs or headphones across price tiers. <b>Higher price buys better odds, never a guarantee.</b></p>
   </div>
   <div class="split">
     <div class="faqs">
-    <details class="faq" open><summary>Apa bedanya perangkat murah dan mahal?</summary><div class="faq-a">Perbedaan paling konsisten ada di <b>technicality</b>: <b>transient</b> yang lebih bersih (attack tajam, decay terkendali), <b>resolusi</b> dan <b>separation</b> yang lebih baik, akurasi posisi, serta driver yang lebih <b>koheren</b>. Warna suara (<b>tonality</b>) lebih ditentukan tuning, dan perangkat murah yang di-tuning baik bisa terdengar enak.</div></details>
-    <details class="faq"><summary>Apakah yang mahal pasti lebih bagus?</summary><div class="faq-a">Tidak. Peningkatan terbesar biasanya terjadi dari perangkat <b>sangat murah ke kelas menengah</b>. Setelah itu tiap tambahan harga memberi perbaikan yang makin kecil. Selera juga berperan: sebagian orang justru lebih suka tuning perangkat yang lebih murah.</div></details>
-    <details class="faq"><summary>Apa yang benar-benar bisa saya dengar?</summary><div class="faq-a"><ul><li><b>Transient</b>: nada terpisah rapi atau saling menempel dan tumpul.</li><li><b>Kontrol bass</b>: berhenti rapat (punchy), bukan menggantung (boomy).</li><li><b>Separation</b> pada lagu ramai.</li><li><b>Treble halus</b> tanpa piercing atau sibilance.</li><li><b>Konsistensi kiri dan kanan</b> pada satu unit.</li></ul></div></details>
-    <details class="faq"><summary>Apakah angka distorsi (THD) menentukan kualitas?</summary><div class="faq-a">Umumnya <b>tidak</b>. Distorsi harmonik IEM dan headphone biasanya di bawah 1% dan didominasi orde dua dan tiga di bawah 1 kHz, yang sebagian besar ditutupi oleh <b>auditory masking</b>. Penelitian yang dikutip Crinacle menemukan angka THD tidak bisa memprediksi preferensi pendengar. Tidak semua sependapat: sebagian orang menduga spektrum distorsi (misalnya orde tiga pada BA) ikut membentuk timbre plastik. Anggap ini perdebatan yang belum selesai.</div></details>
-    <details class="faq"><summary>Kalau tuning-nya aneh, apakah itu cuma selera?</summary><div class="faq-a">Selera memang bebas: V-shape, bassy, terang, atau hangat sah semua. Tetapi ada batasnya. Yang dinilai adalah <b>seberapa baik tanda suara yang dituju dijalankan</b>. V-shape yang rapi berbeda dari V-shape yang berlebihan sampai terdengar buruk.</div></details>
-    <details class="faq"><summary>Apa yang sering dikira beda, padahal bukan?</summary><div class="faq-a"><b>Volume maksimum</b> dan <b>jumlah bass</b> bukan ukuran kualitas. Perangkat murah sering dibuat V-shape supaya terdengar seru dalam sekali dengar, tetapi cepat melelahkan. Dengarkan 30 menit sebelum menilai.</div></details>
-    <details class="faq"><summary>Apakah lebih banyak driver berarti lebih bagus?</summary><div class="faq-a">Tidak otomatis. Lebih banyak driver butuh crossover yang lebih rumit, dan itu rawan masalah <b>koherensi</b>. IEM satu DD yang di-tuning baik bisa terdengar lebih natural daripada IEM banyak driver yang sambungannya tidak mulus. Lihat bagian <a href="#koheren">Koheren</a>.</div></details>
-    <details class="faq"><summary>Apakah perlu DAC atau amplifier mahal?</summary><div class="faq-a">Untuk kebanyakan IEM dan headphone, <b>dongle DAC murah sudah cukup</b>. Yang penting outputnya bersih dan bertenaga cukup. Headphone berimpedansi tinggi butuh daya lebih besar, dan IEM yang sangat sensitif bisa menangkap desis dari sumber yang berisik. Jangan beli amp sebelum tahu perangkatmu memerlukannya.</div></details>
-    <details class="faq"><summary>Apakah Bluetooth kalah dari kabel?</summary><div class="faq-a">Kualitas ditentukan <b>codec</b> dan implementasinya, bukan hanya nirkabelnya. Kabel lebih konsisten dan tanpa jeda. Bluetooth modern sudah cukup baik untuk mendengar santai. Pada banyak model, <a href="#multipoint">multipoint</a> membatasi pilihan codec.</div></details>
-    <details class="faq"><summary>Apa yang pantas dibayar lebih?</summary><div class="faq-a"><b>Kenyamanan dan bahan</b>, kabel yang bisa dilepas, <b>aksesori</b> (ear tips beragam), <b>isolasi</b> atau ANC, kualitas mikrofon, garansi, dan <b>konsistensi antar unit</b>. Hal-hal ini memengaruhi pemakaian sehari-hari sama besarnya dengan suara.</div></details>
-    <details class="faq"><summary>Bagaimana menilai tanpa tergoda harga atau merek?</summary><div class="faq-a">Samakan <b>volume</b> (yang lebih keras terasa lebih bagus), pakai <b>lagu yang kamu hafal</b>, coba ear tips yang sama, lalu isi <a href="#uji">lembar uji dengar</a> untuk tiap perangkat. Kalau bisa, minta orang lain mengganti perangkat tanpa memberi tahu kamu mana yang mana.</div></details>
+    <details class="faq" open><summary>What actually separates budget and high-end gear?</summary><div class="faq-a">The most consistent gap is in <b>technicality</b>: cleaner <b>transients</b>, better <b>separation</b>, tighter imaging, and smoother multi-driver <b>coherence</b>—alongside tighter unit-to-unit QC matching. Tonal balance (<b>tonality</b>) depends mostly on tuning, so an affordable well-tuned set can outperform pricey gear tuned poorly.</div></details>
+    <details class="faq"><summary>Is more expensive always better?</summary><div class="faq-a">No. The biggest leap happens from <b>ultra-budget to solid mid-tier</b>; beyond that, diminishing returns hit steeply and personal preference dominates.</div></details>
+    <details class="faq"><summary>Do THD (harmonic distortion) specs decide sound quality?</summary><div class="faq-a">Usually <b>no</b>. Harmonic distortion on modern IEMs and headphones typically stays under 1% and is dominated by 2nd and 3rd harmonics below 1 kHz, largely hidden by <b>auditory masking</b>. Research cited by Crinacle found THD figures fail to predict listener preference, though debate continues on whether distortion spectra subtly influence plastic timbre.</div></details>
+    <details class="faq"><summary>Do I need an expensive DAC/amp, and what is output impedance?</summary><div class="faq-a">For most IEMs, a <b>clean budget USB-C dongle DAC is plenty</b>. What matters is low noise floor, enough power for your headphones, and low <b>output impedance</b> (aim for source impedance &lt; 1/8 of the IEM's impedance so multi-BA crossovers don't tilt tonality).</div></details>
+    <details class="faq"><summary>Why does louder always sound "better" during comparisons?</summary><div class="faq-a"><b>Loudness bias &amp; ISO 226:</b> even a 1 dB difference makes the louder unit seem clearer and punchier, while turning volume down thins out perceived bass. Always volume-match carefully—or test it live in the <a href="#tools" data-open-ttab="bias">Loudness bias (ISO 226) lab</a>.</div></details>
+    <details class="faq"><summary>Is Bluetooth always worse than wired?</summary><div class="faq-a">Quality hinges on the <b>codec</b>, DSP tuning, and acoustic build—not just the wire. Wired gives zero latency and consistent fidelity, while modern Bluetooth sounds great for casual listening. Note that <a href="#multipoint">multipoint</a> can limit high-bitrate codecs like LDAC.</div></details>
+    <details class="faq"><summary>What is genuinely worth paying extra for?</summary><div class="faq-a"><b>Comfort and build materials</b>, detachable cables, quality <b>ear tips</b>, passive isolation or <b>ANC</b>, mic clarity, warranty, and tight <b>channel matching</b>. Daily ergonomics shape enjoyment just as much as sound.</div></details>
     </div>
     <div>
-      <p class="lab-t" style="margin-bottom:10px">Kecenderungan umum</p>
+      <p class="lab-t" style="margin-bottom:10px">General tendencies</p>
       <div class="tw"><table>
-        <thead><tr><th>Aspek</th><th>Murah</th><th>Mahal</th></tr></thead>
+        <thead><tr><th>Aspect</th><th>Budget</th><th>High-end</th></tr></thead>
         <tbody>
-          <tr><td>Transient</td><td>Cenderung tumpul atau sesak</td><td>Lebih bersih dan terkendali</td></tr>
-          <tr><td>Kontrol bass</td><td>Cenderung menggantung</td><td>Cenderung rapat</td></tr>
-          <tr><td>Detail dan separation</td><td>Mudah bercampur</td><td>Lapisan lebih jelas</td></tr>
-          <tr><td>Tuning</td><td>Sering V-shape agar langsung terasa seru</td><td>Lebih seimbang, tetapi tetap soal selera</td></tr>
-          <tr><td>Koherensi</td><td>Driver tunggal atau sederhana</td><td>Crossover lebih matang, bila dirancang baik</td></tr>
-          <tr><td>Konsistensi unit</td><td>Bisa berbeda antar unit</td><td>Lebih terjaga</td></tr>
-          <tr><td>Bahan dan aksesori</td><td>Sederhana</td><td>Lebih lengkap dan awet</td></tr>
+          <tr><td>Transients</td><td>Often duller or smeared</td><td>Cleaner and better controlled</td></tr>
+          <tr><td>Bass control</td><td>More prone to linger</td><td>Tighter stop and punch</td></tr>
+          <tr><td>Detail &amp; separation</td><td>Blurs in dense tracks</td><td>Cleaner distinct layers</td></tr>
+          <tr><td>Tuning</td><td>Often V-shaped for instant excitement</td><td>More varied, still preference-driven</td></tr>
+          <tr><td>Coherence</td><td>Single driver or simpler layout</td><td>Refined crossovers (when done well)</td></tr>
+          <tr><td>Unit variance</td><td>Can vary unit to unit</td><td>Tighter QC matching</td></tr>
+          <tr><td>Materials &amp; extras</td><td>Basic</td><td>More durable and complete</td></tr>
         </tbody></table></div>
-      <p class="hint" style="margin-top:10px">Ini kecenderungan, bukan aturan. Selalu ada perangkat murah yang bagus dan perangkat mahal yang biasa saja.</p>
+      <p class="hint" style="margin-top:10px">These are broad tendencies, not rules—great budget gems and disappointing flagships both exist.</p>
     </div>
   </div>
 </section>
 
-<!-- ===== ALAT UJI ===== -->
-<section class="sec" id="alat">
+<!-- ===== TEST TOOLS ===== -->
+<section class="sec ws-view ws-lab ws-lab-dual" id="tools">
   <div class="sec-head">
-    <p class="eyebrow">Alat uji</p>
-    <h2>Siapkan dan tes perangkat</h2>
-    <p class="lead">Dua alat kecil untuk memastikan perangkatmu terpasang benar, dan daftar hal di luar driver yang ikut mengubah suara.</p>
+    <p class="eyebrow">Test tools</p>
+    <h2>Calibrate and test your gear</h2>
+    <p class="lead">Two quick diagnostic tools to verify fit and wiring, plus non-driver factors that dramatically alter sound.</p>
   </div>
   <div class="split">
-    <div class="lab">
-      <p class="lab-t">Sapuan nada, 20 Hz sampai 20 kHz</p>
-      <canvas id="plotSweep" class="plot s" role="img" aria-label="Posisi nada uji pada grafik frekuensi"></canvas>
-      <div class="field"><label for="swF">Frekuensi <output id="swFO"></output></label><input type="range" id="swF" min="0" max="1000" value="333"></div>
-      <div class="chips"><button class="btn primary" id="swPlay" aria-pressed="false">Putar nada</button><button class="btn" id="swAuto" aria-pressed="false">Sapu otomatis, 25 detik</button></div>
-      <p class="hint" id="swInfo">Mulai dari volume sangat kecil. Catat di frekuensi berapa bass mulai hilang dan di mana desis tinggi mulai tidak terdengar. Di bawah 40 Hz sebagian besar IEM lebih terasa sebagai getaran daripada suara.</p>
+    <div class="seg-tabs" id="toolsTabs" role="tablist" aria-label="Device test tools">
+      <button type="button" role="tab" aria-selected="true" data-ttab="sweep">Tone sweep &amp; seal</button>
+      <button type="button" role="tab" aria-selected="false" data-ttab="chan">L / R &amp; phase</button>
+      <button type="button" role="tab" aria-selected="false" data-ttab="bias">Loudness bias · ISO 226</button>
     </div>
-    <div class="lab">
-      <p class="lab-t">Tes kiri, kanan, dan fase</p>
-      <div class="chips" id="chanBtns">
-        <button class="btn" data-c="L">Kiri</button><button class="btn" data-c="C">Tengah</button><button class="btn" data-c="R">Kanan</button><button class="btn" data-c="P">Fase terbalik</button>
+    <div class="lab" id="labSweep">
+      <p class="lab-t">Tone sweep &amp; IEM seal check</p>
+      <canvas id="plotSweep" class="plot s" role="img" aria-label="Test tone position on frequency graph"></canvas>
+      <div class="chips" id="swJumps" role="group" aria-label="Quick test frequencies">
+        <button class="chip" data-f="40" aria-pressed="false">40 Hz · Seal</button>
+        <button class="chip" data-f="80" aria-pressed="false">80 Hz · Bass</button>
+        <button class="chip" data-f="1000" aria-pressed="false">1 kHz · Ref</button>
+        <button class="chip" data-f="8000" aria-pressed="false">8 kHz · Peak</button>
       </div>
-      <p class="hint">Noise pendek diputar tiga kali. <b>Tengah</b> harus terdengar di tengah kepala. <b>Fase terbalik</b> memutar noise yang sama dengan polaritas kanan dibalik, jadi terdengar melebar dan kosong di tengah. Jika "Tengah" terdengar seperti itu, cek kabel atau pairing yang mungkin tertukar fasa.</p>
+      <div class="field"><label for="swF">Frequency <output id="swFO"></output></label><input type="range" id="swF" min="0" max="1000" value="333"></div>
+      <div class="chips"><button class="btn primary" id="swPlay" aria-pressed="false">Play tone</button><button class="btn" id="swAuto" aria-pressed="false">Auto sweep, 25 sec</button><button class="btn" id="sealCheck" aria-pressed="false">IEM Seal check (40 vs 120 Hz)</button></div>
+      <p class="hint" id="swInfo">Start at very low volume. For IEM seal check, 40 Hz should feel nearly as solid as 120 Hz—if it drops off sharply, try larger ear tips.</p>
+    </div>
+    <div class="lab tab-hidden" id="labChan">
+      <p class="lab-t">Left, right, and phase check</p>
+      <div class="chips" id="chanBtns">
+        <button class="btn" data-c="L">Left</button><button class="btn" data-c="C">Center</button><button class="btn" data-c="R">Right</button><button class="btn" data-c="P">Inverted phase</button>
+      </div>
+      <p class="hint">Plays three short pink-noise bursts. <b>Center</b> should lock dead-center inside your head. <b>Inverted phase</b> flips the right channel's polarity so the image feels wide and hollow. If "Center" sounds like that, check your cable polarity or earpieces.</p>
+    </div>
+    <div class="lab tab-hidden" id="labBias">
+      <p class="lab-t">Loudness bias &amp; equal-loudness contours (ISO 226)</p>
+      <canvas id="cvIso" class="plot s" role="img" aria-label="Simplified ISO 226 equal-loudness contours across 20 Hz to 20 kHz"></canvas>
+      <div class="chips" id="biasModes" role="group" aria-label="Select loudness offset"></div>
+      <p class="hint" id="biasInfo"></p>
     </div>
   </div>
-  <div class="prose" style="margin-top:28px">
-      <h3>Hal di luar driver yang mengubah suara</h3>
+  <div class="prose">
+      <h3>Non-driver factors that change the sound</h3>
       <ul>
-        <li><b>Ear tips.</b> Ukuran dan bahan menentukan seal, dan seal menentukan bass. Coba ukuran lain sebelum menyimpulkan IEM itu kurus.</li>
-        <li><b>Kedalaman pemasangan.</b> Lebih dalam biasanya bass lebih terasa dan treble sedikit bergeser.</li>
-        <li><b>Sumber audio.</b> IEM sensitif dan berimpedansi rendah bisa terdengar berbeda jika output dongle atau HP memiliki impedansi output tinggi.</li>
-        <li><b>Format dan codec.</b> File berbitrate rendah dan codec Bluetooth yang menekan data mengikis detail halus.</li>
-        <li><b>Telinga masing-masing.</b> Bentuk kanal telinga menggeser puncak di 2–5 kHz. Karena itu satu IEM bisa shouty bagi satu orang dan pas bagi yang lain.</li>
-        <li><b>Burn-in.</b> Pengaruhnya masih diperdebatkan. Adaptasi telinga sendiri lebih nyata daripada perubahan driver.</li>
+        <li><b>Ear tips.</b> Tip size and material determine seal, and seal determines bass. Try alternate sizes before judging an IEM as thin.</li>
+        <li><b>Insertion depth.</b> Deeper insertion typically tightens bass and shifts upper-treble resonance peaks.</li>
+        <li><b>Audio source &amp; 1/8 rule.</b> Keep source output impedance under 1/8 of an IEM's nominal impedance; high output impedance tilts multi-BA crossover balance.</li>
+        <li><b>Format &amp; codec.</b> Low-bitrate files and lossy Bluetooth compression shave off fine micro-detail.</li>
+        <li><b>Your own ears.</b> Ear-canal geometry shifts 2–5 kHz resonances—one reason the exact same IEM sounds shouty to one listener and balanced to another.</li>
+        <li><b>Volume &amp; ISO 226.</b> Turning volume down reduces bass sensitivity fastest; always volume-match carefully before comparing gear.</li>
       </ul>
   </div>
 </section>
 
-<!-- ===== LEMBAR UJI ===== -->
-<section class="sec" id="uji">
+<!-- ===== LISTENING CHECKLIST ===== -->
+<section class="sec ws-view" id="checklist">
   <div class="sec-head">
-    <p class="eyebrow">Alat uji</p>
-    <h2>Lembar uji dengar</h2>
-    <p class="lead">Putar lagu demo atau lagu sendiri, lalu centang poin yang terdengar baik pada perangkatmu.</p>
+    <p class="eyebrow">Test tools</p>
+    <h2>Listening checklist</h2>
+    <p class="lead">Play the demo track or a track you know well, then check off every criterion that sounds right on your gear.</p>
   </div>
   <div class="lab" style="max-width:720px">
-      <p class="lab-t">Lembar uji dengar, dengan lagu demo</p>
+      <p class="lab-t">Device evaluation checklist</p>
       <div id="ckList" style="display:grid;gap:12px"></div>
-      <div class="field"><label for="ckName">Perangkat yang diuji</label><input type="text" id="ckName" placeholder="Contoh: IEM A dengan tips silikon M"></div>
-      <div class="field"><label for="ckNote">Catatan</label><textarea id="ckNote" placeholder="Tulis kesan kamu di sini"></textarea></div>
+      <div class="field"><label for="ckName">Device under test</label><input type="text" id="ckName" placeholder="Example: IEM A with medium silicone tips"></div>
+      <div class="field"><label for="ckNote">Notes</label><textarea id="ckNote" placeholder="Write your impressions here"></textarea></div>
       <p class="hint" id="ckSum"></p>
   </div>
 </section>
 
-<!-- ===== ISTILAH ===== -->
-<section class="sec" id="istilah">
+<!-- ===== GLOSSARY ===== -->
+<section class="sec ws-view" id="glossary">
   <div class="sec-head">
-    <p class="eyebrow">Ringkasan</p>
-    <h2>Semua istilah dalam satu tabel</h2>
-    <p class="lead">Dikelompokkan menjadi <b>Tonality</b>, <b>Technicality</b>, dan <b>Irisan</b> (timbre, hangat, tekstur, yang dipengaruhi keduanya). Detail dan clarity dibahas di peta frekuensi, tetapi termasuk technicality karena ditentukan distorsi dan kecepatan driver, bukan hanya treble.</p>
+    <p class="eyebrow">Summary</p>
+    <h2>All terms in one table</h2>
+    <p class="lead">Grouped into <b>Tonality</b>, <b>Technicality</b>, and <b>Overlap</b> (timbre, warmth, texture). Detail and clarity appear in the frequency map, though true resolution belongs to technicality (low distortion and fast drivers) rather than treble brightness alone.</p>
   </div>
-  <div class="field" style="max-width:420px;margin-bottom:14px"><label for="glSearch">Cari istilah</label><input type="search" id="glSearch" placeholder="Misalnya: sibilance atau 4 kHz"></div>
-  <div class="tw"><table id="glTable"><thead><tr><th>Istilah</th><th>Kategori</th><th>Artinya</th><th>Zona</th><th>Coba di</th></tr></thead><tbody></tbody></table></div>
+  <div class="gl-bar">
+    <div class="field"><label for="glSearch">Search terms</label><input type="search" id="glSearch" placeholder="For example: sibilance or 4 kHz"></div>
+    <div class="field"><span class="fl">Category</span><div class="chips" id="glCats" role="group" aria-label="Filter glossary by category"></div></div>
+    <span class="gl-count mono" id="glCount"></span>
+  </div>
+  <div class="tw"><table id="glTable"><thead><tr><th>Term</th><th>Category</th><th>Meaning</th><th>Region</th><th>Try in</th></tr></thead><tbody></tbody></table></div>
 </section>
 <div class="stepfoot" id="stepFoot"></div>
-<footer><span class="song-credit" hidden>Lagu demo: “Two-Timing Lady” oleh Dazie Mae, berlisensi <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/us/" target="_blank" rel="noopener">CC BY-NC-SA 3.0 US</a>. Dipakai tanpa diubah, untuk tujuan non-komersial. </span>Kerangka tonality dan technicality dirangkum dengan kata-kata sendiri dari <a href="https://crinacle.com/2021/06/04/the-tonal-technical-dichotomy-the-ief-evaluation-system/" target="_blank" rel="noopener">“The Tonal-Technical Dichotomy”</a> oleh Crinacle (In-Ear Fidelity, 2021). Efek dan simulasi memakai Web Audio API dan bersifat pendekatan untuk belajar. Respons telinga, bentuk kanal, dan perangkat tiap orang berbeda, jadi percayai telingamu sendiri dan jaga volume tetap aman.</footer>
 </main>
 
-<div class="transport" role="region" aria-label="Pemutar lagu demo">
+<div class="transport" id="transportBar" role="region" aria-label="Demo track player">
   <div class="tp-in">
-    <button class="btn primary" id="tPlay" aria-pressed="false">Putar lagu demo</button>
-    <label class="vol" for="tVol">VOL <input type="range" id="tVol" min="0" max="100" value="35"></label>
-    <div class="seek" id="seekBox" hidden><input type="range" id="tSeek" min="0" max="1000" value="0" aria-label="Posisi lagu"><span id="tTime"></span></div>
-    <div class="mutes" role="group" aria-label="Lapisan lagu">
-      <button class="chip" data-mute="vox" aria-pressed="true">Vokal</button>
-      <button class="chip" data-mute="drums" aria-pressed="true">Drum</button>
-      <button class="chip" data-mute="bass" aria-pressed="true">Bass</button>
-      <button class="chip" data-mute="pad" aria-pressed="true">Pad</button>
+    <div class="tp-main">
+      <button class="btn primary tp-play" id="tPlay" aria-pressed="false" title="Play / pause track (Space)">Play demo</button>
+      <button class="btn tp-ab" id="tBypass" type="button" aria-pressed="false" disabled title="Compare original (Flat) vs active effect (key B)"><span class="ab-k">A/B</span><span id="tBypassTxt">Flat</span></button>
+      <div class="tp-status">
+        <span class="tp-dot" id="tDot" aria-hidden="true"></span>
+        <span class="mode" id="tMode" aria-live="polite"></span>
+      </div>
+      <button class="icon-btn tp-expand-btn" id="tExpand" type="button" aria-label="Expand full player controls" aria-expanded="false">▴</button>
     </div>
-    <button class="btn ghost" id="tReset">Reset</button>
-    <button class="btn ghost" id="tSong">Pakai lagu sendiri</button>
-    <input type="file" id="tFile" accept="audio/*" hidden>
-    <span class="mode" id="tMode" aria-live="polite"></span>
+    <div class="tp-extra" id="tpExtra">
+      <div class="seek" id="seekBox" hidden><input type="range" id="tSeek" min="0" max="1000" value="0" aria-label="Track position"><span id="tTime" class="num">0:00 / 0:00</span></div>
+      <div class="mutes" id="muteBox" role="group" aria-label="Synth track layers" hidden>
+        <button class="chip" data-mute="vox" aria-pressed="true">Vocals</button>
+        <button class="chip" data-mute="drums" aria-pressed="true">Drums</button>
+        <button class="chip" data-mute="bass" aria-pressed="true">Bass</button>
+        <button class="chip" data-mute="pad" aria-pressed="true">Pad</button>
+      </div>
+      <label class="vol" for="tVol"><span class="vol-ic" aria-hidden="true">VOL</span><input type="range" id="tVol" min="0" max="100" value="35"><output id="tVolO" class="num">35%</output></label>
+      <div class="src-wrap">
+        <button class="btn ghost tp-src" id="tSrcBtn" type="button" aria-haspopup="true" aria-expanded="false">Source: <b id="tSrcLbl">Built-in track</b> ▾</button>
+        <div class="src-pop" id="tSrcMenu" hidden role="menu" aria-label="Choose audio source">
+          <button type="button" class="src-opt" role="menuitemradio" data-src="real" id="srcOptReal"><strong>Built-in track</strong><small>Dazie Mae — Two-Timing Lady</small></button>
+          <button type="button" class="src-opt" role="menuitemradio" data-src="synth" id="srcOptSynth"><strong>Synth track (Multi-track)</strong><small>Allows muting Vocals, Drums, Bass, Pad</small></button>
+          <button type="button" class="src-opt" role="menuitemradio" data-src="user" id="srcOptUser"><strong id="srcUserTitle">Your track (local)</strong><small id="srcUserSub">MP3, WAV, M4A — played locally in browser</small></button>
+          <button type="button" class="btn ghost src-pick" id="tSongPick">Choose / replace audio file...</button>
+        </div>
+        <input type="file" id="tFile" accept="audio/*" hidden>
+      </div>
+      <button class="btn ghost tp-reset" id="tReset" title="Reset all effects to neutral">Reset</button>
+    </div>
   </div>
 </div>
 
