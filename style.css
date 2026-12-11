@@ -750,3 +750,41 @@ svg{max-width:100%;height:auto;display:block}
   .lnk,.enc-fig .leak,.nav a.is-playing .nav-dot{animation:none!important}
   .quick-paths a,.step-item,.btn,.icon-btn,.tp-expand-btn,.cb-dot::before,.seg-tabs button,.q-opt,.todo-check,.app-toast{transition:none;animation:none}
 }
+/* === Lab UX A: challenge + tldr + pricing === */
+.lab-challenge{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:0;padding:10px 12px;
+  border:1px solid var(--accent-soft);border-left:3px solid var(--accent);border-radius:8px;
+  background:var(--panel2);color:var(--ink);font:600 .92rem/1.45 var(--font-ui);
+}
+.lc-k{
+  flex:none;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent);
+  font:600 .68rem/1.5 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;
+}
+.tldr{margin:0 0 12px;font:650 1.02rem/1.5 var(--font-ui);color:var(--ink)}
+.prose-more{border-top:1px solid var(--line);padding-top:10px}
+.prose-more>summary{
+  display:inline-flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;list-style:none;
+  font:600 .85rem var(--font-ui);color:var(--accent);transition:color .18s ease;
+}
+.prose-more>summary::-webkit-details-marker{display:none}
+.prose-more>summary::before{content:"+";font:600 1rem var(--font-mono);line-height:1}
+.prose-more[open]>summary::before{content:"−"}
+.prose-more>summary:hover{color:var(--ink)}
+.prose-more>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+body.course .lab-challenge{display:none}
+@media (max-width:999px){.prose-more>summary{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.prose-more>summary{transition:none}}
+/* pricing comparison: one card per tier, wrapped Q&A table below */
+.price-h{margin:18px 0 10px}
+.price-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.price-card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.price-card h3{margin:0;color:var(--accent);font-size:1.05rem;line-height:1.3}
+.price-note{margin:4px 0 12px;color:var(--ink2);font-size:.85rem;line-height:1.4}
+.price-card ul{list-style:none;margin:0;padding:0}
+.price-card li{padding:9px 0;border-top:1px solid var(--line);color:var(--ink);font-size:.92rem;line-height:1.45}
+.price-card li b{display:block;margin-bottom:2px;color:var(--ink2);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+.price-hint{margin:12px 0 0}
+.price-tbl th{color:var(--accent)}
+.price-tbl td:first-child{color:var(--ink);width:28%}
+@media (max-width:860px){.price-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.price-tbl td:first-child{width:auto;min-width:120px}}
