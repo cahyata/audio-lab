@@ -497,6 +497,12 @@ const GL=[
   ['Coherence','Multiple drivers sounding like one seamless source, aligned in time and phase.','Around crossover','#coherence'],
   ['Imaging','How accurately each sound source can be pinpointed inside the stage.','2–5 kHz & phase','#stage']
 ];
+const GL_BANDS={
+  'Sibilance':'treble','Pinna gain (ear gain)':'uppermid','Bass tuck / bass bleed':'lowmid',
+  'Thin / lean':'bass','Air / extension':'air','Plastic timbre':'treble','Metallic timbre':'treble',
+  'Warm':'bass','Detail / clarity':'treble','Piercing':'presence','Shouty':'uppermid',
+  'Muddy':'lowmid','Boxy':'mid'
+};
 const glBody=$('#glTable tbody');
 const TON=['Vocals','Sibilance','Pinna gain (ear gain)','Sub-bass vs mid-bass','Bass tuck / bass bleed','Thin / lean','Air / extension','Piercing','Shouty','Muddy','Boxy','Dark / bright'];
 const OVL=['Timbre','Plastic timbre','Metallic timbre','Warm','Texture'];
@@ -527,7 +533,11 @@ function glRender(q){
     });
     return;
   }
-  glBody.innerHTML=shown.map(r=>'<tr><td data-label="Term">'+r[1]+'</td><td data-label="Category" class="gl-cat">'+r[0]+'</td><td data-label="Meaning">'+glBold(r[2])+'</td><td data-label="Region" class="gl-reg">'+r[3]+'</td><td data-label="Try in"><a class="gl-open" href="'+r[4]+'" aria-label="Open '+r[1]+' in lab">Open</a></td></tr>').join('');
+  glBody.innerHTML=shown.map(r=>{
+    const bi=BAND_IDX[GL_BANDS[r[1]]];
+    const dot=bi==null?'':'<span class="band-dot" data-band="'+bi+'" aria-hidden="true"></span> ';
+    return '<tr><td data-label="Term">'+dot+r[1]+'</td><td data-label="Category" class="gl-cat">'+r[0]+'</td><td data-label="Meaning">'+glBold(r[2])+'</td><td data-label="Region" class="gl-reg">'+r[3]+'</td><td data-label="Try in"><a class="gl-open" href="'+r[4]+'" aria-label="Open '+r[1]+' in lab">Open</a></td></tr>';
+  }).join('');
 }
 if($('#glCats')){
   chipRow($('#glCats'),[['all','All'],['Tonality','Tonality'],['Overlap','Overlap'],['Technicality','Technicality']],k=>{glCat=k;markChip($('#glCats'),k);glRender()});

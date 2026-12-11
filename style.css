@@ -4,6 +4,8 @@
   --shade:rgba(17,21,28,.045);
   --accent:#2A44EE; --accent-soft:rgba(42,68,238,.14); --on-accent:#FFFFFF;
   --signal:#A63B00; --signal-soft:rgba(166,59,0,.12); --ok:#08704F; --ok-soft:rgba(8,112,79,.12); --border-ctl:#7E8796;
+  --band-sub:#C0392B; --band-bass:#D2691E; --band-lowmid:#A67C00; --band-mid:#2E8B57;
+  --band-uppermid:#00897B; --band-presence:#1565C0; --band-treble:#4527A0; --band-air:#8E24AA;
   --font-ui:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
@@ -13,6 +15,8 @@
     --shade:rgba(233,237,245,.045);
     --accent:#8EA0FF; --accent-soft:rgba(142,160,255,.2); --on-accent:#0C1018;
     --signal:#FF9A4D; --signal-soft:rgba(255,154,77,.2); --ok:#4FD1A0; --ok-soft:rgba(79,209,160,.16); --border-ctl:#5C6880; color-scheme:dark;
+    --band-sub:#FF6B6B; --band-bass:#FF9E52; --band-lowmid:#FFD154; --band-mid:#6CD68C;
+    --band-uppermid:#4DD0C4; --band-presence:#5AA9FF; --band-treble:#9E8CFF; --band-air:#E28BFF;
   }
 }
 :root[data-theme="dark"]{
@@ -20,6 +24,8 @@
   --shade:rgba(233,237,245,.045);
   --accent:#8EA0FF; --accent-soft:rgba(142,160,255,.2); --on-accent:#0C1018;
   --signal:#FF9A4D; --signal-soft:rgba(255,154,77,.2); --ok:#4FD1A0; --ok-soft:rgba(79,209,160,.16); --border-ctl:#5C6880; color-scheme:dark;
+  --band-sub:#FF6B6B; --band-bass:#FF9E52; --band-lowmid:#FFD154; --band-mid:#6CD68C;
+  --band-uppermid:#4DD0C4; --band-presence:#5AA9FF; --band-treble:#9E8CFF; --band-air:#E28BFF;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--top,54px) + 14px);scroll-padding-bottom:calc(var(--tp,66px) + 18px)}
@@ -778,3 +784,17 @@ svg{max-width:100%;height:auto;display:block}
   .mq-opt,.mq-ab-btn,.mq-ab-label{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 }
 @media (prefers-reduced-motion:reduce){.mq-opt,.mq-ab-btn,.mq-ab-label{transition:none}}
+
+/* === Lab UX C: band colours + hints === */
+.band-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;vertical-align:middle;margin-right:6px;box-shadow:0 0 0 1px var(--line)}
+.band-dot[data-band="0"]{background:var(--band-sub)}
+.band-dot[data-band="1"]{background:var(--band-bass)}
+.band-dot[data-band="2"]{background:var(--band-lowmid)}
+.band-dot[data-band="3"]{background:var(--band-mid)}
+.band-dot[data-band="4"]{background:var(--band-uppermid)}
+.band-dot[data-band="5"]{background:var(--band-presence)}
+.band-dot[data-band="6"]{background:var(--band-treble)}
+.band-dot[data-band="7"]{background:var(--band-air)}
+#voxBands .chip{display:inline-flex;align-items:center}
+#voxBands .band-dot{margin-right:6px}
+.tim-hint{min-height:1.6em;margin:6px 0 0}

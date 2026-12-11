@@ -286,6 +286,47 @@ test('Vocals and timbre quizzes reuse claimed demos, reveal answers, and clean u
   stopTrack();syncAll();
 });
 
+test('Band colour tokens cover all eight zones in both themes',()=>{
+  assert(theme.bands&&theme.bands.length===8,'readTheme must expose eight band colours');
+  theme.bands.forEach((v,i)=>assert(v&&v.trim(),'band colour '+i+' must be defined'));
+  const root=document.documentElement;
+  ['sub','bass','lowmid','mid','uppermid','presence','treble','air'].forEach(k=>assert(getComputedStyle(root).getPropertyValue('--band-'+k).trim(),'--band-'+k+' must be defined'));
+  const prev=root.dataset.theme;
+  root.dataset.theme='light';const light=getComputedStyle(root).getPropertyValue('--band-sub').trim();
+  root.dataset.theme='dark';const dark=getComputedStyle(root).getPropertyValue('--band-sub').trim();
+  if(prev==null)delete root.dataset.theme;else root.dataset.theme=prev;
+  assert(light&&dark&&light!==dark,'light and dark band ramps must differ');
+});
+
+test('Band mapping and one-line zone listening hints span the spectrum',()=>{
+  [[30,0],[100,1],[300,2],[1000,3],[3000,4],[5000,5],[9000,6],[15000,7]].forEach(([f,i])=>assert(bandIndex(f)===i,f+' Hz must map to band '+i));
+  assert(ZONE_HINTS.length===8&&ZONE_HINTS.every(h=>h.split(/\s+/).length<=9),'one short hint per zone');
+  const r=plotEq.readout.call({hx:1,F:()=>300,o:{curve:null}});
+  assert(r.includes('Low-mid')&&r.includes('muddy'),'readout must include the zone hint: '+r);
+});
+
+test('Timbre live hint reacts to harmonic balance and presets',()=>{
+  const tip=document.querySelector('#timbre .tim-hint');
+  assert(tip&&tip.getAttribute('aria-live')==='polite','timbre hint must be an aria-live region');
+  const keep=[...Tim.amps];
+  Tim.amps=[...TPRE.clar[1]];timSync();
+  assert(/odd harmonics/.test(tip.textContent),'clarinet hint: '+tip.textContent);
+  Tim.amps=[...TPRE.saw[1]];timSync();
+  assert(/high harmonics/.test(tip.textContent),'saw hint: '+tip.textContent);
+  Tim.amps=[...TPRE.sq[1]];timSync();
+  assert(/odd harmonics/.test(tip.textContent),'square hint: '+tip.textContent);
+  Tim.amps=keep;timSync();
+});
+
+test('Band dots render on vocals band chips and glossary terms',()=>{
+  const vdots=$$('#voxBands .band-dot');
+  assert(vdots.length===Object.keys(VBANDS).length,'one band dot per vocals chip');
+  vdots.forEach(d=>assert(/^[0-7]$/.test(d.dataset.band),'valid vocals band index'));
+  const gdots=$$('#glTable .band-dot');
+  assert(gdots.length>=8,'glossary band dots must render');
+  gdots.forEach(d=>assert(/^[0-7]$/.test(d.dataset.band),'valid glossary band index'));
+});
+
 (async function run(){
   const frame=document.getElementById('app');
   await new Promise(r=>frame.contentDocument&&frame.contentDocument.readyState==='complete'&&frame.contentWindow.SEC_IDS?r():frame.addEventListener('load',()=>setTimeout(r,600),{once:true}));

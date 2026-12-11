@@ -4,6 +4,20 @@ const FREQS=Array.from({length:260},(_,i)=>20*Math.pow(1000,i/259));
 const FREQ_F32=new Float32Array(FREQS);
 const ZONES=[['SUB',20,60],['BASS',60,250],['LOW-MID',250,500],['MID',500,2000],['UPPER-MID',2000,4000],['PRESENCE',4000,6000],['TREBLE',6000,12000],['AIR',12000,20000]];
 const FGRID=[[20,'20'],[50,'50'],[100,'100'],[200,'200'],[500,'500'],[1000,'1k'],[2000,'2k'],[5000,'5k'],[10000,'10k'],[20000,'20k']];
+const BAND_IDX={sub:0,bass:1,lowmid:2,mid:3,uppermid:4,presence:5,treble:6,air:7};
+const ZONE_HINTS=[
+  'Sub: deep rumble, felt more than heard',
+  'Bass: punch; too much = boomy',
+  'Low-mid: too much = muddy / boxy',
+  'Mid: vocal body; too much = honky',
+  'Upper-mid: too much = shouty',
+  'Presence: too much = piercing',
+  'Treble: detail, sibilance on "s"',
+  'Air: shimmer; too little = dull'
+];
+function bandIndex(f){return clamp(ZONES.findIndex(z=>f>=z[1]&&f<z[2]),0,ZONES.length-1)}
+function zoneHint(f){return ZONE_HINTS[bandIndex(f)]}
+function prefersReduced(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
 const plots=[];
 class FreqPlot{
   constructor(cv,o){
@@ -45,7 +59,7 @@ class FreqPlot{
       dbTxt=' · '+(db>0?'+':'')+db.toFixed(1)+' dB';
     }
     const fTxt=hf>=1000?(hf/1000).toFixed(hf>=10000?1:2)+' kHz':Math.round(hf)+' Hz';
-    return fTxt+' · '+hz[0]+dbTxt;
+    return fTxt+' · '+hz[0]+dbTxt+' · '+zoneHint(hf);
   }
   X(f){return this.pl+(Math.log10(f)-1.30103)/3*(this.w-this.pl-this.pr)}
   F(x){return 20*Math.pow(1000,(x-this.pl)/(this.w-this.pl-this.pr))}
@@ -60,6 +74,7 @@ class FreqPlot{
       c.font='500 9px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';
       ZONES.forEach((z,i)=>{const x1=this.X(z[1]),x2=this.X(z[2]);
         if(i%2===0){c.fillStyle=T.shade;c.fillRect(x1,top,x2-x1,bot-top)}
+        c.fillStyle=(T.bands&&T.bands[i])||T.accent;c.fillRect(x1,top-5,Math.max(0,x2-x1),3);
         if(c.measureText(z[0]).width+6<x2-x1){c.fillStyle=T.ink2;c.fillText(z[0],(x1+x2)/2,14)}});
     }
     o.hi.forEach(([a,b])=>{const x1=this.X(a),x2=this.X(b);c.fillStyle=T.signalSoft;c.fillRect(x1,top,x2-x1,bot-top);c.fillStyle=T.signal;c.fillRect(x1,top,x2-x1,2)});
@@ -73,16 +88,32 @@ class FreqPlot{
     if(o.spec&&live){
       const an=G.an,n=an.frequencyBinCount;if(!this.buf||this.buf.length!==n)this.buf=new Float32Array(n);
       an.getFloatFrequencyData(this.buf);const ny=ctx.sampleRate/2;
-      c.beginPath();c.moveTo(this.pl,bot);
+      const pts=[];
       for(let x=this.pl;x<=w-this.pr;x+=2){
         const f1=Math.pow(10,1.30103+3*(x-1-this.pl)/(w-this.pl-this.pr)),f2=Math.pow(10,1.30103+3*(x+1-this.pl)/(w-this.pl-this.pr));
         let i1=Math.max(0,Math.floor(f1/ny*n)),i2=Math.min(n-1,Math.ceil(f2/ny*n)),m=-120;
         for(let i=i1;i<=i2;i++)if(this.buf[i]>m)m=this.buf[i];
-        c.lineTo(x,bot-clamp((m+95)/62,0,1)*(bot-top)*.92);
+        pts.push([x,bot-clamp((m+95)/62,0,1)*(bot-top)*.92]);
       }
-      c.lineTo(w-this.pr,bot);c.closePath();c.globalAlpha=.3;c.fillStyle=T.accent;c.fill();c.globalAlpha=1;
-      c.strokeStyle=T.accent;c.lineWidth=1.2;c.stroke();
-    }else if(o.hint){c.fillStyle=T.ink2;c.font='500 11px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(o.hint,(this.pl+w-this.pr)/2,(top+bot)/2)}
+      const spectrum=()=>{c.beginPath();c.moveTo(this.pl,bot);pts.forEach(p=>c.lineTo(p[0],p[1]));c.lineTo(w-this.pr,bot);c.closePath()};
+      ZONES.forEach((z,i)=>{
+        const x1=this.X(z[1]),x2=this.X(z[2]),col=(T.bands&&T.bands[i])||T.accent;
+        c.save();c.beginPath();c.rect(x1,top,Math.max(0,x2-x1),bot-top);c.clip();
+        spectrum();c.globalAlpha=.26;c.fillStyle=col;c.fill();c.globalAlpha=1;
+        c.strokeStyle=col;c.lineWidth=1.4;c.stroke();c.restore();
+      });
+      if(!prefersReduced()){
+        const decay=(bot-top)*.92/200;
+        if(!this.peak||this.peak.length!==pts.length)this.peak=pts.map(p=>p[1]);
+        else for(let i=0;i<pts.length;i++)this.peak[i]=Math.max(pts[i][1],this.peak[i]-decay);
+        c.save();c.beginPath();
+        this.peak.forEach((y,i)=>{const x=pts[i][0];i?c.lineTo(x,y):c.moveTo(x,y)});
+        c.strokeStyle=T.ink2;c.globalAlpha=.5;c.lineWidth=1;c.stroke();c.restore();
+      }else this.peak=null;
+    }else{
+      this.peak=null;
+      if(o.hint){c.fillStyle=T.ink2;c.font='500 11px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(o.hint,(this.pl+w-this.pr)/2,(top+bot)/2)}
+    }
     let cvData=null;
     if(o.curve){
       cvData=o.curve();
@@ -114,20 +145,24 @@ class FreqPlot{
         dbTxt=' · '+(db>0?'+':'')+db.toFixed(1)+' dB';
       }
       const fTxt=hf>=1000?(hf/1000).toFixed(hf>=10000?1:2)+' kHz':Math.round(hf)+' Hz';
-      const pill=fTxt+' · '+hz[0]+dbTxt;
+      const pill=fTxt+' · '+hz[0]+dbTxt,hint=zoneHint(hf),zi=bandIndex(hf);
       c.save();
       c.strokeStyle=T.ink2;c.lineWidth=1;c.setLineDash([3,3]);
       c.beginPath();c.moveTo(this.hx,top);c.lineTo(this.hx,bot);c.stroke();
       c.setLineDash([]);
-      c.font='600 10px "JetBrains Mono",monospace';
-      const pw=c.measureText(pill).width+12,ph=19;
-      const px=clamp(this.hx+8>w-this.pr-pw?this.hx-pw-8:this.hx+8,this.pl+4,w-this.pr-pw-4);
+      c.font='600 10px "JetBrains Mono",monospace';const w1=c.measureText(pill).width;
+      c.font='500 9px "JetBrains Mono",monospace';const w2=c.measureText(hint).width;
+      const avail=Math.max(60,w-this.pl-this.pr-8),bw=Math.min(Math.max(w1,w2)+14,avail),bh=36;
+      const px=clamp(this.hx+8>w-this.pr-bw?this.hx-bw-8:this.hx+8,this.pl+4,w-this.pr-bw-4);
       const py=top+5;
-      c.fillStyle=T.panel;c.fillRect(px,py,pw,ph);
-      c.strokeStyle=T.line;c.strokeRect(px,py,pw,ph);
-      c.fillStyle=T.ink;c.textAlign='left';c.textBaseline='middle';
-      c.fillText(pill,px+6,py+10);
-      c.restore();
+      c.fillStyle=T.panel;c.fillRect(px,py,bw,bh);
+      c.strokeStyle=T.line;c.strokeRect(px,py,bw,bh);
+      c.fillStyle=(T.bands&&T.bands[zi])||T.accent;c.fillRect(px+1,py+1,3,bh-2);
+      c.save();c.beginPath();c.rect(px+5,py+1,bw-6,bh-2);c.clip();
+      c.textAlign='left';c.textBaseline='middle';
+      c.fillStyle=T.ink;c.font='600 10px "JetBrains Mono",monospace';c.fillText(pill,px+9,py+11);
+      c.fillStyle=T.ink2;c.font='500 9px "JetBrains Mono",monospace';c.fillText(hint,px+9,py+25);
+      c.restore();c.restore();
     }
   }
 }

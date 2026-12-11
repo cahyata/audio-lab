@@ -76,6 +76,7 @@ function readTheme(){
   const s=getComputedStyle(document.documentElement),g=n=>s.getPropertyValue(n).trim();
   theme.bg=g('--bg');theme.panel=g('--panel');theme.panel2=g('--panel2');theme.ink=g('--ink');theme.ink2=g('--ink2');theme.line=g('--line');theme.shade=g('--shade');
   theme.accent=g('--accent');theme.accentSoft=g('--accent-soft');theme.signal=g('--signal');theme.signalSoft=g('--signal-soft');theme.ok=g('--ok');
+  theme.bands=['--band-sub','--band-bass','--band-lowmid','--band-mid','--band-uppermid','--band-presence','--band-treble','--band-air'].map(g);
 }
 const redrawers=[];
 function onTheme(){readTheme();redrawers.forEach(f=>f());if(typeof requestPlotDraw==='function')requestPlotDraw()}
