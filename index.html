@@ -18,7 +18,7 @@
     <button class="icon-btn" id="themeToggle" type="button" title="Switch theme" aria-label="Switch theme"></button>
   </div>
   <div class="nav-search-wrap">
-    <input type="search" id="navSearch" placeholder="Search labs / terms... (/)" aria-label="Search modules or terms" autocomplete="off">
+    <input type="search" id="navSearch" placeholder="Search labs / terms... (/)" aria-label="Search modules or terms" role="combobox" aria-expanded="false" aria-controls="navResults" aria-autocomplete="list" autocomplete="off">
     <div class="nav-results" id="navResults" hidden role="listbox" aria-label="Search results"></div>
   </div>
   <div class="nav-list" id="navList">
@@ -28,10 +28,12 @@
     <a href="#path" data-view="path"><span>Guided course</span><span class="nav-badge" id="navProg">0/10</span></a>
     <a href="#quiz" data-view="quiz" data-owner="quiz"><span>Ear training quiz</span><i class="nav-dot" aria-hidden="true"></i></a>
     <span class="ng">Tonality</span>
+    <a href="#tonality" data-view="tonality"><span>Overview</span></a>
     <a href="#map" data-view="map" data-owner="eq"><span>Frequency map</span><i class="nav-dot" aria-hidden="true"></i></a>
     <a href="#vocals" data-view="vocals" data-audio="vox"><span>Vocals</span><i class="nav-dot" aria-hidden="true"></i></a>
     <a href="#timbre" data-view="timbre" data-audio="tim"><span>Timbre</span><i class="nav-dot" aria-hidden="true"></i></a>
     <span class="ng">Technicality</span>
+    <a href="#technicality" data-view="technicality"><span>Overview</span></a>
     <a href="#punch" data-view="punch" data-audio="punch"><span>Punch &amp; transients</span><i class="nav-dot" aria-hidden="true"></i></a>
     <a href="#stage" data-view="stage" data-owner="stage"><span>Soundstage &amp; stage</span><i class="nav-dot" aria-hidden="true"></i></a>
     <a href="#enclosure" data-view="enclosure" data-owner="enc"><span>Open / Closed-back</span><i class="nav-dot" aria-hidden="true"></i></a>
@@ -47,7 +49,7 @@
 </nav>
 <header class="topbar" id="topBar">
   <div class="tb-left">
-    <button class="icon-btn tb-menu" id="navMenuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+    <button class="icon-btn tb-menu" id="navMenuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
     <div class="tb-crumb">
       <span class="tb-cat" id="tbCat">Start</span>
       <span class="tb-sep" aria-hidden="true">/</span>
@@ -57,8 +59,8 @@
   <div class="tb-right">
     <button class="btn ghost tb-btn" id="tbFocus" type="button" aria-pressed="false" hidden>Focus lab</button>
     <div class="tb-pager">
-      <button class="btn ghost tb-btn" id="tbPrev" type="button" title="Previous module">←</button>
-      <button class="btn ghost tb-btn" id="tbNext" type="button" title="Next module">→</button>
+      <button class="btn ghost tb-btn" id="tbPrev" type="button" title="Previous module" aria-label="Previous module"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="btn ghost tb-btn" id="tbNext" type="button" title="Next module" aria-label="Next module"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <button class="btn tb-btn tb-course" id="tbCourse" type="button">10-step tour</button>
   </div>
@@ -70,15 +72,16 @@
     <span class="cb-title" id="cbTitle"></span>
     <div class="cb-nav"><button class="btn" id="cbPrev">Back</button><button class="btn primary" id="cbNext">Next</button></div>
   </div>
-  <div class="cb-prog" role="progressbar" aria-label="Course progress"><i id="cbProg"></i></div>
+  <div class="cb-prog" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1"><i id="cbProg"></i></div>
 </div>
 
 <main id="mainContent">
+<h1 class="sr-only" id="wsHeading" tabindex="-1" hidden>Audio Lab for IEMs &amp; Headsets</h1>
 <header class="hero ws-view" id="home">
   <div class="hero-main">
     <div>
       <p class="eyebrow">Theory and listening demos</p>
-      <h1>Audio Lab<span>for IEMs and headsets</span></h1>
+      <h1 tabindex="-1">Audio Lab<span>for IEMs and headsets</span></h1>
     </div>
     <p class="lead">Muddy, boxy, shouty, piercing, soundstage, separation, coherence. Each term comes with a concise explanation and an interactive experiment you can hear right away.</p>
     <div class="hero-actions">
@@ -223,7 +226,6 @@
       <p><b>Vocals</b> carry the singer's voice in a track and are usually what listeners notice first. Vocal folds vibrate at a <b>fundamental pitch</b>, and mouth/nasal cavities shape that sound into vowels (a, e, i, o, u) by emphasizing specific resonances called <b>formants</b>. Consonants like s, t, and ch have no pitch at all—they are bursts of high-frequency noise, which is where <b>sibilance</b> lives.</p>
       <p>Male fundamentals typically fall around 85–180 Hz, and female fundamentals around 165–255 Hz, while harmonics and formants carry vocal energy up into several kHz.</p>
       <p>Vocals sound natural when these six bands stay balanced. Select a band in the lab to solo that exact slice.</p>
-      <p class="hint" id="voxBandInfo"></p>
     </div>
     <div class="lab">
       <p class="lab-t">Vocals lab</p>
@@ -231,6 +233,7 @@
       <div class="field"><span class="fl">Vowel</span><div class="chips" id="voxVowels" role="group" aria-label="Select vowel"></div></div>
       <div class="field"><span class="fl">Voice pitch</span><div class="chips" id="voxWho" role="group" aria-label="Select voice pitch"></div></div>
       <div class="field"><span class="fl">Solo band</span><div class="chips" id="voxBands" role="group" aria-label="Select frequency band"></div></div>
+      <p class="hint live-readout" id="voxBandInfo" aria-live="polite"></p>
       <div><button class="btn primary" id="voxPlay" aria-pressed="false">Play vocals</button></div>
       <p class="hint">Each loop plays a vowel tone followed by an "s" hiss. Dashed vertical lines mark formants F1, F2, and F3.</p>
     </div>
@@ -256,7 +259,7 @@
       <canvas id="cvHarm" class="plot xs" style="height:150px" role="img" aria-label="Interactive harmonic magnitudes bar chart"></canvas>
       <details class="eq-drawer">
         <summary><span>Fine-tune 12 harmonic sliders</span></summary>
-        <div class="eq-drawer-body"><div class="eqbank" id="harmBank" style="grid-template-columns:repeat(12,minmax(0,1fr))"></div></div>
+        <div class="eq-drawer-body"><div class="eqbank" id="harmBank"></div></div>
       </details>
       <div class="chips" id="timPresets" role="group" aria-label="Waveform presets"></div>
       <div class="grid2">
@@ -303,10 +306,10 @@
     </div>
     <div class="labstack">
     <div class="seg-tabs" id="punchTabs" role="tablist" aria-label="Transient labs">
-      <button type="button" role="tab" aria-selected="true" data-ptab="kick">Kick &amp; punch</button>
-      <button type="button" role="tab" aria-selected="false" data-ptab="tr">Three-note transients</button>
+      <button type="button" role="tab" aria-selected="true" data-ptab="kick" id="ptab-kick" aria-controls="labKick">Kick &amp; punch</button>
+      <button type="button" role="tab" aria-selected="false" data-ptab="tr" id="ptab-tr" aria-controls="labTr">Three-note transients</button>
     </div>
-    <div class="lab" id="labKick">
+    <div class="lab" id="labKick" role="tabpanel" aria-labelledby="ptab-kick">
       <p class="lab-t">Punch lab, kick drum waveform</p>
       <canvas id="cvKick" class="plot s" role="img" aria-label="Kick drum waveform"></canvas>
       <div class="chips" id="kickPresets" role="group" aria-label="Kick presets"></div>
@@ -318,11 +321,11 @@
       <div class="chips"><button class="btn primary" id="kickHit">Hit once</button><button class="btn" id="kickLoop" aria-pressed="false">Play drum groove</button></div>
       <p class="hint">Compare Punchy against Boomy. The bass pitch is nearly identical—only initial snap and decay length change.</p>
     </div>
-    <div class="lab tab-hidden" id="labTr">
+    <div class="lab tab-hidden" id="labTr" role="tabpanel" aria-labelledby="ptab-tr">
       <p class="lab-t">Transient lab, three consecutive notes</p>
       <canvas id="cvTr" class="plot s" role="img" aria-label="Waveform of three consecutive notes"></canvas>
       <div class="chips" id="trPresets" role="group" aria-label="Transient presets"></div>
-      <p class="tr-note" id="trNote"></p>
+      <p class="tr-note live-readout" id="trNote" aria-live="polite"></p>
       <div class="grid3">
         <div class="field"><label for="trA">Attack time <output id="trAO"></output></label><input type="range" id="trA" min="0" max="40" value="1"></div>
         <div class="field"><label for="trD">Decay <output id="trDO"></output></label><input type="range" id="trD" min="30" max="700" step="10" value="200"></div>
@@ -356,7 +359,7 @@
       <p class="hint">Simulated here via panning, reverb, and frequency masking—an educational model, not a measurement of real hardware.</p>
     </div>
     <div class="lab">
-      <p class="lab-t">Stage lab, top-down view (click instruments to mute)</p>
+      <div class="lab-head"><p class="lab-t">Stage lab, top-down view (click instruments to mute)</p><span class="stage-badge" id="stageSynthNote">Multi-track synth active</span></div>
       <svg id="stageMap" class="stage-svg" viewBox="0 0 400 250" role="img" aria-label="Top-down map of instrument positions around the listener's head"></svg>
       <div class="chips" id="stagePresets" role="group" aria-label="Stage presets"></div>
       <div class="field"><label for="stW">Stage width <output id="stWO"></output></label><input type="range" id="stW" min="0" max="100" value="70"></div>
@@ -398,6 +401,7 @@
           <rect x="78" y="52" width="22" height="86" rx="4" class="sv-fill"/>
           <path d="M104 66 Q122 95 104 124 Z" class="sv-acc"/><text x="112" y="150" text-anchor="middle" class="sv-t">driver</text>
           <path d="M104 40 H150 V150 H104" class="sv-line"/>
+          <g class="only-none"><line x1="150" y1="40" x2="150" y2="150" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="3 4"/><text x="162" y="44" class="sv-t">select a cup mode</text></g>
           <g class="only-closed"><line x1="150" y1="40" x2="150" y2="150" stroke="var(--ink)" stroke-width="5"/><text x="162" y="44" class="sv-t">sealed shell</text></g>
           <g class="only-open"><line x1="150" y1="40" x2="150" y2="150" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 7"/><text x="162" y="44" class="sv-t">open grille</text></g>
           <path d="M80 80 Q66 95 80 110" class="sv-sig"/><path d="M70 72 Q50 95 70 118" class="sv-sig"/>
@@ -415,7 +419,7 @@
         <button class="chip" data-enc="open" aria-pressed="false">Open-back</button>
       </div>
       <div class="field"><label for="encNoise">Room noise <output id="encNoiseO"></output></label><input type="range" id="encNoise" min="0" max="100" value="0"></div>
-      <div class="readouts">
+      <div class="readouts" aria-live="polite">
         <div class="ro"><small>Noise attenuation</small><strong id="roIso"></strong></div>
         <div class="ro"><small>Bass weight</small><strong id="roBass"></strong></div>
         <div class="ro"><small>Stage width</small><strong id="roW"></strong></div>
@@ -460,6 +464,7 @@
     <div class="lab">
       <p class="lab-t">Coherence lab, dual-driver 2.5 kHz crossover</p>
       <canvas id="plotXo" class="plot s" role="img" aria-label="Combined two-driver frequency response"></canvas>
+      <div class="legend"><span><i style="background:var(--accent)"></i>live spectrum / bass driver</span><span><i style="background:var(--signal)"></i>combined response / treble driver</span></div>
       <canvas id="cvXoTime" class="plot xs" style="height:92px" role="img" aria-label="Arrival timing of each driver"></canvas>
       <div class="chips" id="xoPresets" role="group" aria-label="Coherence presets"></div>
       <div class="grid2">
@@ -467,7 +472,7 @@
         <div class="field"><label for="xoL">Treble driver level <output id="xoLO"></output></label><input type="range" id="xoL" min="-60" max="60" value="0"></div>
       </div>
       <label class="check" for="xoP"><input type="checkbox" id="xoP"><span>Invert treble driver polarity</span></label>
-      <p class="hint" id="xoInfo"></p>
+      <p class="hint live-readout" id="xoInfo" aria-live="polite"></p>
     </div>
   </div>
 </section>
@@ -511,7 +516,7 @@
         <button class="btn" data-a="ping">Phone: notification</button>
         <button class="btn" data-a="switch" id="mpSwitch">Switch connection manually</button>
       </div>
-      <div class="mp-state"><div><span class="mono" style="color:var(--ink2);font-size:.74rem">ACTIVE AUDIO</span> <strong id="mpStream">-</strong></div><div><span class="mono" style="color:var(--ink2);font-size:.74rem">CODEC</span> <strong id="mpCodec">-</strong></div></div>
+      <div class="mp-state"><div><span class="mono mp-lbl">ACTIVE AUDIO</span> <strong id="mpStream">-</strong></div><div><span class="mono mp-lbl">CODEC</span> <strong id="mpCodec">-</strong></div></div>
       <ul class="mp-log" id="mpLog" aria-live="polite"></ul>
     </div>
   </div>
@@ -561,11 +566,11 @@
   </div>
   <div class="split">
     <div class="seg-tabs" id="toolsTabs" role="tablist" aria-label="Device test tools">
-      <button type="button" role="tab" aria-selected="true" data-ttab="sweep">Tone sweep &amp; seal</button>
-      <button type="button" role="tab" aria-selected="false" data-ttab="chan">L / R &amp; phase</button>
-      <button type="button" role="tab" aria-selected="false" data-ttab="bias">Loudness bias · ISO 226</button>
+      <button type="button" role="tab" aria-selected="true" data-ttab="sweep" id="ttab-sweep" aria-controls="labSweep">Tone sweep &amp; seal</button>
+      <button type="button" role="tab" aria-selected="false" data-ttab="chan" id="ttab-chan" aria-controls="labChan">L / R &amp; phase</button>
+      <button type="button" role="tab" aria-selected="false" data-ttab="bias" id="ttab-bias" aria-controls="labBias">Loudness bias · ISO 226</button>
     </div>
-    <div class="lab" id="labSweep">
+    <div class="lab" id="labSweep" role="tabpanel" aria-labelledby="ttab-sweep">
       <p class="lab-t">Tone sweep &amp; IEM seal check</p>
       <canvas id="plotSweep" class="plot s" role="img" aria-label="Test tone position on frequency graph"></canvas>
       <div class="chips" id="swJumps" role="group" aria-label="Quick test frequencies">
@@ -576,20 +581,21 @@
       </div>
       <div class="field"><label for="swF">Frequency <output id="swFO"></output></label><input type="range" id="swF" min="0" max="1000" value="333"></div>
       <div class="chips"><button class="btn primary" id="swPlay" aria-pressed="false">Play tone</button><button class="btn" id="swAuto" aria-pressed="false">Auto sweep, 25 sec</button><button class="btn" id="sealCheck" aria-pressed="false">IEM Seal check (40 vs 120 Hz)</button></div>
-      <p class="hint" id="swInfo">Start at very low volume. For IEM seal check, 40 Hz should feel nearly as solid as 120 Hz—if it drops off sharply, try larger ear tips.</p>
+      <p class="hint live-readout notice-inline" id="swInfo" aria-live="polite">Start at very low volume. For IEM seal check, 40 Hz should feel nearly as solid as 120 Hz—if it drops off sharply, try larger ear tips.</p>
     </div>
-    <div class="lab tab-hidden" id="labChan">
+    <div class="lab tab-hidden" id="labChan" role="tabpanel" aria-labelledby="ttab-chan">
       <p class="lab-t">Left, right, and phase check</p>
       <div class="chips" id="chanBtns">
         <button class="btn" data-c="L">Left</button><button class="btn" data-c="C">Center</button><button class="btn" data-c="R">Right</button><button class="btn" data-c="P">Inverted phase</button>
       </div>
+      <p class="hint live-readout" id="chanStatus" aria-live="polite"></p>
       <p class="hint">Plays three short pink-noise bursts. <b>Center</b> should lock dead-center inside your head. <b>Inverted phase</b> flips the right channel's polarity so the image feels wide and hollow. If "Center" sounds like that, check your cable polarity or earpieces.</p>
     </div>
-    <div class="lab tab-hidden" id="labBias">
+    <div class="lab tab-hidden" id="labBias" role="tabpanel" aria-labelledby="ttab-bias">
       <p class="lab-t">Loudness bias &amp; equal-loudness contours (ISO 226)</p>
       <canvas id="cvIso" class="plot s" role="img" aria-label="Simplified ISO 226 equal-loudness contours across 20 Hz to 20 kHz"></canvas>
       <div class="chips" id="biasModes" role="group" aria-label="Select loudness offset"></div>
-      <p class="hint" id="biasInfo"></p>
+      <p class="hint live-readout" id="biasInfo" aria-live="polite"></p>
     </div>
   </div>
   <div class="prose">
@@ -618,7 +624,7 @@
       <div id="ckList" style="display:grid;gap:12px"></div>
       <div class="field"><label for="ckName">Device under test</label><input type="text" id="ckName" placeholder="Example: IEM A with medium silicone tips"></div>
       <div class="field"><label for="ckNote">Notes</label><textarea id="ckNote" placeholder="Write your impressions here"></textarea></div>
-      <p class="hint" id="ckSum"></p>
+      <p class="hint live-readout" id="ckSum" aria-live="polite"></p>
       <div class="chips ck-actions">
         <button type="button" class="btn primary" id="ckSave">Save snapshot</button>
         <button type="button" class="btn" id="ckCopy">Copy summary</button>
@@ -647,12 +653,14 @@
   <div class="gl-bar">
     <div class="field"><label for="glSearch">Search terms</label><input type="search" id="glSearch" placeholder="For example: sibilance or 4 kHz"></div>
     <div class="field"><span class="fl">Category</span><div class="chips" id="glCats" role="group" aria-label="Filter glossary by category"></div></div>
-    <span class="gl-count mono" id="glCount"></span>
+    <span class="gl-count mono" id="glCount" aria-live="polite"></span>
   </div>
-  <div class="tw"><table id="glTable"><thead><tr><th>Term</th><th>Category</th><th>Meaning</th><th>Region</th><th>Try in</th></tr></thead><tbody></tbody></table></div>
+  <div class="tw"><table id="glTable"><thead><tr><th aria-sort="none"><button type="button" class="gl-sort" data-sort="term">Term <span aria-hidden="true"></span></button></th><th aria-sort="ascending"><button type="button" class="gl-sort" data-sort="cat">Category <span aria-hidden="true">↑</span></button></th><th>Meaning</th><th>Region</th><th>Try in</th></tr></thead><tbody></tbody></table></div>
 </section>
 <div class="stepfoot" id="stepFoot"></div>
 </main>
+<div class="sr-only" id="routeAnnouncer" aria-live="polite" aria-atomic="true"></div>
+<div class="sr-only" id="plotLive" aria-live="polite"></div>
 
 <div class="transport" id="transportBar" role="region" aria-label="Demo track player">
   <div class="tp-in">
@@ -663,7 +671,7 @@
         <span class="tp-dot" id="tDot" aria-hidden="true"></span>
         <span class="mode" id="tMode" aria-live="polite"></span>
       </div>
-      <button class="icon-btn tp-expand-btn" id="tExpand" type="button" aria-label="Expand full player controls" aria-expanded="false">▴</button>
+      <button class="icon-btn tp-expand-btn" id="tExpand" type="button" aria-label="Expand full player controls" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button>
     </div>
     <div class="tp-extra" id="tpExtra">
       <div class="seek" id="seekBox" hidden><input type="range" id="tSeek" min="0" max="1000" value="0" aria-label="Track position"><span id="tTime" class="num">0:00 / 0:00</span></div>
@@ -673,9 +681,9 @@
         <button class="chip" data-mute="bass" aria-pressed="true">Bass</button>
         <button class="chip" data-mute="pad" aria-pressed="true">Pad</button>
       </div>
-      <label class="vol" for="tVol"><span class="vol-ic" aria-hidden="true">VOL</span><input type="range" id="tVol" min="0" max="100" value="35"><output id="tVolO" class="num">35%</output></label>
+      <label class="vol" for="tVol"><span class="vol-ic" aria-hidden="true">VOL</span><input type="range" id="tVol" min="0" max="100" value="35" aria-label="Master volume"><output id="tVolO" class="num">35%</output></label>
       <div class="src-wrap">
-        <button class="btn ghost tp-src" id="tSrcBtn" type="button" aria-haspopup="true" aria-expanded="false">Source: <b id="tSrcLbl">Built-in track</b> ▾</button>
+        <button class="btn ghost tp-src" id="tSrcBtn" type="button" aria-haspopup="true" aria-expanded="false">Source: <b id="tSrcLbl">Built-in track</b> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline;vertical-align:-2px"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="src-pop" id="tSrcMenu" hidden role="menu" aria-label="Choose audio source">
           <button type="button" class="src-opt" role="menuitemradio" data-src="real" id="srcOptReal"><strong>Built-in track</strong><small>Dazie Mae — Two-Timing Lady</small></button>
           <button type="button" class="src-opt" role="menuitemradio" data-src="synth" id="srcOptSynth"><strong>Synth track (Multi-track)</strong><small>Allows muting Vocals, Drums, Bass, Pad</small></button>
@@ -688,6 +696,8 @@
     </div>
   </div>
 </div>
+
+<div class="app-toast" id="appToast" role="status" aria-live="polite" hidden></div>
 
 <script src="js/01-core.js"></script>
 <script src="js/02-audio.js"></script>
