@@ -732,8 +732,9 @@
   <div class="tp-in">
     <div class="tp-main">
       <button class="btn primary tp-play" id="tPlay" aria-pressed="false" title="Play / pause track (Space)">Play demo</button>
-      <button class="btn tp-ab" id="tBypass" type="button" aria-pressed="false" disabled title="Compare original (Flat) vs active effect (key B)"><span class="ab-k">A/B</span><span id="tBypassTxt">Flat</span></button>
+      <button class="btn tp-ab" id="tBypass" type="button" aria-pressed="false" disabled title="Compare original (Flat) vs active effect (key B)"><span class="ab-seg ab-a" aria-hidden="true"><b>A</b>Flat</span><span class="ab-seg ab-b" aria-hidden="true"><b>B</b>Effect</span><span class="sr-only" id="tBypassTxt">Flat</span></button>
       <div class="tp-status">
+        <canvas class="tp-meter" id="tMeter" aria-hidden="true"></canvas>
         <span class="tp-dot" id="tDot" aria-hidden="true"></span>
         <span class="mode" id="tMode" aria-live="polite"></span>
       </div>
@@ -747,7 +748,7 @@
         <button class="chip" data-mute="bass" aria-pressed="true">Bass</button>
         <button class="chip" data-mute="pad" aria-pressed="true">Pad</button>
       </div>
-      <label class="vol" for="tVol"><span class="vol-ic" aria-hidden="true">VOL</span><input type="range" id="tVol" min="0" max="100" value="35" aria-label="Master volume"><output id="tVolO" class="num">35%</output></label>
+      <label class="vol" for="tVol"><svg class="vol-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><input type="range" id="tVol" min="0" max="100" value="35" aria-label="Master volume"><output id="tVolO" class="num">35%</output></label>
       <div class="src-wrap">
         <button class="btn ghost tp-src" id="tSrcBtn" type="button" aria-haspopup="true" aria-expanded="false">Source: <b id="tSrcLbl">Built-in track</b> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline;vertical-align:-2px"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="src-pop" id="tSrcMenu" hidden role="menu" aria-label="Choose audio source">

@@ -22,7 +22,7 @@ function kRender(){
 }
 const drawKick=autoCanvas($('#cvKick'),(c,w,h)=>{
   const T=theme,pl=8,pr=8,mid=h/2-6;
-  c.strokeStyle=T.line;c.lineWidth=1;c.fillStyle=T.ink2;c.font='500 9.5px "JetBrains Mono",monospace';c.textAlign='center';
+  c.strokeStyle=T.line;c.lineWidth=1;c.fillStyle=T.ink2;c.font='500 9.5px "Azeret Mono",monospace';c.textAlign='center';
   for(let ms=0;ms<=800;ms+=100){const x=pl+ms/800*(w-pl-pr);c.globalAlpha=.7;c.beginPath();c.moveTo(x,6);c.lineTo(x,h-18);c.stroke();c.globalAlpha=1;c.fillText(ms+' ms',clamp(x,22,w-22),h-5)}
   const x1=pl+.01/.8*(w-pl-pr),x2=pl+.03/.8*(w-pl-pr);
   c.fillStyle=T.signalSoft;c.fillRect(x1,6,x2-x1,h-24);c.fillStyle=T.signal;c.textAlign='left';c.fillText('attack',x2+3,16);
@@ -103,7 +103,7 @@ function trRender(){
 }
 const drawTr=autoCanvas($('#cvTr'),(c,w,h)=>{
   const T=theme,pl=8,pr=8,mid=h/2-6;
-  c.strokeStyle=T.line;c.lineWidth=1;c.fillStyle=T.ink2;c.font='500 9.5px "JetBrains Mono",monospace';c.textAlign='center';
+  c.strokeStyle=T.line;c.lineWidth=1;c.fillStyle=T.ink2;c.font='500 9.5px "Azeret Mono",monospace';c.textAlign='center';
   for(let ms=0;ms<=1500;ms+=250){const x=pl+ms/1500*(w-pl-pr);c.globalAlpha=.7;c.beginPath();c.moveTo(x,6);c.lineTo(x,h-18);c.stroke();c.globalAlpha=1;c.fillText(ms+' ms',clamp(x,22,w-22),h-5)}
   TR_NOTES.forEach((_,i)=>{const x=pl+(.02+i*TR_GAP)/1.5*(w-pl-pr);c.fillStyle=T.signal;c.fillRect(x-1,6,2,10)});
   if(!trBuf)return;
@@ -284,7 +284,7 @@ $('#xoL').addEventListener('input',e=>{engage('xo');P.xo.on=true;P.xo.hi=e.targe
 $('#xoP').addEventListener('change',e=>{engage('xo');P.xo.on=true;P.xo.pol=e.target.checked;commit();if(typeof coursePing==='function')coursePing('xo:pol')});
 const drawXoTime=autoCanvas($('#cvXoTime'),(c,w,h)=>{
   const T=theme,pl=86,pr=12,x0=pl,x1=w-pr,sc=ms=>x0+ms/1.0*(x1-x0);
-  c.font='500 10px "JetBrains Mono",monospace';c.textBaseline='middle';
+  c.font='500 10px "Azeret Mono",monospace';c.textBaseline='middle';
   [['Bass driver',28,0],['Treble driver',62,P.xo.delay]].forEach(([n,y,d],i)=>{
     c.fillStyle=T.ink2;c.textAlign='left';c.fillText(n,6,y);
     c.strokeStyle=T.line;c.lineWidth=1;c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();

@@ -67,7 +67,7 @@ function syncTransport(){
       :'Ear training quiz (mystery EQ)';
   }
   let m=hasOwner?'Active: <b>'+modeLabel+'</b>':'Neutral (Flat)';
-  if(byp)m='BYPASS (Original) · comparing with <b>'+modeLabel+'</b>';
+  if(byp)m='A: original · comparing with <b>'+modeLabel+'</b>';
   if(Real.pending)m='Loading demo track...';
   const modeEl=$('#tMode');
   if(audioErrMsg&&!Real.pending){
@@ -260,3 +260,42 @@ setInterval(()=>{
   const p=songPos(buf);seek.value=Math.round(p/buf.duration*1000);
   $('#tTime').textContent=fmtTime(p)+' / '+fmtTime(buf.duration);
 },300);
+
+/* transport meter: eight band levels read from the master analyser (after the limiter) */
+const METER_EDGES=[20,60,250,500,2000,4000,6000,10000,20000];
+const meter={lvl:new Float32Array(8),buf:null,last:0,idleDrawn:false};
+function drawMeter(ts){
+  requestAnimationFrame(drawMeter);
+  const cv=$('#tMeter');
+  if(!cv||document.hidden||ts-meter.last<33)return;
+  meter.last=ts;
+  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+  const live=!!(G&&ctx&&ctx.state==='running');
+  if(!live&&meter.idleDrawn)return;
+  const dpr=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  let any=false;
+  if(live){
+    const an=G.an,n=an.frequencyBinCount,hz=ctx.sampleRate/2/n;
+    if(!meter.buf||meter.buf.length!==n)meter.buf=new Float32Array(n);
+    an.getFloatFrequencyData(meter.buf);
+    for(let b=0;b<8;b++){
+      const i0=Math.max(1,Math.floor(METER_EDGES[b]/hz)),i1=Math.min(n-1,Math.ceil(METER_EDGES[b+1]/hz));
+      let pk=-Infinity;for(let i=i0;i<=i1;i++)if(meter.buf[i]>pk)pk=meter.buf[i];
+      const v=clamp((pk+96)/66,0,1);
+      meter.lvl[b]=v>meter.lvl[b]?v:meter.lvl[b]*0.86;
+      if(meter.lvl[b]>.02)any=true;
+    }
+  }else meter.lvl.fill(0);
+  const gap=2,bw=(w-gap*7)/8,bands=theme.bands||[];
+  for(let b=0;b<8;b++){
+    const x=b*(bw+gap);
+    c.fillStyle=theme.line||'#ccc';c.fillRect(x,h-2,bw,2);
+    const bh=Math.round(meter.lvl[b]*(h-3));
+    if(bh>0){c.fillStyle=bands[b]||theme.ink2;c.fillRect(x,h-2-bh,bw,bh)}
+  }
+  meter.idleDrawn=!live||!any;
+}
+requestAnimationFrame(drawMeter);
+redrawers.push(()=>{meter.idleDrawn=false});

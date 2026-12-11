@@ -212,13 +212,13 @@ const drawWave=autoCanvas($('#cvWave'),(c,w,h)=>{
   const path=(W,col,wd,dash)=>{c.beginPath();W.ys.forEach((y,s)=>{const X=s/(W.ys.length-1)*w,Y=h/2-y/mx*(h/2-8);s?c.lineTo(X,Y):c.moveTo(X,Y)});c.strokeStyle=col;c.lineWidth=wd;c.setLineDash(dash);c.stroke();c.setLineDash([])};
   if(Tim.peak)path(A,T.ink2,1.2,[4,4]);
   path(B,T.accent,2.2,[]);
-  c.fillStyle=T.ink2;c.font='500 10px "JetBrains Mono",monospace';c.textAlign='left';c.fillText('waveform, 2 periods',8,12);
+  c.fillStyle=T.ink2;c.font='500 10px "Azeret Mono",monospace';c.textAlign='left';c.fillText('waveform, 2 periods',8,12);
 });
 const cvHarm=$('#cvHarm');
 let harmHoverIdx=-1;
 const drawHarm=autoCanvas(cvHarm,(c,w,h)=>{
   const T=theme,orig=Tim.amps,eff=timEff(),mx=Math.max(1,...eff)*1.08,pad=8,bw=(w-pad*2)/NH,bot=h-18;
-  c.font='500 10px "JetBrains Mono",monospace';c.textAlign='center';
+  c.font='500 10px "Azeret Mono",monospace';c.textAlign='center';
   for(let i=0;i<NH;i++){
     const x=pad+i*bw+bw*.18,ww=bw*.64,ho=orig[i]/mx*(bot-14),he=eff[i]/mx*(bot-14);
     c.fillStyle=T.shade;c.fillRect(x,14,ww,bot-14);
@@ -228,7 +228,7 @@ const drawHarm=autoCanvas(cvHarm,(c,w,h)=>{
   }
   c.textAlign='left';c.fillText(Tim.f0+' Hz × harmonics (drag bars)',8,12);
   if(harmHoverIdx>=0){
-    c.textAlign='right';c.fillStyle=T.signal;c.font='700 10px "JetBrains Mono",monospace';
+    c.textAlign='right';c.fillStyle=T.signal;c.font='700 10px "Azeret Mono",monospace';
     c.fillText('H'+(harmHoverIdx+1)+': '+Math.round(eff[harmHoverIdx]*100)+'%',w-8,12);
   }
 });

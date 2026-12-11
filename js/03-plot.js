@@ -71,14 +71,14 @@ class FreqPlot{
     const top=o.zones?26:8,bot=h-20,[lo,hi]=o.range;
     const Y=db=>bot-(db-lo)/(hi-lo)*(bot-top);
     if(o.zones){
-      c.font='500 9px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';
+      c.font='500 9px "Azeret Mono",monospace';c.textAlign='center';c.textBaseline='middle';
       ZONES.forEach((z,i)=>{const x1=this.X(z[1]),x2=this.X(z[2]);
         if(i%2===0){c.fillStyle=T.shade;c.fillRect(x1,top,x2-x1,bot-top)}
         c.fillStyle=(T.bands&&T.bands[i])||T.accent;c.fillRect(x1,top-5,Math.max(0,x2-x1),3);
         if(c.measureText(z[0]).width+6<x2-x1){c.fillStyle=T.ink2;c.fillText(z[0],(x1+x2)/2,14)}});
     }
     o.hi.forEach(([a,b])=>{const x1=this.X(a),x2=this.X(b);c.fillStyle=T.signalSoft;c.fillRect(x1,top,x2-x1,bot-top);c.fillStyle=T.signal;c.fillRect(x1,top,x2-x1,2)});
-    c.strokeStyle=T.line;c.lineWidth=1;c.fillStyle=T.ink2;c.font='500 9.5px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='top';
+    c.strokeStyle=T.line;c.lineWidth=1;c.fillStyle=T.ink2;c.font='500 9.5px "Azeret Mono",monospace';c.textAlign='center';c.textBaseline='top';
     FGRID.forEach(([f,l])=>{const x=this.X(f);c.globalAlpha=.7;c.beginPath();c.moveTo(x,top);c.lineTo(x,bot);c.stroke();c.globalAlpha=1;c.fillText(l,clamp(x,14,w-12),bot+5)});
     if(o.axis){
       c.textAlign='right';c.textBaseline='middle';
@@ -112,7 +112,7 @@ class FreqPlot{
       }else this.peak=null;
     }else{
       this.peak=null;
-      if(o.hint){c.fillStyle=T.ink2;c.font='500 11px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(o.hint,(this.pl+w-this.pr)/2,(top+bot)/2)}
+      if(o.hint){c.fillStyle=T.ink2;c.font='500 11px "Azeret Mono",monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(o.hint,(this.pl+w-this.pr)/2,(top+bot)/2)}
     }
     let cvData=null;
     if(o.curve){
@@ -124,8 +124,8 @@ class FreqPlot{
       c.strokeStyle=T.signal;c.lineWidth=2.4;c.lineJoin='round';c.stroke();
       c.globalAlpha=1;c.setLineDash([]);
       if(isByp){
-        const tag='BYPASS · FLAT';
-        c.font='600 9.5px "JetBrains Mono",monospace';
+        const tag='A · Flat (bypass)';
+        c.font='600 9.5px "Azeret Mono",monospace';
         const tw=c.measureText(tag).width+14,bx=w-this.pr-tw-6,by=top+6;
         c.fillStyle=T.panel;c.fillRect(bx,by,tw,18);
         c.strokeStyle=T.ink2;c.lineWidth=1;c.strokeRect(bx,by,tw,18);
@@ -133,7 +133,7 @@ class FreqPlot{
       }
     }
     o.marks.forEach(mk=>{const x=this.X(mk.f);c.strokeStyle=mk.c||T.ink;c.lineWidth=1.2;c.setLineDash([4,4]);c.beginPath();c.moveTo(x,top);c.lineTo(x,bot);c.stroke();c.setLineDash([]);
-      if(mk.label){c.fillStyle=mk.c||T.ink;c.font='600 10px "JetBrains Mono",monospace';c.textBaseline='top';c.textAlign=x>w-60?'right':'left';c.fillText(mk.label,x+(x>w-60?-4:4),top+3)}});
+      if(mk.label){c.fillStyle=mk.c||T.ink;c.font='600 10px "Azeret Mono",monospace';c.textBaseline='top';c.textAlign=x>w-60?'right':'left';c.fillText(mk.label,x+(x>w-60?-4:4),top+3)}});
     c.strokeStyle=T.line;c.lineWidth=1;c.strokeRect(this.pl,top,w-this.pl-this.pr,bot-top);
     if(this.hx!=null&&this.hx>=this.pl&&this.hx<=w-this.pr){
       const hf=clamp(this.F(this.hx),20,20000);
@@ -150,8 +150,8 @@ class FreqPlot{
       c.strokeStyle=T.ink2;c.lineWidth=1;c.setLineDash([3,3]);
       c.beginPath();c.moveTo(this.hx,top);c.lineTo(this.hx,bot);c.stroke();
       c.setLineDash([]);
-      c.font='600 10px "JetBrains Mono",monospace';const w1=c.measureText(pill).width;
-      c.font='500 9px "JetBrains Mono",monospace';const w2=c.measureText(hint).width;
+      c.font='600 10px "Azeret Mono",monospace';const w1=c.measureText(pill).width;
+      c.font='500 9px "Azeret Mono",monospace';const w2=c.measureText(hint).width;
       const avail=Math.max(60,w-this.pl-this.pr-8),bw=Math.min(Math.max(w1,w2)+14,avail),bh=36;
       const px=clamp(this.hx+8>w-this.pr-bw?this.hx-bw-8:this.hx+8,this.pl+4,w-this.pr-bw-4);
       const py=top+5;
@@ -160,8 +160,8 @@ class FreqPlot{
       c.fillStyle=(T.bands&&T.bands[zi])||T.accent;c.fillRect(px+1,py+1,3,bh-2);
       c.save();c.beginPath();c.rect(px+5,py+1,bw-6,bh-2);c.clip();
       c.textAlign='left';c.textBaseline='middle';
-      c.fillStyle=T.ink;c.font='600 10px "JetBrains Mono",monospace';c.fillText(pill,px+9,py+11);
-      c.fillStyle=T.ink2;c.font='500 9px "JetBrains Mono",monospace';c.fillText(hint,px+9,py+25);
+      c.fillStyle=T.ink;c.font='600 10px "Azeret Mono",monospace';c.fillText(pill,px+9,py+11);
+      c.fillStyle=T.ink2;c.font='500 9px "Azeret Mono",monospace';c.fillText(hint,px+9,py+25);
       c.restore();c.restore();
     }
   }
