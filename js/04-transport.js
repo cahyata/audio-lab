@@ -88,6 +88,8 @@ function syncTransport(){
   });
   $('#seekBox').hidden=src==='synth';
   if(typeof homeSync==='function')homeSync();
+  if(typeof tonSync==='function')tonSync();
+  if(typeof techSync==='function')techSync();
 
   const lbl=src==='user'?(Song.name?Song.name.slice(0,18):'Your track'):src==='real'?'Built-in track':(P.owner==='stage'?'Synth (Stage Lab)':'Synth');
   $('#tSrcLbl').textContent=lbl;

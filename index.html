@@ -184,14 +184,40 @@
 <div class="cat ws-view" id="tonality">
   <h2 class="cat-t">Tonality</h2>
   <p class="lead"><b>Tonality</b> is the tonal color and frequency balance—the tuning. It is the easiest part to measure on a graph, yet the most subjective to judge. The goal isn't strict neutrality, but <b>how well the intended sound signature is executed</b>: warm, V-shaped, or bright can all work if nothing goes overboard.</p>
-  <div class="terms"><a href="#map">Muddy</a><a href="#map">Boxy</a><a href="#map">Shouty</a><a href="#map">Piercing</a><a href="#map">Sibilance</a><a href="#map">Warm</a><a href="#vocals">Vocals</a></div>
-  <div class="tw"><table>
-    <thead><tr><th></th><th>Tonality</th><th>Technicality</th></tr></thead>
-    <tbody>
-      <tr><td>Basis</td><td>Tuning and frequency response</td><td>Resolution, transients, imaging</td></tr>
-      <tr><td>Measurable?</td><td>Yes, via frequency graphs</td><td>Hard to measure; judged by ear</td></tr>
-      <tr><td>Evaluation</td><td>Taste-driven; no single "correct" target</td><td>Objective direction: clearer/faster is better (except decay and texture, which need balance)</td></tr>
-    </tbody></table></div>
+  <figure class="ov-extra ov-fig fig-plate" id="tonFig">
+    <figcaption class="fig-cap"><span class="fig-n">Fig. 0</span><span class="fig-t">Every flaw is a region on the graph. Current: <b id="tonFigTerm">Flat</b></span></figcaption>
+    <div class="fig-body"><canvas id="plotTon" role="img" aria-label="All tonal flaws on one frequency graph"></canvas></div>
+    <div class="fig-foot">
+      <div class="fig-terms" id="tonTerms" role="group" aria-label="Try a term"></div>
+      <div class="fig-actions">
+        <button class="btn primary lab-play" id="tonPlay" type="button" aria-pressed="false">Play track</button>
+        <div class="fig-ab" role="group" aria-label="Compare A and B">
+          <button class="btn fig-a" id="tonA" type="button" aria-pressed="false" disabled><b>A</b> Flat</button>
+          <button class="btn fig-b" id="tonB" type="button" aria-pressed="false" disabled><b>B</b> Processed</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <div class="ov-cols">
+    <aside class="ov-extra ov-side">
+      <h2 class="side-h">Figures in this section</h2>
+      <ol class="fig-index">
+        <li><a href="#map"><span class="fi-n num">1</span><span class="fi-t">Frequency map</span><span class="fi-s">Muddy, boxy, shouty, piercing</span></a></li>
+        <li><a href="#vocals"><span class="fi-n num">2</span><span class="fi-t">Vocals</span><span class="fi-s">Male and female voice by band</span></a></li>
+        <li><a href="#timbre"><span class="fi-n num">3</span><span class="fi-t">Timbre</span><span class="fi-s">Harmonics you can draw</span></a></li>
+      </ol>
+    </aside>
+    <div class="ov-tbl">
+      <p class="ov-tcap ov-extra"><span class="fig-n">Table 1</span> Tonality vs technicality</p>
+      <div class="tw"><table>
+        <thead><tr><th></th><th>Tonality</th><th>Technicality</th></tr></thead>
+        <tbody>
+          <tr><td>Basis</td><td>Tuning and frequency response</td><td>Resolution, transients, imaging</td></tr>
+          <tr><td>Measurable?</td><td>Yes, via frequency graphs</td><td>Hard to measure; judged by ear</td></tr>
+          <tr><td>Evaluation</td><td>Taste-driven; no single "correct" target</td><td>Objective direction: clearer/faster is better (except decay and texture, which need balance)</td></tr>
+        </tbody></table></div>
+    </div>
+  </div>
 </div>
 
 <!-- ===== FREQUENCY MAP ===== -->
@@ -313,8 +339,67 @@
 <div class="cat ws-view" id="technicality">
   <h2 class="cat-t">Technicality</h2>
   <p class="lead"><b>Technicality</b> covers all non-tonal performance: <b>resolution</b> (fine detail), <b>transients</b> (attack and decay), and <b>imaging</b> (positional accuracy and soundstage). Unlike frequency response, technicalities are hard to measure reliably—yet higher resolution, cleaner attack, and sharper positioning are consistently better. This section also covers the hardware behind them: drivers, enclosures, coherence, and wireless multipoint.</p>
-  <div class="terms"><a href="#punch">Transient</a><a href="#punch">Punch</a><a href="#stage">Imaging</a><a href="#stage">Soundstage</a><a href="#stage">Separation</a><a href="#enclosure">Open/closed</a><a href="#driver">Driver</a><a href="#coherence">Coherence</a></div>
-  <p class="hint">Note: this technicality breakdown follows Crinacle's IEF evaluation framework (personal ear-based observation rather than peer-reviewed acoustics). Meanwhile, blind-test research by Dr. Sean Olive (Harman) shows frequency response accounts for roughly 80%+ of listener preference—so many traits perceived as "technicality" strongly reflect FR balance and individual ear anatomy (HRTF). Treat both perspectives as practical listening tools.</p>
+  <figure class="ov-extra ov-fig fig-plate" id="techFig">
+    <figcaption class="fig-cap"><span class="fig-n">Fig. 0</span><span class="fig-t">What a frequency graph can't show</span></figcaption>
+    <div class="fig-body">
+      <div class="ov-demos">
+        <div class="ov-demo">
+          <h3 class="ov-dt">Transients</h3>
+          <p>Same bass note, different attack and decay. Hit each one.</p>
+          <div class="ov-chips" role="group" aria-label="Try a kick">
+            <button class="chip" type="button" data-ovkick="punchy" aria-pressed="false">Punchy</button>
+            <button class="chip" type="button" data-ovkick="boomy" aria-pressed="false">Boomy</button>
+          </div>
+          <p class="ov-dl"><a href="#punch">Open Punch and transients</a></p>
+        </div>
+        <div class="ov-demo">
+          <h3 class="ov-dt">Separation</h3>
+          <p>Same stage width; only how clearly the parts stand apart changes.</p>
+          <div class="ov-chips" role="group" aria-label="Try separation">
+            <button class="chip" type="button" data-ovstage="nat" aria-pressed="false">Clear</button>
+            <button class="chip" type="button" data-ovstage="mess" aria-pressed="false">Smeared</button>
+          </div>
+          <p class="ov-dl"><a href="#stage">Open Soundstage and separation</a></p>
+        </div>
+        <div class="ov-demo">
+          <h3 class="ov-dt">Imaging</h3>
+          <p>From one point in the middle to a wide stage around you.</p>
+          <div class="ov-chips" role="group" aria-label="Try imaging">
+            <button class="chip" type="button" data-ovstage="mono" aria-pressed="false">Mono</button>
+            <button class="chip" type="button" data-ovstage="hall" aria-pressed="false">Wide</button>
+          </div>
+          <p class="ov-dl"><a href="#stage">Open Soundstage and separation</a></p>
+        </div>
+      </div>
+    </div>
+    <div class="fig-foot">
+      <div class="fig-actions"><button class="btn primary lab-play" id="techPlay" type="button" aria-pressed="false">Play track</button></div>
+    </div>
+  </figure>
+  <div class="ov-cols">
+    <aside class="ov-extra ov-side">
+      <h2 class="side-h">Figures in this section</h2>
+      <ol class="fig-index">
+        <li><a href="#punch"><span class="fi-n num">1</span><span class="fi-t">Punch and transients</span><span class="fi-s">Attack and decay</span></a></li>
+        <li><a href="#stage"><span class="fi-n num">2</span><span class="fi-t">Soundstage and separation</span><span class="fi-s">Width, depth, imaging</span></a></li>
+        <li><a href="#enclosure"><span class="fi-n num">3</span><span class="fi-t">Open-back and closed-back</span><span class="fi-s">Leakage, isolation and ANC</span></a></li>
+        <li><a href="#driver"><span class="fi-n num">4</span><span class="fi-t">Drivers</span><span class="fi-s">DD, BA, planar, EST and more</span></a></li>
+        <li><a href="#coherence"><span class="fi-n num">5</span><span class="fi-t">Coherence</span><span class="fi-s">Two drivers, one crossover</span></a></li>
+        <li><a href="#multipoint"><span class="fi-n num">6</span><span class="fi-t">Multipoint</span><span class="fi-s">Two devices, one headset</span></a></li>
+      </ol>
+    </aside>
+    <div class="ov-tbl">
+      <p class="ov-tcap ov-extra"><span class="fig-n">Table 1</span> Tonality vs technicality</p>
+      <div class="tw"><table>
+        <thead><tr><th></th><th>Tonality</th><th>Technicality</th></tr></thead>
+        <tbody>
+          <tr><td>Basis</td><td>Tuning and frequency response</td><td>Resolution, transients, imaging</td></tr>
+          <tr><td>Measurable?</td><td>Yes, via frequency graphs</td><td>Hard to measure; judged by ear</td></tr>
+          <tr><td>Evaluation</td><td>Taste-driven; no single "correct" target</td><td>Objective direction: clearer/faster is better (except decay and texture, which need balance)</td></tr>
+        </tbody></table></div>
+      <p class="hint">Note: this technicality breakdown follows Crinacle's IEF evaluation framework (personal ear-based observation rather than peer-reviewed acoustics). Meanwhile, blind-test research by Dr. Sean Olive (Harman) shows frequency response accounts for roughly 80%+ of listener preference—so many traits perceived as "technicality" strongly reflect FR balance and individual ear anatomy (HRTF). Treat both perspectives as practical listening tools.</p>
+    </div>
+  </div>
 </div>
 
 <!-- ===== PUNCH ===== -->

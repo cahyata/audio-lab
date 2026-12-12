@@ -934,3 +934,37 @@ body.course .lab-challenge{display:none}
 /* overview pages: keep lead and hint copy inside a readable measure */
 body:not(.course) .cat.ws-view.ws-on > p:is(.lead,.hint){max-width:34em}
 .side-more{text-wrap:pretty}
+
+/* === Overview pages: Fig. 0, section index, Table 1 === */
+body:not(.course) .cat.ws-view.ws-on{grid-auto-rows:max-content}
+body:not(.course) .cat.ws-view.ws-on > .ov-extra,
+body:not(.course) .cat.ws-view.ws-on > .ov-cols{max-width:none}
+body:not(.course) .cat.ws-view.ws-on > .ov-fig{max-width:1040px}
+.ov-fig{margin:0}
+#plotTon{display:block;width:100%;height:clamp(220px,30vh,300px)}
+.ov-cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:24px;align-items:start;max-width:1040px}
+.ov-side{position:sticky;top:16px}
+.ov-tbl{min-width:0}
+.ov-tcap{display:flex;align-items:baseline;gap:12px;margin:0 0 8px;font:600 .92rem var(--font-cap);font-stretch:82%;color:var(--ink)}
+.ov-tbl .tw table{min-width:0}
+.ov-tbl .hint{margin:8px 0 0;font-size:.82rem;color:var(--ink2);max-width:34em}
+.ov-demos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ov-demo{min-width:0;padding-left:16px;border-left:1px solid var(--line)}
+.ov-demo:first-child{padding-left:0;border-left:0}
+.ov-dt{font:700 .92rem var(--font-ui);margin:0 0 6px;color:var(--ink)}
+.ov-demo p{margin:0 0 10px;font-size:.86rem;line-height:1.5;color:var(--ink2)}
+.ov-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ov-dl{font-size:.82rem;margin:12px 0 0}
+.ov-dl a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+body.course .ov-extra{display:none}
+body.course .ov-cols{display:block}
+@media (max-width:999px){
+  .ov-cols{grid-template-columns:1fr}
+  .ov-side{position:static}
+}
+@media (max-width:640px){
+  .ov-demos{grid-template-columns:1fr;gap:12px}
+  .ov-demo{padding:12px 0 0;border-left:0;border-top:1px solid var(--line)}
+  .ov-demo:first-child{padding-top:0;border-top:0}
+  #plotTon{height:220px}
+}

@@ -127,6 +127,60 @@ function homeSync(){
   b.setAttribute('aria-pressed',String(eqOn&&!byp));
 }
 
+/* Tonality overview Fig. 0: every tonal flaw on one playable graph */
+const TON_TERMS=['muddy','boxy','shouty','piercing','sibilance','warm'];
+const plotTon=$('#plotTon')?new FreqPlot($('#plotTon'),{range:[-12,12],step:6,curve:eqCurve,hi:[],ghosts:[]}):null;
+if(plotTon){
+  TON_TERMS.forEach(k=>{
+    const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=k;b.setAttribute('aria-pressed','false');
+    b.innerHTML=TERMS[k].name+(TERM_SHORT[k]?' <small>'+TERM_SHORT[k]+'</small>':'');
+    b.addEventListener('click',()=>{
+      engage('eq');eqMorph();P.eq=[...TERMS[k].eq];commit();
+      if(!playing())startTrack();
+      if(typeof coursePing==='function'){
+        coursePing('eq:any');coursePing('eq:'+k);
+        if(k==='vshape')coursePing('eq:vshape_dull');
+        if(k==='warm'||k==='muddy')coursePing('eq:warm_muddy');
+      }
+    });
+    $('#tonTerms').appendChild(b);
+  });
+  const tonAB=toA=>{
+    if(P.owner!=='eq')return;
+    if(!!P.bypass!==toA)toggleBypass();
+    if(!playing())startTrack();
+  };
+  $('#tonA').addEventListener('click',()=>tonAB(true));
+  $('#tonB').addEventListener('click',()=>tonAB(false));
+  $('#tonPlay').addEventListener('click',togglePlay);
+}
+/* faint response of every other tonal term, behind the active curve */
+function tonGhosts(){
+  if(!plotTon||!shadow||plotTon.o.ghosts.length)return;
+  const saved=P.eq.slice(),gs=[];
+  TON_TERMS.forEach(k=>{
+    const out=new Float32Array(FREQS.length);
+    shadow.eq.forEach((f,i)=>{f.gain.value=TERMS[k].eq[i];const r=resp(f,FREQ_F32);for(let n=0;n<out.length;n++)out[n]+=20*Math.log10(r.m[n])});
+    gs.push({k,data:out});
+  });
+  shadow.eq.forEach((f,i)=>{f.gain.value=saved[i]});
+  plotTon.o.ghosts=gs;
+}
+function tonSync(){
+  if(!plotTon)return;
+  tonGhosts();
+  const eqOn=P.owner==='eq',k=eqOn?matchTerm():null,t=k?TERMS[k]:null,byp=eqOn&&!!P.bypass;
+  plotTon.o.hi=t?t.hi:[];
+  plotTon.o.ghostSkip=k;
+  $('#tonFigTerm').textContent=!eqOn?'Flat':t?t.name:'Custom EQ';
+  $('#tonFigTerm').classList.toggle('is-flat',!eqOn||k==='flat');
+  $$('#tonTerms .chip').forEach(b=>b.setAttribute('aria-pressed',String(eqOn&&b.dataset.k===k)));
+  const a=$('#tonA'),b=$('#tonB');
+  a.disabled=b.disabled=!eqOn;
+  a.setAttribute('aria-pressed',String(byp));
+  b.setAttribute('aria-pressed',String(eqOn&&!byp));
+}
+
 const eqBank=$('#eqBank');
 EQ_BANDS.forEach((b,i)=>{
   const col=document.createElement('div');col.className='eqcol';

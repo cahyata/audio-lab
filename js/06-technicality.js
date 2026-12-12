@@ -381,3 +381,27 @@ $$('#mpActs [data-a]').forEach(b=>b.addEventListener('click',()=>{
   }
   renderMP();
 }));
+
+/* ================= TECHNICALITY OVERVIEW FIG. 0 (LIVE DEMOS) ================= */
+$('#techPlay').addEventListener('click',togglePlay);
+$$('#techFig [data-ovkick]').forEach(btn=>btn.addEventListener('click',()=>{
+  const key=btn.dataset.ovkick;
+  $$('#techFig [data-ovkick]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  flashHit(btn);
+  claim('ovkick');ensureAudio();
+  kickVoice(ctx,G.util,ctx.currentTime+.02,KPRE[key][1],.9);
+  busy.add('kickhit');setTimeout(()=>busy.delete('kickhit'),900);
+}));
+$$('#techFig [data-ovstage]').forEach(btn=>btn.addEventListener('click',()=>{
+  engage('stage');
+  const v=SPRE[btn.dataset.ovstage][1];
+  P.width=v.w;P.depth=v.d;P.sep=v.s;commit();
+  if(!playing())startTrack();
+}));
+function techSync(){
+  const k=P.owner==='stage'?Object.keys(SPRE).find(key=>{
+    const v=SPRE[key][1];
+    return Math.abs(v.w-P.width)<.005&&Math.abs(v.d-P.depth)<.005&&Math.abs(v.s-P.sep)<.005;
+  }):null;
+  $$('#techFig [data-ovstage]').forEach(b=>b.setAttribute('aria-pressed',String(!!k&&b.dataset.ovstage===k)));
+}

@@ -21,7 +21,7 @@ function prefersReduced(){try{return matchMedia('(prefers-reduced-motion: reduce
 const plots=[];
 class FreqPlot{
   constructor(cv,o){
-    this.cv=cv;this.o=Object.assign({range:[-18,18],step:6,axis:true,zones:true,spec:true,hi:[],marks:[],curve:null,hint:'Press Play to view live spectrum'},o);
+    this.cv=cv;this.o=Object.assign({range:[-18,18],step:6,axis:true,zones:true,spec:true,hi:[],marks:[],curve:null,ghosts:[],ghostSkip:null,hint:'Press Play to view live spectrum'},o);
     this.vis=true;this.buf=null;this.hx=null;this.hy=null;plots.push(this);
     cv.tabIndex=0;
     cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();this.hx=e.clientX-r.left;this.hy=e.clientY-r.top;requestPlotDraw()});
@@ -118,6 +118,20 @@ class FreqPlot{
     }else{
       this.peak=null;
       if(o.hint){c.fillStyle=T.ink2;c.font='500 11px "Azeret Mono",monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(o.hint,(this.pl+w-this.pr)/2,bot-14)}
+    }
+    if(o.ghosts&&o.ghosts.length){
+      c.save();
+      c.strokeStyle=T.ink2;c.lineWidth=1.2;c.globalAlpha=.28;
+      o.ghosts.forEach(g=>{
+        if(g.k===o.ghostSkip||!g.data||g.data.length!==FREQS.length)return;
+        c.beginPath();
+        for(let i=0;i<FREQS.length;i++){
+          const x=this.X(FREQS[i]),y=clamp(Y(g.data[i]),top,bot);
+          i?c.lineTo(x,y):c.moveTo(x,y);
+        }
+        c.stroke();
+      });
+      c.restore();
     }
     let cvData=null;
     if(o.curve){
