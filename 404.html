@@ -14,7 +14,7 @@
 :root{
   --bg:#FFFFFF; --panel:#F4F5F3; --panel2:#E8EAE7; --ink:#111111; --ink2:#575C64; --line:#DCDFE2;
   --accent:#1F4FB4; --accent-soft:rgba(31,79,180,.12); --on-accent:#FFFFFF;
-  --signal:#C42A22; --signal-soft:rgba(196,42,34,.1); --ok:#1D7A4C; --ok-soft:rgba(29,76,76,.12);
+  --signal:#C42A22; --signal-soft:rgba(196,42,34,.1); --ok:#1D7A4C; --ok-soft:rgba(29,122,76,.12);
   --border-ctl:#8A9097; --btn:#111111; --on-btn:#FFFFFF;
   --band-sub:#C0392B; --band-bass:#D2691E; --band-lowmid:#A67C00; --band-mid:#2E8B57;
   --band-uppermid:#00897B; --band-presence:#1565C0; --band-treble:#4527A0; --band-air:#8E24AA;
@@ -41,112 +41,105 @@
   --band-uppermid:#4DD0C4; --band-presence:#5AA9FF; --band-treble:#9E8CFF; --band-air:#E28BFF;
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
+html,body{margin:0;height:100%}
 body{
   background:var(--bg); color:var(--ink);
-  font:400 1rem/1.55 var(--font-ui);
-  display:flex; flex-direction:column; min-height:100vh;
+  font:400 .96rem/1.5 var(--font-ui);
+  display:flex; flex-direction:column; min-height:100dvh;
 }
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button,input{font:inherit;color:inherit}
 
-/* Topbar matching style.css */
+/* Topbar */
 .topbar{
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-  height:54px; padding:0 24px; border-bottom:1px solid var(--line); background:var(--bg);
+  flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  height:48px; padding:0 20px; border-bottom:1px solid var(--line); background:var(--bg);
 }
 .brand{
   display:inline-flex; align-items:center; gap:9px;
-  text-decoration:none; color:var(--ink); font-weight:700; font-size:.98rem; letter-spacing:-.01em;
+  text-decoration:none; color:var(--ink); font-weight:700; font-size:.95rem; letter-spacing:-.01em;
 }
-.brand-logo{width:24px;height:24px;border-radius:3px;flex:none;display:block}
-.tb-right{display:flex; align-items:center; gap:8px}
+.brand-logo{width:22px;height:22px;border-radius:3px;flex:none;display:block}
 .icon-btn{
-  display:inline-grid; place-items:center; width:34px; height:34px; padding:0; border-radius:3px;
+  display:inline-grid; place-items:center; width:32px; height:32px; padding:0; border-radius:3px;
   border:1px solid var(--border-ctl); background:transparent; color:var(--ink2); cursor:pointer;
   transition:background-color .15s ease,color .15s ease,border-color .15s ease;
 }
 .icon-btn:hover{background:var(--panel2);color:var(--ink);border-color:var(--ink2)}
 
 /* Main Container */
-.wrap{width:100%; max-width:860px; margin:auto; padding:26px 20px 44px}
-.head{margin-bottom:18px}
+.wrap{
+  flex:1; width:100%; max-width:780px; margin:0 auto; padding:14px 20px 18px;
+  display:flex; flex-direction:column; justify-content:center; gap:12px;
+}
+.head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px}
+.head-main{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
 .status-pill{
-  display:inline-flex; align-items:center; gap:8px;
-  padding:4px 10px; border-radius:3px; margin-bottom:10px;
-  font:500 .74rem/1 var(--font-mono); letter-spacing:.06em; text-transform:uppercase;
+  display:inline-flex; align-items:center; gap:7px;
+  padding:4px 9px; border-radius:3px;
+  font:500 .72rem/1 var(--font-mono); letter-spacing:.05em; text-transform:uppercase;
   background:var(--signal-soft); color:var(--signal); border:1px solid currentColor;
 }
 .status-pill[data-state="plugged"]{background:var(--accent-soft);color:var(--accent)}
 .status-pill[data-state="locked"]{background:var(--ok-soft);color:var(--ok)}
-.led{width:7px;height:7px;border-radius:50%;background:currentColor}
-h1{font-size:clamp(1.65rem,3.2vw,2.2rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:0}
-.sub{margin:6px 0 0;color:var(--ink2);font-size:.96rem}
+.led{width:6px;height:6px;border-radius:50%;background:currentColor}
+h1{font-size:clamp(1.35rem,2.6vw,1.7rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:0}
 
-/* Audio Lab .lab module style */
+/* Audio Lab .lab module */
 .lab{
   background:var(--bg); border:1px solid var(--ink); border-radius:4px;
-  padding:0 16px 16px; display:grid; gap:14px; min-width:0;
+  padding:0 14px 12px; display:grid; gap:10px; min-width:0;
 }
 .lab-head{
-  margin:0 -16px; padding:10px 16px; background:var(--panel);
+  margin:0 -14px; padding:8px 14px; background:var(--panel);
   border-bottom:1px solid var(--ink); border-radius:3px 3px 0 0;
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
 }
 .lab-t{
-  font-family:var(--font-cap); font-stretch:82%; font-weight:600; font-size:.92rem;
+  font-family:var(--font-cap); font-stretch:82%; font-weight:600; font-size:.88rem;
   color:var(--ink); margin:0;
 }
 .lab-t span{color:var(--ink2);font-variant-numeric:tabular-nums}
-.lab-sub{font:500 .76rem/1 var(--font-mono);color:var(--ink2)}
+.lab-sub{font:500 .74rem/1 var(--font-mono);color:var(--ink2)}
 .lab-sub.ok{color:var(--ok)}
 
-.step{
-  border:1px solid var(--line); border-radius:3px; padding:14px; background:var(--bg);
-  transition:opacity .2s ease;
+/* Step 1: Compact Jack Row */
+.jack-row{
+  display:flex; flex-wrap:wrap; align-items:center; gap:12px;
 }
-.step.is-locked{opacity:.5}
-.step-head{
-  display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;
-}
-.step-title{display:flex; align-items:center; gap:8px; font-weight:600; font-size:.92rem}
-.step-num{
-  font:500 .72rem/1 var(--font-mono); padding:3px 7px; border-radius:2px;
-  background:var(--panel2); color:var(--ink2);
-}
-
-/* Step 1: Jack */
-.jack-stage{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px}
 .jack-btn{
-  flex:1 1 300px; min-height:78px; padding:8px 14px; border-radius:3px;
+  flex:1 1 280px; min-height:56px; padding:6px 12px; border-radius:3px;
   border:1px dashed var(--border-ctl); background:var(--panel); cursor:pointer;
   display:flex; align-items:center; justify-content:center;
   transition:border-color .15s ease,background-color .15s ease;
 }
 .jack-btn:hover{border-color:var(--ink);background:var(--panel2)}
 .jack-btn[aria-pressed="true"]{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
-.jack-svg{width:100%;max-width:340px;height:54px;overflow:visible}
+.jack-svg{width:100%;max-width:310px;height:42px;overflow:visible}
 .plug-group{transition:transform .32s cubic-bezier(.22,1,.36,1)}
 .jack-btn[aria-pressed="true"] .plug-group{transform:translateX(56px)}
-.jack-hint{flex:1 1 200px;font-size:.9rem;color:var(--ink2);margin:0}
+.jack-meta{flex:1 1 210px; display:grid; gap:3px}
+.jack-hint{font-size:.84rem;color:var(--ink2);margin:0;line-height:1.35}
 
-/* Step 2: .plot matching style.css */
-.plot{height:215px;border:1px solid var(--line);border-radius:0;background:var(--bg);overflow:hidden}
+/* Step 2: Plot & Controls */
+.fr-box{display:grid; gap:10px; transition:opacity .2s ease}
+.fr-box.is-locked{opacity:.48}
+.plot{height:155px;border:1px solid var(--line);border-radius:0;background:var(--bg);overflow:hidden}
 canvas{display:block;width:100%;height:100%}
-.controls{display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:12px}
-.slider-box{flex:1 1 240px;display:grid;gap:4px}
+.controls{display:flex; flex-wrap:wrap; align-items:center; gap:12px}
+.slider-box{flex:1 1 220px;display:grid;gap:2px}
 .slider-label{
   display:flex; justify-content:space-between; align-items:center;
-  font:500 .78rem/1 var(--font-mono); color:var(--ink2);
+  font:500 .76rem/1 var(--font-mono); color:var(--ink2);
 }
-input[type="range"]{width:100%; accent-color:var(--ink); margin:0; min-height:24px; cursor:pointer}
+input[type="range"]{width:100%; accent-color:var(--ink); margin:0; min-height:22px; cursor:pointer}
 input[type="range"]:disabled{cursor:not-allowed}
 
-/* Buttons matching Audio Lab */
+/* Buttons */
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  min-height:36px; padding:7px 14px; border-radius:3px; border:1px solid var(--border-ctl);
-  background:transparent; color:var(--ink); font-size:.88rem; font-weight:500;
+  min-height:34px; padding:6px 13px; border-radius:3px; border:1px solid var(--border-ctl);
+  background:transparent; color:var(--ink); font-size:.85rem; font-weight:500;
   cursor:pointer; text-decoration:none;
   transition:background-color .15s ease,border-color .15s ease,color .15s ease;
 }
@@ -158,43 +151,41 @@ input[type="range"]:disabled{cursor:not-allowed}
 .btn-ok:hover:not(:disabled){opacity:.9;background:var(--ok);border-color:var(--ok)}
 
 .foot{
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
-  padding-top:2px;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+  padding-top:4px; border-top:1px solid var(--line);
 }
-.foot-msg{font-size:.88rem;color:var(--ink2);margin:0}
+.foot-msg{font-size:.84rem;color:var(--ink2);margin:0}
 .foot-msg.ok{color:var(--ok);font-weight:500}
 .foot-actions{display:flex;align-items:center;gap:8px}
 
 @media (prefers-reduced-motion:reduce){
-  .plug-group,.icon-btn,.btn,.step,.jack-btn{transition:none}
+  .plug-group,.icon-btn,.btn,.fr-box,.jack-btn{transition:none}
 }
 @media (max-width:560px){
   .topbar{padding:0 14px}
-  .wrap{padding:18px 12px 32px}
-  .plot{height:185px}
+  .wrap{padding:12px 12px 16px; justify-content:flex-start}
+  .plot{height:145px}
 }
 </style>
 </head>
 <body>
 <header class="topbar">
   <a class="brand" id="brandHome" href="./">
-    <img class="brand-logo" id="brandLogo" src="favicon.png" alt="" width="24" height="24">
+    <img class="brand-logo" id="brandLogo" src="favicon.png" alt="" width="22" height="22">
     <span>Audio Lab</span>
   </a>
-  <div class="tb-right">
-    <a class="btn" id="topHome" href="./">Back to Audio Lab</a>
-    <button class="icon-btn" id="themeToggle" type="button" title="Switch theme" aria-label="Switch theme"></button>
-  </div>
+  <button class="icon-btn" id="themeToggle" type="button" title="Switch theme" aria-label="Switch theme"></button>
 </header>
 
 <main class="wrap">
   <div class="head">
-    <div class="status-pill" id="statusPill" data-state="unplugged">
-      <span class="led" aria-hidden="true"></span>
-      <span id="statusText">Signal Lost — 404</span>
+    <div class="head-main">
+      <div class="status-pill" id="statusPill" data-state="unplugged">
+        <span class="led" aria-hidden="true"></span>
+        <span id="statusText">Signal Lost — 404</span>
+      </div>
+      <h1>404 Hz — Signal Not Found</h1>
     </div>
-    <h1>404 Hz — Signal Not Found</h1>
-    <p class="sub">The page you requested is unplugged. Reconnect the jack and restore the 404 Hz null to lock the signal.</p>
   </div>
 
   <section class="lab" aria-label="Interactive 404 signal recovery">
@@ -203,45 +194,34 @@ input[type="range"]:disabled{cursor:not-allowed}
       <span class="lab-sub" id="frState">-24.0 dB @ 404 Hz</span>
     </div>
 
-    <div class="step" id="step1">
-      <div class="step-head">
-        <div class="step-title">
-          <span class="step-num">STEP 1</span>
-          <span>Reconnect 3.5 mm TRS Jack</span>
-        </div>
-        <span class="lab-sub" id="jackState">UNPLUGGED</span>
-      </div>
-      <div class="jack-stage">
-        <button class="jack-btn" id="jackBtn" type="button" aria-pressed="false" aria-label="Plug in 3.5 mm jack">
-          <svg class="jack-svg" viewBox="0 0 340 56" fill="none" aria-hidden="true">
-            <rect x="246" y="10" width="74" height="36" rx="4" fill="var(--panel2)" stroke="var(--border-ctl)" stroke-width="1.5"/>
-            <rect x="238" y="18" width="8" height="20" rx="1.5" fill="var(--ink2)"/>
-            <circle cx="283" cy="28" r="5" fill="var(--signal)" id="socketLed"/>
-            <text x="295" y="32" fill="var(--ink2)" font-family="var(--font-mono)" font-size="9">IEM</text>
-            <g class="plug-group">
-              <path d="M4 28 H62" stroke="var(--ink2)" stroke-width="4" stroke-linecap="round"/>
-              <rect x="62" y="16" width="54" height="24" rx="3" fill="var(--ink)"/>
-              <rect x="70" y="21" width="8" height="14" rx="1" fill="var(--ink2)"/>
-              <rect x="116" y="22" width="14" height="12" fill="var(--border-ctl)"/>
-              <rect x="130" y="24" width="54" height="8" rx="3" fill="var(--ink2)"/>
-              <rect x="152" y="24" width="3" height="8" fill="var(--bg)"/>
-              <rect x="167" y="24" width="3" height="8" fill="var(--bg)"/>
-              <path d="M180 24 L188 26.5 L188 29.5 L180 32 Z" fill="var(--ink2)"/>
-            </g>
-          </svg>
-        </button>
-        <p class="jack-hint" id="jackHint">Click or tap the connector to plug in the cable and enable the frequency analyzer.</p>
+    <!-- Step 1: Jack -->
+    <div class="jack-row">
+      <button class="jack-btn" id="jackBtn" type="button" aria-pressed="false" aria-label="Plug in 3.5 mm jack">
+        <svg class="jack-svg" viewBox="0 0 340 56" fill="none" aria-hidden="true">
+          <rect x="246" y="10" width="74" height="36" rx="4" fill="var(--panel2)" stroke="var(--border-ctl)" stroke-width="1.5"/>
+          <rect x="238" y="18" width="8" height="20" rx="1.5" fill="var(--ink2)"/>
+          <circle cx="283" cy="28" r="5" fill="var(--signal)" id="socketLed"/>
+          <text x="295" y="32" fill="var(--ink2)" font-family="var(--font-mono)" font-size="9">IEM</text>
+          <g class="plug-group">
+            <path d="M4 28 H62" stroke="var(--ink2)" stroke-width="4" stroke-linecap="round"/>
+            <rect x="62" y="16" width="54" height="24" rx="3" fill="var(--ink)"/>
+            <rect x="70" y="21" width="8" height="14" rx="1" fill="var(--ink2)"/>
+            <rect x="116" y="22" width="14" height="12" fill="var(--border-ctl)"/>
+            <rect x="130" y="24" width="54" height="8" rx="3" fill="var(--ink2)"/>
+            <rect x="152" y="24" width="3" height="8" fill="var(--bg)"/>
+            <rect x="167" y="24" width="3" height="8" fill="var(--bg)"/>
+            <path d="M180 24 L188 26.5 L188 29.5 L180 32 Z" fill="var(--ink2)"/>
+          </g>
+        </svg>
+      </button>
+      <div class="jack-meta">
+        <span class="lab-sub" id="jackState">STEP 1 · UNPLUGGED</span>
+        <p class="jack-hint" id="jackHint">Click the 3.5 mm jack to connect audio and unlock the 404 Hz analyzer.</p>
       </div>
     </div>
 
-    <div class="step is-locked" id="step2">
-      <div class="step-head">
-        <div class="step-title">
-          <span class="step-num">STEP 2</span>
-          <span>Restore 404 Hz Null</span>
-        </div>
-        <span class="lab-sub">20 Hz – 20 kHz</span>
-      </div>
+    <!-- Step 2: FR Graph -->
+    <div class="fr-box is-locked" id="step2">
       <div class="plot">
         <canvas id="frCanvas" aria-label="Frequency response graph showing a 404 Hz dip"></canvas>
       </div>
@@ -272,7 +252,6 @@ input[type="range"]:disabled{cursor:not-allowed}
 (function(){
   const $ = s => document.querySelector(s);
 
-  /* Resolve root URL reliably on GitHub Pages (/repo/) and localhost/custom domain (/) */
   function resolveHome(){
     const parts = location.pathname.split('/').filter(Boolean);
     if(location.hostname.endsWith('github.io') && parts.length > 0){
@@ -281,19 +260,18 @@ input[type="range"]:disabled{cursor:not-allowed}
     return '/';
   }
   const homeUrl = resolveHome();
-  ['#brandHome','#topHome','#mainHome'].forEach(id => { const el = $(id); if(el) el.href = homeUrl; });
+  ['#brandHome','#mainHome'].forEach(id => { const el = $(id); if(el) el.href = homeUrl; });
   $('#brandLogo').src = homeUrl + 'favicon.png';
   $('#favPng').href = homeUrl + 'favicon.png';
   $('#favApple').href = homeUrl + 'favicon.png';
   $('#favIco').href = homeUrl + 'favicon.ico';
 
-  /* Theme sync with Audio Lab (lab-audio-theme) */
   const THEME_KEY = 'lab-audio-theme';
   const CYCLE = ['auto','light','dark'];
   const ICONS = {
-    auto:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>',
-    light:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
-    dark:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>'
+    auto:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>',
+    light:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+    dark:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>'
   };
   function getTheme(){
     try{
@@ -320,7 +298,6 @@ input[type="range"]:disabled{cursor:not-allowed}
   });
   try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawFR()); }catch(e){}
 
-  /* Web Audio API */
   let ac = null, lim = null;
   function ensureAudio(){
     if(!ac){
@@ -436,7 +413,7 @@ input[type="range"]:disabled{cursor:not-allowed}
 
     const T = readTokens();
     const w = r.width, h = r.height;
-    const pad = { l:42, r:14, t:16, b:28 };
+    const pad = { l:42, r:14, t:14, b:24 };
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
@@ -446,7 +423,6 @@ input[type="range"]:disabled{cursor:not-allowed}
     const xOf = f => pad.l + (Math.log10(f / fMin) / Math.log10(fMax / fMin)) * pw;
     const yOf = db => pad.t + ((dbMax - db) / (dbMax - dbMin)) * ph;
 
-    /* Audio Lab frequency band strip along bottom of plot */
     T.bands.forEach(([a, b, col]) => {
       const x1 = xOf(a), x2 = xOf(b);
       ctx.fillStyle = col;
@@ -455,7 +431,6 @@ input[type="range"]:disabled{cursor:not-allowed}
     });
     ctx.globalAlpha = 1;
 
-    /* Grid */
     ctx.strokeStyle = T.line;
     ctx.lineWidth = 1;
     ctx.font = '500 10px ' + T.mono;
@@ -474,10 +449,9 @@ input[type="range"]:disabled{cursor:not-allowed}
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       const label = f >= 1000 ? (f / 1000) + 'k' : String(f);
       ctx.fillStyle = f === 404 ? (locked ? T.ok : T.signal) : T.ink2;
-      ctx.fillText(label, x, h - pad.b + 6);
+      ctx.fillText(label, x, h - pad.b + 5);
     });
 
-    /* 404 Hz marker */
     const x404 = xOf(404);
     ctx.save();
     ctx.setLineDash([4, 4]);
@@ -485,7 +459,6 @@ input[type="range"]:disabled{cursor:not-allowed}
     ctx.beginPath(); ctx.moveTo(x404, pad.t); ctx.lineTo(x404, h - pad.b); ctx.stroke();
     ctx.restore();
 
-    /* Curve */
     ctx.save();
     if(!plugged) ctx.setLineDash([5, 5]);
     ctx.strokeStyle = !plugged ? T.ink2 : (locked ? T.ok : T.signal);
@@ -503,7 +476,6 @@ input[type="range"]:disabled{cursor:not-allowed}
     ctx.stroke();
     ctx.restore();
 
-    /* Dot at 404 Hz */
     ctx.fillStyle = !plugged ? T.ink2 : (locked ? T.ok : T.signal);
     ctx.beginPath();
     ctx.arc(x404, yOf(gainDb), 4.5, 0, Math.PI * 2);
@@ -525,9 +497,9 @@ input[type="range"]:disabled{cursor:not-allowed}
     if(!plugged){
       statusPill.dataset.state = 'unplugged';
       statusText.textContent = 'Signal Lost — 404';
-      jackState.textContent = 'UNPLUGGED';
+      jackState.textContent = 'STEP 1 · UNPLUGGED';
       jackState.classList.remove('ok');
-      jackHint.textContent = 'Click or tap the connector to plug in the cable and enable the frequency analyzer.';
+      jackHint.textContent = 'Click the 3.5 mm jack to connect audio and unlock the 404 Hz analyzer.';
       socketLed.setAttribute('fill', 'var(--signal)');
       footMsg.textContent = 'Waiting for connection…';
       footMsg.classList.remove('ok');
@@ -535,18 +507,18 @@ input[type="range"]:disabled{cursor:not-allowed}
     } else if(!locked){
       statusPill.dataset.state = 'plugged';
       statusText.textContent = 'Connected — 404 Hz Null';
-      jackState.textContent = 'PLUGGED IN';
+      jackState.textContent = 'STEP 1 · PLUGGED IN';
       jackState.classList.add('ok');
-      jackHint.textContent = 'Cable seated. Now raise the 404 Hz Notch Gain slider to 0 dB to restore the signal.';
+      jackHint.textContent = 'Cable seated. Raise the 404 Hz Notch Gain slider to 0 dB.';
       socketLed.setAttribute('fill', 'var(--accent)');
-      footMsg.textContent = 'Plugged in. Sweep the 404 Hz slider up to 0.0 dB.';
+      footMsg.textContent = 'Step 2: Sweep the 404 Hz slider up to 0.0 dB.';
       footMsg.classList.remove('ok');
       mainHome.className = 'btn btn-primary';
     } else {
       statusPill.dataset.state = 'locked';
       statusText.textContent = 'Signal Locked';
       socketLed.setAttribute('fill', 'var(--ok)');
-      footMsg.textContent = 'Signal Locked — 404 Hz restored. Ready to return to the lab.';
+      footMsg.textContent = 'Signal Locked — 404 Hz restored.';
       footMsg.classList.add('ok');
       mainHome.className = 'btn btn-ok';
     }
