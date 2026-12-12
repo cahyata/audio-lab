@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T03:40:00Z",
+  "title": "Design System: Audio Lab",
+  "extensions": {
+    "colorMeta": {
+      "reference-blue": {
+        "role": "primary",
+        "displayName": "Reference Blue",
+        "canonical": "#1F4FB4",
+        "tonalRamp": [
+          "#0E2357",
+          "#163679",
+          "#1F4FB4",
+          "#3D6BD0",
+          "#6A8FE0",
+          "#9AB4EC",
+          "#C8D6F5",
+          "#EAF0FC"
+        ]
+      },
+      "processed-red": {
+        "role": "primary",
+        "displayName": "Processed Red",
+        "canonical": "#C42A22",
+        "tonalRamp": [
+          "#4F100D",
+          "#7A1914",
+          "#C42A22",
+          "#DB4B42",
+          "#E8776F",
+          "#F1A39E",
+          "#F8CDCA",
+          "#FDEDEC"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#111111",
+        "tonalRamp": [
+          "#111111",
+          "#2B2D30",
+          "#575C64",
+          "#8A9097",
+          "#B4B9BE",
+          "#DCDFE2",
+          "#E8EAE7",
+          "#F4F5F3"
+        ]
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "Page",
+        "canonical": "#FFFFFF"
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Rail",
+        "canonical": "#F4F5F3"
+      },
+      "pass-green": {
+        "role": "neutral",
+        "displayName": "Pass Green",
+        "canonical": "#1D7A4C"
+      },
+      "graphite-page": {
+        "role": "neutral",
+        "displayName": "Graphite Page",
+        "canonical": "#16181B"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "View titles."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Lab headings in the theory pane."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Theory copy and leads."
+      },
+      "caption": {
+        "displayName": "Figure caption",
+        "purpose": "Fig. N caption bars, Archivo at 82% width."
+      },
+      "readout": {
+        "displayName": "Readout",
+        "purpose": "Numbers only: axes, figure numbers, Hz, dB, time."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 12px 32px rgba(17,17,17,.14)",
+        "purpose": "Floating layers only: source menu, search results, toast, open mobile drawer."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Arrivals: view entrance, tab panels, popovers."
+      },
+      {
+        "name": "view-out",
+        "value": "70ms linear",
+        "purpose": "Old view clears before the new one arrives (desktop View Transition)."
+      },
+      {
+        "name": "view-in",
+        "value": "220ms ease-out, 50ms delay, 6px rise",
+        "purpose": "New view arrives."
+      },
+      {
+        "name": "popover",
+        "value": "180ms in, 100ms out",
+        "purpose": "Source menu, search results, toast."
+      },
+      {
+        "name": "ab-fill",
+        "value": "120ms",
+        "purpose": "A/B halves crossfade their fill."
+      },
+      {
+        "name": "curve-glide",
+        "value": "340ms ease-out-cubic",
+        "purpose": "EQ curve glides to a picked preset; never on slider drags."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "drawer",
+        "value": "999px"
+      },
+      {
+        "name": "split",
+        "value": "1000px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid ink action, one per area.",
+      "html": "<button class=\"ds-btn-primary\">Play track</button>",
+      "css": ".ds-btn-primary{font:600 .84rem Archivo,system-ui,sans-serif;padding:8px 14px;min-height:36px;border:1px solid #111;border-radius:3px;background:#111;color:#fff;cursor:pointer}.ds-btn-primary:hover{background:#2B2D30}.ds-btn-primary:focus-visible{outline:2px solid #1F4FB4;outline-offset:2px}.ds-btn-primary:active{background:#000}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Rail fill with a control edge.",
+      "html": "<button class=\"ds-btn\">Hit once</button>",
+      "css": ".ds-btn{font:600 .84rem Archivo,system-ui,sans-serif;padding:8px 14px;min-height:36px;border:1px solid #8A9097;border-radius:3px;background:#F4F5F3;color:#111;cursor:pointer}.ds-btn:hover{border-color:#575C64}.ds-btn:focus-visible{outline:2px solid #1F4FB4;outline-offset:2px}.ds-btn:active{background:#E8EAE7}"
+    },
+    {
+      "name": "A/B Halves",
+      "kind": "custom",
+      "refersTo": "ab-half-a",
+      "description": "Two hard halves: A flat in blue, B processed in red.",
+      "html": "<div class=\"ds-ab\"><button class=\"ds-ab-a\" aria-pressed=\"false\"><b>A</b> Flat</button><button class=\"ds-ab-b\" aria-pressed=\"true\"><b>B</b> Processed</button></div>",
+      "css": ".ds-ab{display:inline-flex;border:1px solid #575C64;border-radius:3px;overflow:hidden}.ds-ab button{font:500 .85rem Archivo,system-ui,sans-serif;padding:8px 14px;border:0;background:#fff;color:#575C64;cursor:pointer;transition:background-color .12s,color .12s}.ds-ab b{font:600 .8rem 'Azeret Mono',monospace;margin-right:4px}.ds-ab-a{border-right:1px solid #DCDFE2!important}.ds-ab-a[aria-pressed=true]{background:#1F4FB4;color:#fff}.ds-ab-b[aria-pressed=true]{background:#C42A22;color:#fff}.ds-ab button:focus-visible{outline:2px solid #1F4FB4;outline-offset:-2px}.ds-ab button:hover{color:#111}"
+    },
+    {
+      "name": "Figure Plate",
+      "kind": "card",
+      "refersTo": "figure-caption",
+      "description": "Signature component: numbered caption bar over a graph and controls.",
+      "html": "<figure class=\"ds-fig\"><figcaption class=\"ds-fig-cap\"><span class=\"ds-fig-n\">Fig. 1</span> Frequency response, current preset: <b>Muddy</b></figcaption><div class=\"ds-fig-body\">graph and controls</div></figure>",
+      "css": ".ds-fig{margin:0;border:1px solid #111;border-radius:4px;background:#fff;overflow:hidden}.ds-fig-cap{display:flex;gap:12px;align-items:baseline;padding:10px 16px;border-bottom:1px solid #111;background:#F4F5F3;font:600 .92rem Archivo,system-ui,sans-serif;font-stretch:82%;color:#111}.ds-fig-cap b{color:#C42A22}.ds-fig-n{font:600 .8rem 'Azeret Mono',monospace;color:#575C64}.ds-fig-body{padding:16px;color:#575C64;font:400 .9rem Archivo,system-ui,sans-serif}"
+    },
+    {
+      "name": "Term Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill term selector with a mono frequency range.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\">Muddy <small>150–400</small></button>",
+      "css": ".ds-chip{font:500 .81rem Archivo,system-ui,sans-serif;padding:6px 12px;min-height:34px;border:1px solid #8A9097;border-radius:999px;background:transparent;color:#111;cursor:pointer}.ds-chip small{font:400 .72rem 'Azeret Mono',monospace;color:#575C64}.ds-chip:hover{border-color:#111}.ds-chip[aria-pressed=true]{background:#111;border-color:#111;color:#fff}.ds-chip[aria-pressed=true] small{color:#DCDFE2}.ds-chip:focus-visible{outline:2px solid #1F4FB4;outline-offset:2px}"
+    },
+    {
+      "name": "Readout",
+      "kind": "custom",
+      "description": "Label over a tabular value, divided by a top hairline.",
+      "html": "<div class=\"ds-ro\"><small>Decay</small><strong>140 ms</strong></div>",
+      "css": ".ds-ro{border-top:1px solid #DCDFE2;padding:8px 0;font-family:Archivo,system-ui,sans-serif}.ds-ro small{display:block;font:600 .8rem Archivo,system-ui,sans-serif;color:#575C64}.ds-ro strong{font:700 1.05rem Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#111}"
+    },
+    {
+      "name": "Sidebar Item",
+      "kind": "nav",
+      "description": "Contents-list entry; the active item sits on a page-colored plate.",
+      "html": "<nav class=\"ds-nav\"><p class=\"ds-ng\">Tonality</p><a class=\"ds-nav-a on\" href=\"#\" aria-current=\"page\">Frequency map <i></i></a><a class=\"ds-nav-a\" href=\"#\">Vocals</a></nav>",
+      "css": ".ds-nav{background:#F4F5F3;padding:8px;width:240px;font-family:Archivo,system-ui,sans-serif}.ds-ng{margin:0;padding:6px 10px;font:700 .78rem Archivo,system-ui,sans-serif;color:#111}.ds-nav-a{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:3px;font:500 .86rem Archivo,system-ui,sans-serif;color:#575C64;text-decoration:none;border:1px solid transparent}.ds-nav-a:hover{color:#111;background:rgba(17,17,17,.04)}.ds-nav-a.on{background:#fff;border-color:#DCDFE2;color:#111;font-weight:650}.ds-nav-a i{width:7px;height:7px;border-radius:50%;background:#C42A22}.ds-nav-a:focus-visible{outline:2px solid #1F4FB4;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Test Report",
+    "overview": "Audio Lab looks like a measurement report you can play. Each concept is a numbered figure: a plate with a caption bar, a graph, and controls to hear A against B. The page is white and quiet, the plates have hard ink edges, and color only appears where it carries meaning. The reader should feel they are looking at evidence, not at a product pitch.\n\nThe look refuses the default of its category: no dark gradient dashboard, no glowing waveforms, no neon, no card grids, no glass. The dark theme is graphite with lifted traces, never a club at night. Decoration comes from the subject itself: frequency bands, axes, tabular readouts, figure numbers.",
+    "keyCharacteristics": [
+      "Every lab opens with a numbered figure plate (\"Fig. N — caption\").",
+      "Blue means A (flat, original, left). Red means B (processed, live, right). Nothing else uses them.",
+      "Black solid primary buttons, hairline structure, near-square corners.",
+      "Archivo for words; Azeret Mono only for numbers, axes and figure numbers.",
+      "Motion explains a change of state; it never decorates."
+    ],
+    "rules": [
+      {
+        "name": "The Two Meanings Rule",
+        "body": "Blue is always A, red is always B. A heading, a tier name, a progress bar or a warning never borrows either one. Progress is ink; warnings are ink text with a bold lead; selected options are ink. The one exception is device diagrams (driver cutaways, multipoint links), where blue marks the highlighted part as a data color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "Every text token clears 4.5:1 on page, rail and rail deep in both themes; control edges clear 3:1.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do open every lab with a numbered figure plate and caption.",
+      "Do use Reference Blue (#1F4FB4) only for A and Processed Red (#C42A22) only for B.",
+      "Do put numbers in Azeret Mono with tabular figures, and words in Archivo.",
+      "Do keep motion short and causal: views clear in 70ms and arrive in 220ms, popovers leave faster than they enter, and the EQ curve glides 340ms to a picked preset.",
+      "Do give every animation a reduced-motion path that keeps fades and color changes and drops movement."
+    ],
+    "donts": [
+      "Don't use dark gradient dashboards, glowing waveforms, neon, glass or gradient text.",
+      "Don't nest a bordered box inside a figure plate; use hairline-separated rows.",
+      "Don't add uppercase tracked eyebrow labels or one-sided colored border bars.",
+      "Don't use monospace for words.",
+      "Don't use blue or red for headings, progress, tiers or warnings."
+    ]
+  }
+}
