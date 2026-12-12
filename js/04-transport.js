@@ -30,9 +30,9 @@ $('#tReset').addEventListener('click',()=>{audioErrMsg='';resetAll()});
 function syncTransport(){
   const on=playing(),src=pickSource();
   tPlay.setAttribute('aria-pressed',String(on));
-  tPlay.textContent=on?'Stop':'Play demo';
+  tPlay.textContent=on?'Pause':'Play';
   heroPlay.setAttribute('aria-pressed',String(on));
-  heroPlay.textContent=on?'Stop demo track':'Play demo track';
+  heroPlay.textContent=on?'Pause track':'Play track';
   $$('.lab-play').forEach(b=>{b.setAttribute('aria-pressed',String(on));b.textContent=on?'Pause track':'Play track'});
 
   const vPct=Math.round(P.vol*100);
@@ -48,7 +48,7 @@ function syncTransport(){
   if(qAb){
     const qOn=byp&&P.owner==='quiz';
     qAb.setAttribute('aria-pressed',String(qOn));
-    qAb.textContent=qOn?'Back to Mystery EQ (B)':'Compare Flat (B)';
+    qAb.textContent=qOn?'Back to Mystery EQ (key B)':'Compare Flat (key B)';
   }
 
   const dot=$('#tDot');

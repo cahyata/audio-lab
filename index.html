@@ -94,7 +94,7 @@
         <div class="fig-foot">
           <div class="fig-terms" id="homeTerms" role="group" aria-label="Try a term"></div>
           <div class="fig-actions">
-            <button class="btn primary" id="heroPlay" aria-pressed="false">Play demo track</button>
+            <button class="btn primary" id="heroPlay" aria-pressed="false">Play track</button>
             <div class="fig-ab" role="group" aria-label="Compare A and B">
               <button class="btn fig-a" id="homeA" type="button" aria-pressed="false" disabled><b>A</b> Flat</button>
               <button class="btn fig-b" id="homeB" type="button" aria-pressed="false" disabled><b>B</b> Processed</button>
@@ -161,7 +161,7 @@
     <div class="quiz-fb" id="quizFeedback" aria-live="polite"></div>
     <div class="chips">
       <button type="button" class="btn primary" id="quizNextBtn">Next question</button>
-      <button type="button" class="btn" id="quizAbBtn">Compare Flat (B)</button>
+      <button type="button" class="btn" id="quizAbBtn">Compare Flat (key B)</button>
       <button type="button" class="btn ghost" id="quizResetBtn">Reset stats</button>
     </div>
     <div class="quiz-stats" id="quizStats" aria-live="polite"></div>
@@ -379,7 +379,6 @@
 <section class="sec ws-view ws-lab" id="stage">
   <div class="sec-head">
     <h2>Soundstage and separation</h2>
-    <p class="lead">Soundstage is how big the space feels; separation is how clearly instruments stand apart inside it.</p>
   </div>
   <div class="split">
     <div class="prose">
@@ -569,7 +568,7 @@
         <button class="btn" data-a="ping">Phone: notification</button>
         <button class="btn" data-a="switch" id="mpSwitch">Switch connection manually</button>
       </div>
-      <div class="mp-state"><div><span class="mono mp-lbl">ACTIVE AUDIO</span> <strong id="mpStream">-</strong></div><div><span class="mono mp-lbl">CODEC</span> <strong id="mpCodec">-</strong></div></div>
+      <div class="mp-state"><div><span class="mp-lbl">Active audio</span> <strong id="mpStream">-</strong></div><div><span class="mp-lbl">Codec</span> <strong id="mpCodec">-</strong></div></div>
       <ul class="mp-log" id="mpLog" aria-live="polite"></ul>
     </div>
   </div>
@@ -665,7 +664,7 @@
       </div>
       <div class="field"><label for="swF">Frequency <output id="swFO"></output></label><input type="range" id="swF" min="0" max="1000" value="333"></div>
       <div class="chips"><button class="btn primary" id="swPlay" aria-pressed="false">Play tone</button><button class="btn" id="swAuto" aria-pressed="false">Auto sweep, 25 sec</button><button class="btn" id="sealCheck" aria-pressed="false">IEM Seal check (40 vs 120 Hz)</button></div>
-      <p class="hint live-readout notice-inline" id="swInfo" aria-live="polite">Start at very low volume. For IEM seal check, 40 Hz should feel nearly as solid as 120 Hz—if it drops off sharply, try larger ear tips.</p>
+      <p class="hint live-readout notice-inline" id="swInfo" aria-live="polite"><b>Start at very low volume.</b> For IEM seal check, 40 Hz should feel nearly as solid as 120 Hz—if it drops off sharply, try larger ear tips.</p>
     </div>
     <div class="lab tab-hidden" id="labChan" role="tabpanel" aria-labelledby="ttab-chan">
       <p class="lab-challenge"><span class="lc-k">Try this</span> Press Center, then Inverted phase, and hear the image turn wide and hollow.</p>
@@ -740,7 +739,7 @@
   <div class="gl-bar">
     <div class="field"><label for="glSearch">Search terms</label><input type="search" id="glSearch" placeholder="For example: sibilance or 4 kHz"></div>
     <div class="field"><span class="fl">Category</span><div class="chips" id="glCats" role="group" aria-label="Filter glossary by category"></div></div>
-    <span class="gl-count mono" id="glCount" aria-live="polite"></span>
+    <span class="gl-count" id="glCount" aria-live="polite"></span>
   </div>
   <div class="tw"><table id="glTable"><thead><tr><th aria-sort="none"><button type="button" class="gl-sort" data-sort="term">Term <span aria-hidden="true"></span></button></th><th aria-sort="ascending"><button type="button" class="gl-sort" data-sort="cat">Category <span aria-hidden="true">↑</span></button></th><th>Meaning</th><th>Region</th><th>Try in</th></tr></thead><tbody></tbody></table></div>
 </section>
@@ -752,7 +751,7 @@
 <div class="transport" id="transportBar" role="region" aria-label="Demo track player">
   <div class="tp-in">
     <div class="tp-main">
-      <button class="btn primary tp-play" id="tPlay" aria-pressed="false" title="Play / pause track (Space)">Play demo</button>
+      <button class="btn primary tp-play" id="tPlay" aria-pressed="false" title="Play / pause track (Space)">Play</button>
       <button class="btn tp-ab" id="tBypass" type="button" aria-pressed="false" disabled title="Compare original (Flat) vs active effect (key B)"><span class="ab-seg ab-a" aria-hidden="true"><b>A</b>Flat</span><span class="ab-seg ab-b" aria-hidden="true"><b>B</b>Effect</span><span class="sr-only" id="tBypassTxt">Flat</span></button>
       <div class="tp-status">
         <canvas class="tp-meter" id="tMeter" aria-hidden="true"></canvas>

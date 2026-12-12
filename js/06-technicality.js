@@ -23,7 +23,7 @@ function kRender(){
 const drawKick=autoCanvas($('#cvKick'),(c,w,h)=>{
   const T=theme,pl=8,pr=8,mid=h/2-6;
   c.strokeStyle=T.line;c.lineWidth=1;c.fillStyle=T.ink2;c.font='500 9.5px "Azeret Mono",monospace';c.textAlign='center';
-  for(let ms=0;ms<=800;ms+=100){const x=pl+ms/800*(w-pl-pr);c.globalAlpha=.7;c.beginPath();c.moveTo(x,6);c.lineTo(x,h-18);c.stroke();c.globalAlpha=1;c.fillText(ms+' ms',clamp(x,22,w-22),h-5)}
+  const gap=(w-pl-pr)*100/800,every=gap<34?2:1;for(let ms=0,i=0;ms<=800;ms+=100,i++){const x=pl+ms/800*(w-pl-pr);c.globalAlpha=.7;c.beginPath();c.moveTo(x,6);c.lineTo(x,h-18);c.stroke();c.globalAlpha=1;if(ms===800){c.textAlign='right';c.fillText(ms+' ms',w-pr,h-5);c.textAlign='center'}else if(i%every===0&&x+c.measureText(String(ms)).width/2<w-pr-c.measureText(800+' ms').width-6)c.fillText(String(ms),clamp(x,10,w-22),h-5)}
   const x1=pl+.01/.8*(w-pl-pr),x2=pl+.03/.8*(w-pl-pr);
   c.fillStyle=T.signalSoft;c.fillRect(x1,6,x2-x1,h-24);c.fillStyle=T.signal;c.textAlign='left';c.fillText('attack',x2+3,16);
   if(!kBuf)return;
@@ -104,7 +104,7 @@ function trRender(){
 const drawTr=autoCanvas($('#cvTr'),(c,w,h)=>{
   const T=theme,pl=8,pr=8,mid=h/2-6;
   c.strokeStyle=T.line;c.lineWidth=1;c.fillStyle=T.ink2;c.font='500 9.5px "Azeret Mono",monospace';c.textAlign='center';
-  for(let ms=0;ms<=1500;ms+=250){const x=pl+ms/1500*(w-pl-pr);c.globalAlpha=.7;c.beginPath();c.moveTo(x,6);c.lineTo(x,h-18);c.stroke();c.globalAlpha=1;c.fillText(ms+' ms',clamp(x,22,w-22),h-5)}
+  const gap=(w-pl-pr)*250/1500,every=gap<34?2:1;for(let ms=0,i=0;ms<=1500;ms+=250,i++){const x=pl+ms/1500*(w-pl-pr);c.globalAlpha=.7;c.beginPath();c.moveTo(x,6);c.lineTo(x,h-18);c.stroke();c.globalAlpha=1;if(ms===1500){c.textAlign='right';c.fillText(ms+' ms',w-pr,h-5);c.textAlign='center'}else if(i%every===0&&x+c.measureText(String(ms)).width/2<w-pr-c.measureText(1500+' ms').width-6)c.fillText(String(ms),clamp(x,10,w-22),h-5)}
   TR_NOTES.forEach((_,i)=>{const x=pl+(.02+i*TR_GAP)/1.5*(w-pl-pr);c.fillStyle=T.signal;c.fillRect(x-1,6,2,10)});
   if(!trBuf)return;
   const n=trBuf.length,cols=Math.floor(w-pl-pr),top=[],bot=[];
@@ -156,12 +156,14 @@ const SPRE={
 chipRow($('#stagePresets'),Object.entries(SPRE).map(([k,v])=>[k,v[0]]),k=>{engage('stage');const v=SPRE[k][1];P.width=v.w;P.depth=v.d;P.sep=v.s;commit();if(typeof coursePing==='function')coursePing('stage:'+k)});
 [['stW','width'],['stD','depth'],['stS','sep']].forEach(([id,key])=>$('#'+id).addEventListener('input',e=>{engage('stage');P[key]=e.target.value/100;commit();if(key==='sep'&&typeof coursePing==='function')coursePing('stage:sep')}));
 const SRC=[['Vocals','vox',0,.5,'vox'],['Kick','kick',0,.78,'drums'],['Snare','snare',.18,.7,'drums'],['Hat','hat',.6,.62,'drums'],['Bass','bass',-.12,.9,'bass'],['Pad L','padL',-1,.5,'pad'],['Pad R','padR',1,.5,'pad']];
+/* label sides for the clustered centre sources, so names never sit on a neighbour */
+const LBL={vox:'text-anchor="middle" y="22"',kick:'text-anchor="end" x="-12" y="4"',snare:'text-anchor="start" x="12" y="4"'};
 const stageSvg=$('#stageMap');
 (function(){
   let h='<ellipse cx="200" cy="232" rx="16" ry="13" fill="var(--panel2)" stroke="var(--ink)" stroke-width="1.6"/><rect x="180" y="226" width="5" height="12" rx="2" fill="var(--ink)"/><rect x="215" y="226" width="5" height="12" rx="2" fill="var(--ink)"/>';
   h+='<path d="M200 214 L200 214" stroke="var(--ink)"/><text x="200" y="22" text-anchor="middle" class="sv-t">front</text>';
   [70,120,170].forEach(r=>{h+='<path d="M'+(200-r*1.35)+' 232 A'+r*1.35+' '+r+' 0 0 1 '+(200+r*1.35)+' 232" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 5"/>'});
-  SRC.forEach(s=>{h+='<g id="sg-'+s[1]+'" data-mute-grp="'+s[4]+'" tabindex="0" role="button" aria-label="Toggle '+s[0]+' mute"><circle class="hit" r="22" fill="transparent"/><circle class="halo" r="8" fill="var(--accent-soft)"/><circle class="dot" r="7" fill="var(--accent)"/><text class="lbl" text-anchor="middle" y="-13" fill="var(--ink)" style="font:600 10px var(--font-ui)">'+s[0]+'</text></g>'});
+  SRC.forEach(s=>{h+='<g id="sg-'+s[1]+'" data-mute-grp="'+s[4]+'" tabindex="0" role="button" aria-label="Toggle '+s[0]+' mute"><circle class="hit" r="22" fill="transparent"/><circle class="halo" r="8" fill="var(--panel2)"/><circle class="dot" r="7" fill="var(--ink)"/><text class="lbl" '+(LBL[s[1]]||'text-anchor="middle" y="-13"')+' fill="var(--ink)" style="font:600 10px var(--font-ui)">'+s[0]+'</text></g>'});
   stageSvg.innerHTML=h;
 })();
 function toggleStageGrp(grp){
@@ -193,6 +195,7 @@ function syncStage(){
     g.setAttribute('aria-pressed',String(muted));
     g.setAttribute('aria-label',s[0]+(muted?' (muted, press to unmute)':' (active, press to mute)'));
     $('.lbl',g).textContent=muted?s[0]+' ×':s[0];
+    $('.lbl',g).style.opacity=st.spread<.3&&s[1]!=='vox'&&s[1]!=='bass'?'0':'';
     const x=200+clamp(s[2]*st.spread,-1,1)*170,y=196-s[3]*95-st.depth*52;
     g.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');
     $('.halo',g).setAttribute('r',(8+(1-P.sep)*18).toFixed(1));

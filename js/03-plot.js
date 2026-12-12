@@ -117,7 +117,7 @@ class FreqPlot{
       }else this.peak=null;
     }else{
       this.peak=null;
-      if(o.hint){c.fillStyle=T.ink2;c.font='500 11px "Azeret Mono",monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(o.hint,(this.pl+w-this.pr)/2,(top+bot)/2)}
+      if(o.hint){c.fillStyle=T.ink2;c.font='500 11px "Azeret Mono",monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(o.hint,(this.pl+w-this.pr)/2,bot-14)}
     }
     let cvData=null;
     if(o.curve){

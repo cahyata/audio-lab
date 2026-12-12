@@ -29,7 +29,7 @@ function mqAbPaint(){
   }
   if(MQAB.label){
     MQAB.label.hidden=!MQAB.on;
-    if(MQAB.on)MQAB.label.textContent=P.bypass?'B: Flat':'A: '+mqAbName();
+    if(MQAB.on){MQAB.label.textContent=P.bypass?'A: Flat':'B: '+mqAbName();MQAB.label.classList.toggle('is-b',!P.bypass)}
   }
 }
 function mqAbStop(restore){
@@ -71,7 +71,7 @@ function mqInjectAuto(){
   const b=document.createElement('button');
   b.type='button';b.className='chip mq-ab-btn';
   b.setAttribute('aria-pressed','false');b.textContent='Auto A/B';
-  b.title='Flip between the term EQ (A) and Flat (B) every 2 seconds';
+  b.title='Flip between Flat (A) and the term EQ (B) every 2 seconds';
   b.addEventListener('click',mqAbToggle);
   const l=document.createElement('span');l.className='mq-ab-label';
   l.setAttribute('aria-live','polite');l.hidden=true;

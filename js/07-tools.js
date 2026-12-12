@@ -260,7 +260,7 @@ function ckRenderCompare(){
     sel.value=opts.some(([v])=>v===target)?target:'__draft__';
   });
   if(ckSaved.length===0&&selA.value==='__draft__'&&selB.value==='__draft__'){
-    tbl.innerHTML='<p class="hint live-readout" style="padding:12px">Save at least one device snapshot above to compare two devices side by side.</p>';return;
+    tbl.innerHTML='<p class="hint live-readout">Save at least one device snapshot above to compare two devices side by side.</p>';return;
   }
   const a=ckItemById(selA.value),b=ckItemById(selB.value);
   if(!a||!b){tbl.innerHTML='';return}

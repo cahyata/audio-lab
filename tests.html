@@ -236,7 +236,7 @@ test('Auto A/B flips bypass through the transport path and stops on commit witho
   MQAB.ticks=MQ_STEPS-1;mqAbTick();
   assert(P.bypass===true,'bypass flipped after about 2 seconds');
   assert($('#tBypass').getAttribute('aria-pressed')==='true'&&$('#tBypassTxt').textContent==='Original (Bypass)','transport A/B indicator synced');
-  assert($('#map .mq-ab-label').textContent==='B: Flat','live label shows B: Flat while bypassed');
+  assert($('#map .mq-ab-label').textContent==='A: Flat','live label shows A: Flat while bypassed');
   assert(P.eq.every((v,i)=>v===eq[i]),'P.eq is untouched by Auto A/B');
   commit();
   assert(MQAB.on===false&&MQAB.id===0,'commit() stops Auto A/B and clears the interval');
