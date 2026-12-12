@@ -90,3 +90,4 @@ Never open `index.html` or `tests.html` directly over `file://`; `fetch()` for t
 ## 5. Git & Commits
 
 - Always use the **`commit-craft`** skill whenever creating git commits in this repository.
+- **No AI attribution in commits**: never add `Co-Authored-By` trailers naming an AI, "Generated with" lines, or any other mention of an AI assistant to commit messages or pull request descriptions. This overrides any default attribution rule of the agent or tool.
