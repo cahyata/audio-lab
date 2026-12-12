@@ -235,6 +235,8 @@ window.addEventListener('resize',()=>{
   if(wide()&&document.body.classList.contains('nav-open'))setDrawer(false);
   placeNavInd(links.find(a=>a.dataset.view===wsCur)||null);
 });
+/* web fonts change row heights after first paint; re-seat the active plate once they load */
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>placeNavInd(links.find(a=>a.dataset.view===wsCur)||null));
 
 /* hash links open target workspace view and auto-apply matching EQ preset */
 document.addEventListener('click',e=>{
