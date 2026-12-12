@@ -195,10 +195,12 @@ function syncBias(){
 /* tools segmented tabs */
 $$('#toolsTabs [data-ttab]').forEach(btn=>btn.addEventListener('click',()=>{
   const tab=btn.dataset.ttab;
+  const fresh=btn.getAttribute('aria-selected')!=='true';
   $$('#toolsTabs [data-ttab]').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));
   $('#labSweep').classList.toggle('tab-hidden',tab!=='sweep');
   $('#labChan').classList.toggle('tab-hidden',tab!=='chan');
   $('#labBias').classList.toggle('tab-hidden',tab!=='bias');
+  if(fresh)['labSweep','labChan','labBias'].forEach(id=>tabReveal($('#'+id)));
   if(typeof syncTablistRoving==='function')syncTablistRoving($('#toolsTabs'));
   if(typeof refreshPlots==='function')refreshPlots();
 }));

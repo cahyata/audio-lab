@@ -38,6 +38,8 @@ function showToast(msg,opts){
   el.hidden=false;
   if(!opts.isError)toastTimer=setTimeout(()=>{el.hidden=true},opts.duration||5000);
 }
+/* replay a short entrance on the panel a tab just revealed */
+function tabReveal(el){if(!el||el.classList.contains('tab-hidden'))return;el.classList.remove('tab-in');void el.offsetWidth;el.classList.add('tab-in')}
 function syncTablistRoving(tablist){
   if(!tablist)return;
   $$('[role="tab"]',tablist).forEach(t=>t.setAttribute('tabindex',t.getAttribute('aria-selected')==='true'?'0':'-1'));

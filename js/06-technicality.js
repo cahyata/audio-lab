@@ -135,9 +135,11 @@ trSync();
 /* punch lab segmented tabs */
 $$('#punchTabs [data-ptab]').forEach(btn=>btn.addEventListener('click',()=>{
   const tab=btn.dataset.ptab;
+  const fresh=btn.getAttribute('aria-selected')!=='true';
   $$('#punchTabs [data-ptab]').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));
   $('#labKick').classList.toggle('tab-hidden',tab!=='kick');
   $('#labTr').classList.toggle('tab-hidden',tab!=='tr');
+  if(fresh)['labKick','labTr'].forEach(id=>tabReveal($('#'+id)));
   if(typeof syncTablistRoving==='function')syncTablistRoving($('#punchTabs'));
   if(typeof refreshPlots==='function')refreshPlots();
 }));

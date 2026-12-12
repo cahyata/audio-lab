@@ -63,6 +63,11 @@ class FreqPlot{
   }
   X(f){return this.pl+(Math.log10(f)-1.30103)/3*(this.w-this.pl-this.pr)}
   F(x){return 20*Math.pow(1000,(x-this.pl)/(this.w-this.pl-this.pr))}
+  /* glide the drawn curve from its last shape to the next one (preset jumps only, never drags) */
+  morph(ms){
+    if(!this.lastCv||prefersReduced())return;
+    this.mFrom=this.lastCv.slice();this.mT0=performance.now();this.mDur=ms||340;
+  }
   draw(){
     const c=this.cv.getContext('2d'),o=this.o,T=theme,w=this.w,h=this.h;
     if(w<2)return;
@@ -117,6 +122,12 @@ class FreqPlot{
     let cvData=null;
     if(o.curve){
       cvData=o.curve();
+      if(this.mFrom){
+        const t=(performance.now()-this.mT0)/this.mDur,f=this.mFrom;
+        if(t>=1||f.length!==cvData.length)this.mFrom=null;
+        else{const e=1-Math.pow(1-t,3);cvData=cvData.map((v,i)=>f[i]+(v-f[i])*e);requestAnimationFrame(requestPlotDraw)}
+      }
+      this.lastCv=cvData;
       const isByp=!!P.bypass&&!!P.owner&&((o.curve===eqCurve&&(P.owner==='eq'||P.owner==='quiz'))||(o.curve===xoCurve&&P.owner==='xo'));
       c.beginPath();
       for(let i=0;i<cvData.length;i++){const x=this.X(FREQS[i]),y=clamp(Y(cvData[i]),top,bot);i?c.lineTo(x,y):c.moveTo(x,y)}
@@ -186,6 +197,8 @@ function startPlotLoop(){
   })();
 }
 requestPlotDraw();
+/* animate every EQ-curve plot toward the preset about to be committed */
+function eqMorph(){plots.forEach(p=>{if(p.o.curve===eqCurve)p.morph()})}
 
 /* shadow filter responses (computed offline without running audio) */
 const calc=(()=>{try{return new OfflineAudioContext(1,128,48000)}catch(e){return null}})();

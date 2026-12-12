@@ -98,6 +98,7 @@ function neighborsOf(id){
 }
 
 function wsOpen(id,opts){
+  const wasCourse=St.course;
   if(St.course&&!(opts&&opts.fromCourseExit)){
     if(SEC_IDS.includes(id)){
       const targetStep=stepOf(id);
@@ -109,6 +110,15 @@ function wsOpen(id,opts){
     }
     St.course=false;stSave();stApply();
   }
+  /* animate view changes the user starts; initial load, course exits and reduced motion swap instantly */
+  const vt=document.startViewTransition&&!(opts&&(opts.initial||opts.fromCourseExit))&&!wasCourse&&!prefersReduced()&&!document.hidden&&matchMedia('(min-width:1000px)').matches&&(WS_VIEWS[id]?id:'home')!==wsCur;
+  if(vt){
+    try{document.startViewTransition(()=>wsSwap(id,opts));return}catch(e){}
+  }
+  wsSwap(id,opts);
+}
+
+function wsSwap(id,opts){
   const vid=WS_VIEWS[id]?id:'home';
   wsCur=vid;
   if(!(opts&&(opts.fromPop||opts.initial))){

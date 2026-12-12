@@ -94,7 +94,7 @@ a{color:var(--accent)}
 }
 .nav .ng{
   color:var(--ink);font:700 .78rem var(--font-ui);letter-spacing:0;text-transform:none;
-  padding:14px 10px 6px;margin-top:6px;border-top:1px solid var(--line);white-space:nowrap;
+  padding:14px 10px 6px;margin-top:6px;border-top:1px solid var(--line);white-space:nowrap;position:relative;z-index:1;
 }
 .nav .ng:first-of-type{border-top:0;margin-top:0;padding-top:2px}
 .nav a{
@@ -884,3 +884,38 @@ body.course .lab-challenge{display:none}
 .price-tbl td:first-child{color:var(--ink);width:28%}
 @media (max-width:860px){.price-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.price-tbl td:first-child{width:auto;min-width:120px}}
+
+/* === Motion: view continuity, tab and popover entrances, A/B feedback ===
+   Focal moment lives in canvas (FreqPlot.morph): the curve glides to a preset.
+   Everything here is supporting state, kept under 260ms, exits faster than entrances. */
+:root{--ease-out:cubic-bezier(.16,1,.3,1)}
+@media (min-width:1000px){body:not(.course) main{view-transition-name:ws-main}}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition-old(ws-main){animation:vt-out .07s linear both}
+::view-transition-new(ws-main){animation:vt-in .22s var(--ease-out) .05s both}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(6px)}}
+@supports (view-transition-name:none){@media (min-width:1000px){body:not(.course) .ws-view.ws-on{animation:none}}}
+
+.tab-in{animation:vt-in .22s var(--ease-out)}
+
+/* popovers and toast: fade + short travel in, quicker fade out */
+.src-pop,.nav-results,.app-toast{
+  transition:opacity .18s var(--ease-out),translate .18s var(--ease-out),display .18s allow-discrete,overlay .18s allow-discrete;
+}
+.src-pop[hidden],.app-toast[hidden]{opacity:0;translate:0 6px;transition-duration:.1s;transition-timing-function:ease-in}
+.nav-results[hidden]{opacity:0;translate:0 -4px;transition-duration:.1s;transition-timing-function:ease-in}
+@starting-style{
+  .src-pop:not([hidden]),.app-toast:not([hidden]){opacity:0;translate:0 6px}
+  .nav-results:not([hidden]){opacity:0;translate:0 -4px}
+}
+
+/* A/B halves: the fill changes hands instead of blinking */
+.ab-seg,.fig-ab .btn{transition:background-color .12s ease,color .12s ease,border-color .12s ease}
+
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+  .tab-in{animation:none}
+  .src-pop,.nav-results,.app-toast{translate:none!important;transition:opacity .12s ease,display .12s allow-discrete}
+  @starting-style{.src-pop:not([hidden]),.nav-results:not([hidden]),.app-toast:not([hidden]){translate:none}}
+}

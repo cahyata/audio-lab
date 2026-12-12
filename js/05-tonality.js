@@ -75,7 +75,7 @@ TERM_GROUPS.forEach(([grp,keys])=>{
     const b=document.createElement('button');b.className='chip';b.dataset.k=k;b.setAttribute('aria-pressed','false');
     b.innerHTML=TERMS[k].name+(TERM_SHORT[k]?' <small>'+TERM_SHORT[k]+'</small>':'');
     b.addEventListener('click',()=>{
-      engage('eq');P.eq=[...TERMS[k].eq];commit();
+      engage('eq');eqMorph();P.eq=[...TERMS[k].eq];commit();
       if(typeof coursePing==='function'){
         coursePing('eq:any');coursePing('eq:'+k);
         if(k==='vshape'||k==='dull')coursePing('eq:vshape_dull');
@@ -95,7 +95,7 @@ if(plotHome){
     const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=k;b.setAttribute('aria-pressed','false');
     b.innerHTML=TERMS[k].name+(TERM_SHORT[k]?' <small>'+TERM_SHORT[k]+'</small>':'');
     b.addEventListener('click',()=>{
-      engage('eq');P.eq=[...TERMS[k].eq];commit();
+      engage('eq');eqMorph();P.eq=[...TERMS[k].eq];commit();
       if(!playing())startTrack();
       if(typeof coursePing==='function'){
         coursePing('eq:any');coursePing('eq:'+k);
@@ -135,7 +135,7 @@ EQ_BANDS.forEach((b,i)=>{
   $('#eqs'+i).addEventListener('input',e=>{engage('eq');P.eq[i]=+e.target.value;commit()});
 });
 const eqZero=$('#eqZero');
-if(eqZero)eqZero.addEventListener('click',()=>{engage('eq');P.eq=Array(9).fill(0);commit()});
+if(eqZero)eqZero.addEventListener('click',()=>{engage('eq');eqMorph();P.eq=Array(9).fill(0);commit()});
 
 function matchTerm(){return TERM_ORDER.find(k=>TERMS[k].eq.every((v,i)=>v===P.eq[i]))||null}
 function syncMap(){
