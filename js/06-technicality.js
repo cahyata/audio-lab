@@ -383,10 +383,94 @@ $$('#mpActs [data-a]').forEach(b=>b.addEventListener('click',()=>{
 }));
 
 /* ================= TECHNICALITY OVERVIEW FIG. 0 (LIVE DEMOS) ================= */
+/* the three small diagrams use the same theme/resize path as every other canvas */
+function ovRGBA(hex,a){
+  const m=/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec((hex||'').trim());
+  if(!m)return hex;
+  let s=m[1];if(s.length===3)s=s.split('').map(ch=>ch+ch).join('');
+  const n=parseInt(s,16);
+  return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
+}
+function ovStageKey(){
+  if(P.owner!=='stage')return null;
+  return Object.keys(SPRE).find(key=>{
+    const v=SPRE[key][1];
+    return Math.abs(v.w-P.width)<.005&&Math.abs(v.d-P.depth)<.005&&Math.abs(v.s-P.sep)<.005;
+  })||null;
+}
+const OV_SRC=[['vox',0,.5],['kick',-.45,.78],['snare',.45,.7],['bass',-.9,.9],['keys',.9,.62]];
+
+function ovDrawKick(c,w,h){
+  const T=theme,pl=4,pr=6,top=8,base=h-15;
+  c.lineWidth=1;c.strokeStyle=T.line;c.beginPath();c.moveTo(pl,base+.5);c.lineTo(w-pr,base+.5);c.stroke();
+  const pressed=$$('#techFig [data-ovkick]').find(b=>b.getAttribute('aria-pressed')==='true');
+  const sel=pressed?pressed.dataset.ovkick:null;
+  const curve=key=>{
+    const p=KPRE[key][1];
+    const atk=clamp((1-p.click)*.12+.012,.012,.14),dec=Math.max(.02,p.decay);
+    const N=Math.max(12,Math.round(w-pl-pr));
+    c.beginPath();
+    for(let i=0;i<=N;i++){
+      const t=i/N*.6,x=pl+i/N*(w-pl-pr);
+      const a=t<atk?Math.pow(t/atk,.85):Math.exp(-(t-atk)/dec);
+      const y=base-clamp(a,0,1)*(base-top);
+      i?c.lineTo(x,y):c.moveTo(x,y);
+    }
+    c.stroke();
+  };
+  ['boomy','punchy'].forEach(key=>{
+    const isSel=sel===key;
+    c.strokeStyle=isSel?T.signal:T.ink2;
+    c.lineWidth=isSel?2:1;
+    c.globalAlpha=isSel?1:(sel?.3:(key==='punchy'?.8:.45));
+    curve(key);
+  });
+  c.globalAlpha=1;c.textAlign='right';c.fillStyle=T.ink2;
+  c.font='500 9px "Archivo",system-ui,sans-serif';c.fillText(' ms',w-pr,h-3);
+  const msW=c.measureText(' ms').width;
+  c.font='500 9px "Azeret Mono",monospace';c.fillText('600',w-pr-msW,h-3);
+}
+function ovDrawSep(c,w,h){
+  const T=theme,pl=8,pr=8,cy=Math.round(h/2)-2,k=ovStageKey();
+  const sel=(k==='nat'||k==='mess')?k:null,dot=sel?T.signal:T.ink;
+  const sep=clamp(P.sep,0,1),span=(w-pl-pr)*.44; /* width stays; only the blur changes */
+  c.lineWidth=1;c.strokeStyle=T.line;c.beginPath();c.moveTo(pl,cy+.5);c.lineTo(w-pr,cy+.5);c.stroke();
+  OV_SRC.forEach((s,i)=>{
+    const x=w/2+(i-2)/2*span,r=4+(1-sep)*34;
+    if(sep<.95){
+      /* soft horizontal smear, kept inside the canvas height */
+      const ry=Math.min(r,cy-2),sx=r/ry;
+      c.save();c.translate(x,cy);c.scale(sx,1);
+      const g=c.createRadialGradient(0,0,0,0,0,ry);
+      g.addColorStop(0,ovRGBA(dot,sep<.6?.28:.12));g.addColorStop(1,ovRGBA(dot,0));
+      c.fillStyle=g;c.beginPath();c.arc(0,0,ry,0,Math.PI*2);c.fill();c.restore();
+    }
+    c.fillStyle=dot;c.beginPath();c.arc(x,cy,3.2,0,Math.PI*2);c.fill();
+  });
+}
+function ovDrawImg(c,w,h){
+  const T=theme,pl=8,pr=8,cy=Math.round(h/2)-2,k=ovStageKey();
+  const sel=(k==='mono'||k==='hall')?k:null,dot=sel?T.signal:T.ink;
+  const spread=clamp(P.width,0,1),depth=clamp(P.depth,0,1),half=(w-pl-pr)/2;
+  c.lineWidth=1;c.strokeStyle=T.line;c.beginPath();c.moveTo(pl,cy+.5);c.lineTo(w-pr,cy+.5);c.stroke();
+  OV_SRC.forEach(s=>{
+    const x=w/2+s[1]*spread*half,y=cy-(s[2]-.4)*depth*18,r=3+depth*4;
+    const g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,ovRGBA(dot,sel==='hall'?.16:.1));g.addColorStop(1,ovRGBA(dot,0));
+    c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+    c.fillStyle=dot;c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill();
+  });
+}
+const ovKickDraw=autoCanvas($('#ovDiaKick'),ovDrawKick);
+const ovSepDraw=autoCanvas($('#ovDiaSep'),ovDrawSep);
+const ovImgDraw=autoCanvas($('#ovDiaImg'),ovDrawImg);
+function drawOvDiagrams(){ovKickDraw();ovSepDraw();ovImgDraw();}
+
 $('#techPlay').addEventListener('click',togglePlay);
 $$('#techFig [data-ovkick]').forEach(btn=>btn.addEventListener('click',()=>{
   const key=btn.dataset.ovkick;
   $$('#techFig [data-ovkick]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  drawOvDiagrams();
   flashHit(btn);
   claim('ovkick');ensureAudio();
   kickVoice(ctx,G.util,ctx.currentTime+.02,KPRE[key][1],.9);
@@ -396,12 +480,11 @@ $$('#techFig [data-ovstage]').forEach(btn=>btn.addEventListener('click',()=>{
   engage('stage');
   const v=SPRE[btn.dataset.ovstage][1];
   P.width=v.w;P.depth=v.d;P.sep=v.s;commit();
+  drawOvDiagrams();
   if(!playing())startTrack();
 }));
 function techSync(){
-  const k=P.owner==='stage'?Object.keys(SPRE).find(key=>{
-    const v=SPRE[key][1];
-    return Math.abs(v.w-P.width)<.005&&Math.abs(v.d-P.depth)<.005&&Math.abs(v.s-P.sep)<.005;
-  }):null;
+  const k=ovStageKey();
   $$('#techFig [data-ovstage]').forEach(b=>b.setAttribute('aria-pressed',String(!!k&&b.dataset.ovstage===k)));
+  drawOvDiagrams();
 }

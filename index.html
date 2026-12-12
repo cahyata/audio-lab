@@ -346,6 +346,7 @@
         <div class="ov-demo">
           <h3 class="ov-dt">Transients</h3>
           <p>Same bass note, different attack and decay. Hit each one.</p>
+          <canvas class="ov-dia" id="ovDiaKick" aria-hidden="true"></canvas>
           <div class="ov-chips" role="group" aria-label="Try a kick">
             <button class="chip" type="button" data-ovkick="punchy" aria-pressed="false">Punchy</button>
             <button class="chip" type="button" data-ovkick="boomy" aria-pressed="false">Boomy</button>
@@ -355,25 +356,29 @@
         <div class="ov-demo">
           <h3 class="ov-dt">Separation</h3>
           <p>Same stage width; only how clearly the parts stand apart changes.</p>
+          <canvas class="ov-dia" id="ovDiaSep" aria-hidden="true"></canvas>
           <div class="ov-chips" role="group" aria-label="Try separation">
             <button class="chip" type="button" data-ovstage="nat" aria-pressed="false">Clear</button>
             <button class="chip" type="button" data-ovstage="mess" aria-pressed="false">Smeared</button>
           </div>
-          <p class="ov-dl"><a href="#stage">Open Soundstage and separation</a></p>
         </div>
         <div class="ov-demo">
           <h3 class="ov-dt">Imaging</h3>
           <p>From one point in the middle to a wide stage around you.</p>
+          <canvas class="ov-dia" id="ovDiaImg" aria-hidden="true"></canvas>
           <div class="ov-chips" role="group" aria-label="Try imaging">
             <button class="chip" type="button" data-ovstage="mono" aria-pressed="false">Mono</button>
             <button class="chip" type="button" data-ovstage="hall" aria-pressed="false">Wide</button>
           </div>
+        </div>
+        <div class="ov-share">
+          <div class="ov-share-play">
+            <button class="btn primary lab-play" id="techPlay" type="button" aria-pressed="false">Play track</button>
+            <span class="ov-share-note">For separation and imaging</span>
+          </div>
           <p class="ov-dl"><a href="#stage">Open Soundstage and separation</a></p>
         </div>
       </div>
-    </div>
-    <div class="fig-foot">
-      <div class="fig-actions"><button class="btn primary lab-play" id="techPlay" type="button" aria-pressed="false">Play track</button></div>
     </div>
   </figure>
   <div class="ov-cols">
@@ -394,10 +399,10 @@
         <thead><tr><th></th><th>Tonality</th><th>Technicality</th></tr></thead>
         <tbody>
           <tr><td>Basis</td><td>Tuning and frequency response</td><td>Resolution, transients, imaging</td></tr>
-          <tr><td>Measurable?</td><td>Yes, via frequency graphs</td><td>Hard to measure; judged by ear</td></tr>
+          <tr><td>Measurable?</td><td>Yes, via frequency graphs</td><td>Hard to measure; judged by ear<sup>¹</sup></td></tr>
           <tr><td>Evaluation</td><td>Taste-driven; no single "correct" target</td><td>Objective direction: clearer/faster is better (except decay and texture, which need balance)</td></tr>
         </tbody></table></div>
-      <p class="hint">Note: this technicality breakdown follows Crinacle's IEF evaluation framework (personal ear-based observation rather than peer-reviewed acoustics). Meanwhile, blind-test research by Dr. Sean Olive (Harman) shows frequency response accounts for roughly 80%+ of listener preference—so many traits perceived as "technicality" strongly reflect FR balance and individual ear anatomy (HRTF). Treat both perspectives as practical listening tools.</p>
+      <p class="hint">¹ This technicality breakdown follows Crinacle's IEF evaluation framework (personal ear-based observation rather than peer-reviewed acoustics). Meanwhile, blind-test research by Dr. Sean Olive (Harman) shows frequency response accounts for roughly 80%+ of listener preference—so many traits perceived as "technicality" strongly reflect FR balance and individual ear anatomy (HRTF). Treat both perspectives as practical listening tools.</p>
     </div>
   </div>
 </div>
