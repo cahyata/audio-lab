@@ -21,7 +21,7 @@ function prefersReduced(){try{return matchMedia('(prefers-reduced-motion: reduce
 const plots=[];
 class FreqPlot{
   constructor(cv,o){
-    this.cv=cv;this.o=Object.assign({range:[-18,18],step:6,axis:true,zones:true,spec:true,hi:[],marks:[],curve:null,ghosts:[],ghostSkip:null,hint:'Press Play to view live spectrum'},o);
+    this.cv=cv;this.o=Object.assign({range:[-18,18],step:6,axis:true,zones:true,spec:true,hi:[],marks:[],curve:null,ghosts:[],ghostSkip:null,flatRef:false,hint:'Press Play to view live spectrum'},o);
     this.vis=true;this.buf=null;this.hx=null;this.hy=null;plots.push(this);
     cv.tabIndex=0;
     cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();this.hx=e.clientX-r.left;this.hy=e.clientY-r.top;requestPlotDraw()});
@@ -78,9 +78,9 @@ class FreqPlot{
     if(o.zones){
       c.font='500 9px "Azeret Mono",monospace';c.textAlign='center';c.textBaseline='middle';
       ZONES.forEach((z,i)=>{const x1=this.X(z[1]),x2=this.X(z[2]);
-        if(i%2===0){c.fillStyle=T.shade;c.fillRect(x1,top,x2-x1,bot-top)}
         c.fillStyle=(T.bands&&T.bands[i])||T.accent;c.fillRect(x1,top-5,Math.max(0,x2-x1),3);
-        if(c.measureText(z[0]).width+6<x2-x1){c.fillStyle=T.ink2;c.fillText(z[0],(x1+x2)/2,14)}});
+        if(c.measureText(z[0]).width+6<x2-x1){c.fillStyle=T.ink2;c.fillText(z[0],(x1+x2)/2,14)}
+        if(i<ZONES.length-1){c.strokeStyle=T.line;c.lineWidth=1;c.globalAlpha=.8;c.beginPath();c.moveTo(x2,top);c.lineTo(x2,bot);c.stroke();c.globalAlpha=1}});
     }
     o.hi.forEach(([a,b])=>{const x1=this.X(a),x2=this.X(b);c.fillStyle=T.signalSoft;c.fillRect(x1,top,x2-x1,bot-top);c.fillStyle=T.signal;c.fillRect(x1,top,x2-x1,2)});
     c.strokeStyle=T.line;c.lineWidth=1;c.fillStyle=T.ink2;c.font='500 9.5px "Azeret Mono",monospace';c.textAlign='center';c.textBaseline='top';
@@ -117,7 +117,7 @@ class FreqPlot{
       }else this.peak=null;
     }else{
       this.peak=null;
-      if(o.hint){c.fillStyle=T.ink2;c.font='500 11px "Azeret Mono",monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(o.hint,(this.pl+w-this.pr)/2,bot-14)}
+      if(o.hint){c.fillStyle=T.ink2;c.font='500 11px "Archivo",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(o.hint,(this.pl+w-this.pr)/2,bot-14)}
     }
     if(o.ghosts&&o.ghosts.length){
       c.save();
@@ -142,11 +142,17 @@ class FreqPlot{
         else{const e=1-Math.pow(1-t,3);cvData=cvData.map((v,i)=>f[i]+(v-f[i])*e);requestAnimationFrame(requestPlotDraw)}
       }
       this.lastCv=cvData;
+      const flatNow=!cvData.some(v=>Math.abs(v)>0.05);
+      if(o.flatRef&&!flatNow){
+        const y0=Y(0);
+        c.strokeStyle=T.accent;c.lineWidth=1.5;
+        c.beginPath();c.moveTo(this.pl,y0);c.lineTo(w-this.pr,y0);c.stroke();
+      }
       const isByp=!!P.bypass&&!!P.owner&&((o.curve===eqCurve&&(P.owner==='eq'||P.owner==='quiz'))||(o.curve===xoCurve&&P.owner==='xo'));
       c.beginPath();
       for(let i=0;i<cvData.length;i++){const x=this.X(FREQS[i]),y=clamp(Y(cvData[i]),top,bot);i?c.lineTo(x,y):c.moveTo(x,y)}
       if(isByp){c.globalAlpha=.38;c.setLineDash([6,4])}
-      c.strokeStyle=T.signal;c.lineWidth=2.4;c.lineJoin='round';c.stroke();
+      c.strokeStyle=o.flatRef&&flatNow?T.accent:T.signal;c.lineWidth=2.4;c.lineJoin='round';c.stroke(); /* flat is A, so it reads blue */
       c.globalAlpha=1;c.setLineDash([]);
       if(isByp){
         const tag='A · Flat (bypass)';

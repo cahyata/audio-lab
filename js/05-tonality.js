@@ -61,8 +61,8 @@ const TERM_GROUPS=[
   ['Common issues',['thin','muddy','boxy','shouty','piercing','sibilance','dull']]
 ];
 const TERM_SHORT={
-  warm:'60–500',tuck:'200 dip',vshape:'U/V',clear:'3–14k',air:'10–16k',
-  thin:'60–350↓',muddy:'150–400',boxy:'400–900',shouty:'2–4k',piercing:'4–7k',sibilance:'6–9k',dull:'5–20k↓'
+  warm:'60–500',tuck:'100–300',clear:'3–14k',air:'10–16k',
+  thin:'60–350',muddy:'150–400',boxy:'400–900',shouty:'2–4k',piercing:'4–7k',sibilance:'6–9k',dull:'5–20k'
 };
 const plotEq=new FreqPlot($('#plotEq'),{range:[-18,18],step:6,curve:eqCurve,hi:[]});
 const termChips=$('#termChips');
@@ -89,7 +89,7 @@ TERM_GROUPS.forEach(([grp,keys])=>{
 
 /* Home Fig. 1: the frequency-map EQ curve, playable from the landing view */
 const HOME_TERMS=['muddy','boxy','shouty','piercing','sibilance','warm','vshape','tuck'];
-const plotHome=$('#plotHome')?new FreqPlot($('#plotHome'),{range:[-12,12],step:6,curve:eqCurve,hi:[]}):null;
+const plotHome=$('#plotHome')?new FreqPlot($('#plotHome'),{range:[-12,12],step:6,curve:eqCurve,hi:[],flatRef:true}):null;
 if(plotHome){
   HOME_TERMS.forEach(k=>{
     const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=k;b.setAttribute('aria-pressed','false');
@@ -129,7 +129,7 @@ function homeSync(){
 
 /* Tonality overview Fig. 0: every tonal flaw on one playable graph */
 const TON_TERMS=['muddy','boxy','shouty','piercing','sibilance','warm'];
-const plotTon=$('#plotTon')?new FreqPlot($('#plotTon'),{range:[-12,12],step:6,curve:eqCurve,hi:[],ghosts:[]}):null;
+const plotTon=$('#plotTon')?new FreqPlot($('#plotTon'),{range:[-12,12],step:6,curve:eqCurve,hi:[],ghosts:[],flatRef:true}):null;
 if(plotTon){
   TON_TERMS.forEach(k=>{
     const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=k;b.setAttribute('aria-pressed','false');
