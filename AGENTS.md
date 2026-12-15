@@ -23,6 +23,7 @@ This project is a static **vanilla HTML + CSS + JavaScript** web application wit
 | `js/09-ui.js` | Workspace router (`wsOpen`), sidebar quick search, Focus Lab toggle, keyboard shortcuts, and live audio status (`syncNavStatus()`) |
 | `js/10-microquiz.js` | Auto A/B on the frequency map and the 10-second blind ear checks (`MQCFG`) in the map, vocals, timbre, punch, stage, and coherence labs; misses are re-served (weighted picks + retry queue) |
 | `js/11-summary.js` | Course completion summary (`renderCourseSummary`) in `#courseDone`: quiz accuracy, checklist score, weakest terms with Practice links, skipped steps, Start over |
+| `js/12-resolution.js` | Audio resolution page: frequency/sample-rate/bit-depth explorer, Degrade A/B switch, and sourced format comparison table (`res` owner, `P.res`) |
 | `tests.html` | Automated test suite (loads `index.html` inside a same-origin `iframe`) |
 
 **Cache busting:** `style.css` and every `js/` script in `index.html` carry the same `?v=<YYYYMMDD>` tag. Bump all of them together (one search-and-replace) in any commit that changes CSS or JS, so browsers never run new CSS with old JS; `tests.html` checks that the tags match. Fonts stay untagged because their preload URLs must match the `@font-face` URLs.
@@ -73,9 +74,10 @@ Never open `index.html` or `tests.html` directly over `file://`; `fetch()` for t
 - **Home Ships Visible (LCP)**:
   - `#home` carries `ws-on` in `index.html` so the hero paints before the scripts run; the `<head>` script adds `html.resume` (hiding it in CSS) only when the router will start on another view, and `js/09-ui.js` removes the class after `wsOpen(startView,{initial:true})`. Keep that script's start-view logic in step with `startView` in `js/09-ui.js` (both also treat a saved open course, `lab-audio-steps.course`, as a resume).
 - **A/B Bypass (`P.bypass`)**:
-  - Bypass in `applyParams()` temporarily routes around active effects **without** clearing user custom settings (`P.eq`, `P.xo`, `P.enc`, `P.width`, `P.depth`, `P.sep`, `P.noise`, `P.bias`).
+  - Bypass in `applyParams()` temporarily routes around active effects **without** clearing user custom settings (`P.eq`, `P.xo`, `P.enc`, `P.width`, `P.depth`, `P.sep`, `P.noise`, `P.bias`, `P.res`).
   - `commit()` must reset `P.bypass = false` so any newly adjusted control takes effect immediately.
   - Ear Training Quiz (`P.owner === 'quiz'`) must preserve `P.eq` on `engage('quiz')` and keep `plotQuiz.o.curve` hidden until guessed.
+  - The resolution stage (`P.res`, owner `res`) is preserved by bypass; `engage()` resets `P.res` when another owner takes over, and its quantizer/lowpass path must respect `RES_HEADROOM` so it never clips.
 - **Canvases in Hidden Views & Tabs**:
   - Switching views (`wsOpen()`), switching `.seg-tabs` (`#punchTabs`, `#toolsTabs`), toggling Focus mode (`#tbFocus`), or changing course steps (`stApply()`) must call `refreshPlots()` so `FreqPlot` and `autoCanvas` resize and redraw immediately.
 - **Audio Safety & Demo Ownership**:

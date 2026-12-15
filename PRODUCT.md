@@ -32,7 +32,7 @@ Listen, don't just read. Reviews and articles describe sound in words. Audio Lab
 ## Capabilities and Constraints
 
 - Static vanilla HTML + CSS + JS, no build step; classic scripts sharing `window`, load order fixed (see AGENTS.md).
-- Labs: Frequency map, Vocals, Timbre, Punch & transients, Soundstage & stage, Open/Closed-back/ANC, Drivers, Coherence, Multipoint. Tools: tone sweep, seal check, L/R/phase check, ISO 226 loudness bias, ear-training quiz, A/B checklist, Budget vs expensive, glossary. 10-step guided course.
+- Labs: Frequency map, Vocals, Timbre, Punch & transients, Soundstage & stage, Open/Closed-back/ANC, Drivers, Coherence, Multipoint. Tools: tone sweep, seal check, L/R/phase check, ISO 226 loudness bias, ear-training quiz, A/B checklist, Budget vs expensive, Audio resolution, glossary. 10-step guided course.
 - All UI copy is English and uses standard IEM community terminology.
 - Desktop-first, listen-first layout; must stay usable on mobile.
 - Public and free.

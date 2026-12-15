@@ -30,7 +30,7 @@ It is made for two kinds of listeners: beginners who want a guided path before o
 - **Technicality labs**: punch and transients, soundstage and separation, open-back vs closed-back vs ANC, seven driver types, crossover coherence, and Bluetooth multipoint.
 - **Ear training**: a mystery EQ quiz with selectable difficulty and intensity, plus quick 10-second quizzes inside the tonality labs.
 - **Gear checks**: tone sweep, IEM seal check, left/right and phase check, and an ISO 226 loudness bias demo.
-- **Reference**: an A/B device checklist with saved snapshots, a budget vs expensive guide, and a searchable glossary.
+- **Reference**: an A/B device checklist with saved snapshots, a budget vs expensive guide, an audio resolution explorer with a degrade A/B switch, and a searchable glossary.
 - **Your music**: play the built-in track, a multi-track synth you can mute layer by layer, or your own MP3, WAV or M4A file.
 - Light and dark themes, a layout that works on desktop and mobile, and reduced-motion support.
 
@@ -83,6 +83,7 @@ With the server running, open <http://localhost:8765/tests.html>. The suite load
 | `js/08-course.js` | Guided course |
 | `js/09-ui.js` | View router, search, focus mode and keyboard shortcuts |
 | `js/10-microquiz.js` | Auto A/B and the 10-second quizzes |
+| `js/12-resolution.js` | Audio resolution page: explorer, degrade switch, comparison table |
 
 The scripts are classic `<script>` tags that share one global scope, so their load order in `index.html` matters. See [AGENTS.md](AGENTS.md) for code invariants and [DESIGN.md](DESIGN.md) for the design system.
 
