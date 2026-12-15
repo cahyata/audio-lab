@@ -3,7 +3,8 @@
 let ctx=null,G=null;
 const busy=new Set();
 const stoppers=new Map();
-function claim(name){stoppers.forEach((fn,k)=>{if(k!==name)fn()})}
+/* each stopper learns who claimed, so quizzes that ride the main track can survive it starting */
+function claim(name){stoppers.forEach((fn,k)=>{if(k!==name)fn(name)})}
 
 const noiseCache=new WeakMap();
 function getNoise(c){let b=noiseCache.get(c);if(!b){b=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noiseCache.set(c,b)}return b}

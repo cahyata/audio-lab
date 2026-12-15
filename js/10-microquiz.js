@@ -1,15 +1,38 @@
 'use strict';
 /* ================= LAB UX B: auto A/B + 10-second micro quizzes ================= */
 
-const MQ_LABS=['map','vocals','timbre'];
+const MQ_LABS=['map','vocals','timbre','punch','stage','coherence'];
 const MQ_STREAK_KEY='lab-audio-mq-streak';
+const MQ_MISS_KEY='lab-audio-mq-miss';
 const MQ_TICK=250, MQ_STEPS=8, MQ_MS=MQ_TICK*MQ_STEPS; /* ~2 s per A/B flip, 10 s per round */
 let mqStreaks=store.get(MQ_STREAK_KEY,{});
 if(!mqStreaks||typeof mqStreaks!=='object'||Array.isArray(mqStreaks))mqStreaks={};
+let mqMisses=store.get(MQ_MISS_KEY,{});
+if(!mqMisses||typeof mqMisses!=='object'||Array.isArray(mqMisses))mqMisses={};
 
 function mqShuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
-function mqPick(pool,target,n){return mqShuffle([target,...mqShuffle(pool.filter(k=>k!==target)).slice(0,n-1)])}
+function mqPick(pool,target,n){
+  n=Math.max(1,Math.min(n,pool.length)); /* tolerate pools smaller than the requested choice count */
+  return mqShuffle([target,...mqShuffle(pool.filter(k=>k!==target)).slice(0,n-1)]);
+}
 function mqPing(id){if(typeof coursePing==='function')coursePing('mq:'+id)}
+function mqMiss(id){const o=mqMisses[id];return o&&typeof o==='object'&&!Array.isArray(o)?o:(mqMisses[id]={})}
+function mqBumpMiss(id,k,dir){const o=mqMiss(id);o[k]=Math.max(0,(+o[k]||0)+dir);store.set(MQ_MISS_KEY,mqMisses)}
+function mqWeightedTarget(id,pool,prev){
+  const m=mqMiss(id);
+  const list=pool.length>1&&prev?pool.filter(k=>k!==prev):pool; /* never repeat the last target */
+  const use=list.length?list:pool;
+  const w=use.map(k=>1+2*(+m[k]||0)); /* spaced repetition: missed keys carry more weight */
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<use.length;i++){r-=w[i];if(r<=0)return use[i]}
+  return use[use.length-1];
+}
+function mqQueueRetry(id,key,round){
+  const st=MQ[id];if(!st)return;
+  st.retry=(st.retry||[]).filter(r=>r.key!==key);
+  st.retry.push({key,due:round+2}); /* serve again exactly two rounds later */
+  if(st.retry.length>6)st.retry=st.retry.slice(-6);
+}
 function mqStreak(id){return +mqStreaks[id]||0}
 function mqSetStreak(id,v){mqStreaks[id]=v;store.set(MQ_STREAK_KEY,mqStreaks)}
 
@@ -142,12 +165,87 @@ function mqTimApply(k){
   if(typeof drawWave==='function')drawWave();
   if(typeof drawHarm==='function')drawHarm();
 }
+function mqTrMask(on){
+  ['#cvTr'].forEach(s=>{const el=$(s);if(el)el.classList.toggle('mq-mask',on)});
+  ['#trA','#trD','#trR'].forEach(s=>{const el=$(s);if(el)(el.closest('.field')||el).classList.toggle('mq-mask',on)});
+  const note=$('#trNote');if(note)note.classList.toggle('mq-blank',on);
+}
+function mqTrReset(){
+  mqTrMask(false);
+  if(typeof trSync==='function')trSync();
+  if(typeof requestPlotDraw==='function')requestPlotDraw();
+}
+function mqTrApply(k){
+  if(typeof TRPRE==='undefined'||!TRPRE[k])return;
+  Object.assign(TR,TRPRE[k][1]); /* set the hidden answer directly: no chip click, no course credit */
+  if(typeof trSync==='function')trSync();
+  /* the transient loop owns a stopper and routes through the master bus */
+  if(typeof trLoop!=='undefined'&&trLoop&&!trLoop.on&&typeof claim==='function'){
+    claim('trloop');trLoop.start();
+    const b=$('#trLoop');if(b){b.setAttribute('aria-pressed','true');b.textContent='Stop repeat'}
+  }
+  /* claim() runs the shared 'mq' stopper, so hide the answer hints last */
+  if(typeof markChip==='function'&&$('#trPresets'))markChip($('#trPresets'),'');
+  const note=$('#trNote');if(note)note.textContent='One transient shape is playing. Listen and guess.';
+  mqTrMask(true);
+}
+function mqStageMask(on){
+  ['#stageMap','#stW','#stD','#stS'].forEach(s=>{
+    const el=$(s);if(!el)return;
+    (s==='#stageMap'?el:el.closest('.field')||el).classList.toggle('mq-mask',on);
+  });
+}
+function mqStageReset(){
+  mqStageMask(false);
+  if(typeof syncStage==='function')syncStage();
+  if(typeof requestPlotDraw==='function')requestPlotDraw();
+}
+function mqStageApply(k){
+  if(typeof SPRE==='undefined'||!SPRE[k])return;
+  /* engage('stage') is the stage lab play button's own path: it starts the main track on first need */
+  if(typeof engage==='function')engage('stage');
+  const v=SPRE[k][1];P.width=v.w;P.depth=v.d;P.sep=v.s;
+  if(typeof commit==='function')commit();
+  if(typeof markChip==='function'&&$('#stagePresets'))markChip($('#stagePresets'),'');
+  mqStageMask(true); /* sliders and the stage map would show width/depth/separation away */
+}
+function mqXoMask(on){
+  ['#plotXo','#cvXoTime','#xoDO','#xoLO'].forEach(s=>{const el=$(s);if(el)el.classList.toggle('mq-mask',on)});
+  ['#xoD','#xoL'].forEach(s=>{const el=$(s);if(el)(el.closest('.field')||el).classList.toggle('mq-mask',on)});
+  const p=$('#xoP');if(p){p.disabled=on;p.classList.toggle('mq-mask',on)}
+  const info=$('#xoInfo');if(info)info.classList.toggle('mq-blank',on);
+}
+function mqXoReset(){
+  mqXoMask(false);
+  if(typeof syncXo==='function')syncXo();
+  if(typeof requestPlotDraw==='function')requestPlotDraw();
+}
+function mqXoApply(k){
+  if(typeof XPRE==='undefined'||!XPRE[k])return;
+  if(typeof engage==='function')engage('xo');
+  const v=XPRE[k][1];P.xo={on:true,delay:v.d,hi:v.l,pol:v.p}; /* direct state, no chip click */
+  if(typeof commit==='function')commit();
+  if(typeof markChip==='function'&&$('#xoPresets'))markChip($('#xoPresets'),'');
+  const info=$('#xoInfo');if(info)info.textContent='One driver alignment is playing. Listen around the crossover.';
+  mqXoMask(true);
+  if(typeof requestPlotDraw==='function')requestPlotDraw();
+}
 const MQCFG={
   map:{
-    pool:()=>typeof TERM_ORDER!=='undefined'?TERM_ORDER.filter(k=>k!=='flat'):[],
+    pool:()=>{
+      const all=typeof TERM_ORDER!=='undefined'?TERM_ORDER.filter(k=>k!=='flat'):[];
+      if(typeof courseFocus==='function'){
+        const f=courseFocus();
+        if(Array.isArray(f)){
+          const sub=all.filter(k=>f.indexOf(k)>=0);
+          if(sub.length>=2)return sub; /* course can narrow the pool to its current terms */
+        }
+      }
+      return all;
+    },
     q:'Which EQ coloration is playing?',
     label:k=>TERMS[k].name,sub:k=>TERMS[k].zone,
-    apply:mqMapApply,reveal:mqMapReset,reset:mqMapReset,stop:()=>{}
+    track:true,apply:mqMapApply,reveal:mqMapReset,reset:mqMapReset,stop:()=>{}
   },
   vocals:{
     pool:()=>['body','nasal','art','pres','sib','air'],
@@ -162,14 +260,36 @@ const MQCFG={
     label:k=>TPRE[k][0],sub:k=>k.toUpperCase()+' preset',
     apply:mqTimApply,reveal:mqTimReset,reset:mqTimReset,
     stop:()=>{if(typeof timStop==='function')timStop()}
+  },
+  punch:{
+    host:'#labTr', /* #punch has two .lab panels; #trPresets lives in the second one */
+    pool:()=>typeof TRPRE!=='undefined'?Object.keys(TRPRE):[],
+    q:'Which transient shape is this?',
+    label:k=>TRPRE[k][0],sub:k=>'Attack and decay preset',
+    apply:mqTrApply,reveal:mqTrReset,reset:mqTrReset,
+    stop:()=>{if(typeof trLoopStop==='function')trLoopStop()}
+  },
+  stage:{
+    pool:()=>typeof SPRE!=='undefined'?Object.keys(SPRE):[],
+    q:'Which stage preset is playing?',
+    label:k=>SPRE[k][0],sub:k=>'Width, depth and separation',
+    track:true,apply:mqStageApply,reveal:mqStageReset,reset:mqStageReset,
+    stop:()=>{} /* main track, owned by engage('stage') */
+  },
+  coherence:{
+    pool:()=>typeof XPRE!=='undefined'?Object.keys(XPRE):[],
+    q:'Which driver alignment is this?',
+    label:k=>XPRE[k][0],sub:k=>'Crossover alignment',
+    track:true,apply:mqXoApply,reveal:mqXoReset,reset:mqXoReset,
+    stop:()=>{} /* main track, owned by engage('xo') */
   }
 };
 
 /* ---- Feature 2: collapsed 10-second quiz card in each lab ---- */
 const MQ={};
 function mqBuild(id){
-  const lab=$('#'+id+' .lab');if(!lab)return;
   const cfg=MQCFG[id];
+  const lab=(cfg&&cfg.host?$(cfg.host):null)||$('#'+id+' .lab');if(!lab)return;
   const d=document.createElement('details');d.className='mq';d.id='mq-'+id;
   d.innerHTML='<summary>Quick ear check (10 s)</summary><div class="mq-body">'
     +'<p class="mq-q"></p><div class="mq-opts" role="group" aria-label="Answer choices"></div>'
@@ -179,7 +299,8 @@ function mqBuild(id){
   lab.appendChild(d);
   const st={id,cfg,d,q:$('.mq-q',d),opts:$('.mq-opts',d),fb:$('.mq-fb',d),
     next:$('.mq-next',d),streak:$('.mq-streak',d),clock:$('.mq-clock',d),
-    target:null,choices:[],picked:null,answered:false,timedOut:false,timer:0,left:MQ_MS};
+    target:null,choices:[],picked:null,answered:false,timedOut:false,timer:0,left:MQ_MS,
+    round:0,retry:[],prevTarget:null};
   MQ[id]=st;
   st.q.textContent=cfg.q;
   st.next.addEventListener('click',()=>mqNext(id));
@@ -210,7 +331,18 @@ function mqNext(id){
   if(st.cfg.reset)st.cfg.reset();
   const pool=st.cfg.pool();
   if(!pool.length)return;
-  st.target=pool[Math.floor(Math.random()*pool.length)];
+  st.round=(st.round||0)+1;
+  st.retry=(st.retry||[]).filter(r=>pool.indexOf(r.key)>=0);
+  let target=null;
+  const due=st.retry.filter(r=>r.due<=st.round).sort((a,b)=>a.due-b.due);
+  if(due.length){
+    target=due[0].key;
+    st.retry.splice(st.retry.indexOf(due[0]),1); /* a missed key coming due beats the weighted pick */
+  }else{
+    target=mqWeightedTarget(id,pool,st.prevTarget);
+  }
+  st.prevTarget=target;
+  st.target=target;
   st.choices=mqPick(pool,st.target,3);
   st.picked=null;st.answered=false;st.timedOut=false;
   st.q.textContent=st.cfg.q;
@@ -234,7 +366,13 @@ function mqAnswer(id,k,timedOut){
   st.answered=true;st.picked=k;st.timedOut=!!timedOut;st.clock.textContent='';
   const ok=!timedOut&&k===st.target;
   let n=mqStreak(id);
-  if(ok){n++;mqPing(id)}else n=0;
+  if(ok){n++;mqPing(id);mqBumpMiss(id,st.target,-1)}
+  else{
+    n=0;
+    if(typeof coursePing==='function')coursePing('mqx:'+id); /* miss signal for the guided course */
+    mqBumpMiss(id,st.target,1);
+    mqQueueRetry(id,st.target,st.round||1);
+  }
   mqSetStreak(id,n);mqPaintStreak(id);
   if(st.cfg.reveal)st.cfg.reveal(st.target);
   const name=st.cfg.label(st.target);
@@ -266,7 +404,8 @@ if(typeof commit==='function'&&!commit.__mqWrapped){
 }
 
 /* if another demo claims ownership, drop quiz UI state; that demo owns audio cleanup */
-stoppers.set('mq',()=>{mqAbStop(false);MQ_LABS.forEach(id=>{if(MQ[id])mqClearRound(id,false)})});
+/* quizzes marked track:true play through the main track, so the track starting must not wipe their round */
+stoppers.set('mq',by=>{mqAbStop(false);MQ_LABS.forEach(id=>{if(MQ[id]&&!(by==='track'&&MQCFG[id].track))mqClearRound(id,false)})});
 
 /* leaving the view stops Auto A/B and any standalone quiz demos */
 let mqLastView=document.body.dataset.view||'';

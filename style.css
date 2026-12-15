@@ -1014,3 +1014,6 @@ body.course .ov-cols{display:block}
   .ov-share .ov-dl{margin:0}
   #plotTon{height:220px}
 }
+
+/* === Blind micro-quizzes: hidden answer hints === */
+.mq-blank{color:var(--ink2);font-style:italic}
