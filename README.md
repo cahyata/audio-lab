@@ -49,7 +49,7 @@ Then open <http://localhost:8765/>. There is nothing to install or build.
 > [!IMPORTANT]
 > Do not open `index.html` directly from disk. The built-in track is loaded with `fetch`, which needs HTTP. Use `http://`, not `https://`, with the local server.
 
-Fonts are loaded from Google Fonts. Without a network connection the app falls back to system fonts.
+The fonts (Archivo and Azeret Mono, latin subset) are bundled in `fonts/` under the SIL Open Font License, so the app needs no network connection for them. The license texts sit next to the files. Only the 404 page still loads its fonts from Google Fonts.
 
 ## Controls
 

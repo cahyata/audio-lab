@@ -85,6 +85,7 @@ Never open `index.html` or `tests.html` directly over `file://`; `fetch()` for t
 - **Language & Terminology**: Keep **100% of UI text, educational copy, glossary, labels, tests, and code comments in clear, concise English** (no Indonesian text), preserving standard IEM community terminology (*muddy, boxy, shouty, piercing, sibilance, pinna gain, bass tuck, soundstage, separation, transient, attack, decay, minimum phase, coherence, open-back, closed-back*).
 - **Accessibility & Keyboard Shortcuts**: Honor `prefers-reduced-motion` for all animations/transitions, and keep global shortcuts (`Space`, `B`, `/`, `Ctrl/Cmd+K`, `←`/`→`) disabled while focus is inside text inputs, textareas, or selects.
 - **Audio Asset & Licensing**: Never modify `Dazie Mae - Two-Timing Lady.mp3` and preserve its CC BY-NC-SA 3.0 US attribution (`.song-credit`).
+- **Self-Hosted Fonts**: Archivo and Azeret Mono live in `fonts/` (latin subset, SIL OFL; keep the `OFL-*.txt` files next to them). `@font-face` is declared at the top of `style.css` and `index.html` preloads both files, so the first paint uses them and the text does not reflow when a web font arrives. Do not switch back to Google Fonts links or `font-display: optional`; if the UI starts using characters outside the latin subset, add the matching subset file and `@font-face` rule.
 
 ---
 
