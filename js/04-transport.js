@@ -282,6 +282,7 @@ function drawMeter(ts){
   meter.last=ts;
   const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   const live=!!(G&&ctx&&ctx.state==='running');
+  cv.classList.toggle('idle',!live);
   if(!live&&meter.idleDrawn)return;
   const dpr=window.devicePixelRatio||1;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
