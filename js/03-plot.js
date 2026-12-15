@@ -26,8 +26,8 @@ class FreqPlot{
     this.cv=cv;this.o=Object.assign({range:[-18,18],step:6,axis:true,zones:true,spec:true,hi:[],marks:[],curve:null,ghosts:[],ghostSkip:null,flatRef:false,hint:'Press Play to view live spectrum'},o);
     this.vis=true;this.buf=null;this.hx=null;this.hy=null;plots.push(this);
     cv.tabIndex=0;
-    cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();this.hx=e.clientX-r.left;this.hy=e.clientY-r.top;requestPlotDraw()});
-    cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();this.hx=e.clientX-r.left;this.hy=e.clientY-r.top;requestPlotDraw()});
+    cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();this.hx=e.clientX-r.left-cv.clientLeft;this.hy=e.clientY-r.top-cv.clientTop;requestPlotDraw()});
+    cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();this.hx=e.clientX-r.left-cv.clientLeft;this.hy=e.clientY-r.top-cv.clientTop;requestPlotDraw()});
     cv.addEventListener('pointerleave',()=>{this.hx=null;this.hy=null;requestPlotDraw()});
     cv.addEventListener('keydown',e=>{
       let hx=null,clear=false;
@@ -48,7 +48,13 @@ class FreqPlot{
     if('IntersectionObserver' in window)new IntersectionObserver(e=>{this.vis=e[0].isIntersecting;requestPlotDraw()},{rootMargin:'120px'}).observe(cv);
     this.resize();
   }
-  resize(){const r=this.cv.getBoundingClientRect();this.d=Math.min(2,window.devicePixelRatio||1);this.w=r.width;this.h=r.height;this.pl=this.o.axis?36:8;this.pr=10;this.cv.width=Math.max(1,Math.round(r.width*this.d));this.cv.height=Math.max(1,Math.round(r.height*this.d))}
+  resize(){
+    const {w,h,d}=canvasBox(this.cv);
+    this.d=d;this.w=w;this.h=h;this.pl=this.o.axis?36:8;this.pr=10;
+    const pw=Math.max(1,Math.round(w*d)),ph=Math.max(1,Math.round(h*d));
+    if(this.cv.width!==pw)this.cv.width=pw;
+    if(this.cv.height!==ph)this.cv.height=ph;
+  }
   readout(){
     if(this.hx==null)return 'Inspection cursor cleared';
     const hf=clamp(this.F(this.hx),20,20000);
@@ -73,7 +79,8 @@ class FreqPlot{
   draw(){
     const c=this.cv.getContext('2d'),o=this.o,T=theme,w=this.w,h=this.h;
     if(w<2)return;
-    c.setTransform(this.d,0,0,this.d,0,0);c.clearRect(0,0,w,h);
+    const sx=w>0?this.cv.width/w:this.d,sy=h>0?this.cv.height/h:this.d;
+    c.setTransform(sx,0,0,sy,0,0);c.clearRect(0,0,w,h);
     this.pl=o.axis?36:8;this.pr=10;
     const top=o.zones?26:8,bot=h-20,[lo,hi]=o.range;
     const Y=db=>bot-(db-lo)/(hi-lo)*(bot-top);

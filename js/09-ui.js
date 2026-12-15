@@ -90,6 +90,11 @@ function refreshPlots(){
     if(typeof sizes==='function')sizes();
   });
 }
+(function watchDpr(){
+  try{
+    matchMedia(`(resolution: ${window.devicePixelRatio||1}dppx)`).addEventListener('change',()=>{refreshPlots();watchDpr()},{once:true});
+  }catch(e){}
+})();
 
 function neighborsOf(id){
   if(id==='tonality')return {prev:'path',next:'map'};

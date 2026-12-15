@@ -106,8 +106,22 @@ function cycleThemePref(){
 applyThemePref(getThemePref());
 new MutationObserver(onTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',onTheme)}catch(e){}
+function canvasBox(cv){
+  const r=cv.getBoundingClientRect(),cs=getComputedStyle(cv);
+  const bx=(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.borderRightWidth)||0)+(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  const by=(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0)+(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+  return {w:Math.max(0,r.width-bx),h:Math.max(0,r.height-by),d:window.devicePixelRatio||1};
+}
 function autoCanvas(cv,draw){
-  const f=()=>{const r=cv.getBoundingClientRect();if(r.width<2)return;const d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,r.width,r.height);draw(c,r.width,r.height)};
+  const f=()=>{
+    const {w,h,d}=canvasBox(cv);
+    if(w<2||h<2)return;
+    const pw=Math.max(1,Math.round(w*d)),ph=Math.max(1,Math.round(h*d));
+    if(cv.width!==pw)cv.width=pw;
+    if(cv.height!==ph)cv.height=ph;
+    const c=cv.getContext('2d');
+    c.setTransform(pw/w,0,0,ph/h,0,0);c.clearRect(0,0,w,h);draw(c,w,h);
+  };
   new ResizeObserver(f).observe(cv);redrawers.push(f);return f;
 }
 
