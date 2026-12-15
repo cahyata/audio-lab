@@ -359,7 +359,7 @@ const QUIZ_POOLS={
 };
 const savedScore=store.get(QUIZ_KEY,{});
 const Quiz={
-  pool:'core',intensity:1,target:'muddy',answered:false,picked:null,init:false,
+  pool:'core',intensity:1,target:'muddy',answered:false,picked:null,init:false,round:0,retry:[],
   score:{
     ok:+savedScore.ok||0,total:+savedScore.total||0,streak:+savedScore.streak||0,best:+savedScore.best||0,
     misses:savedScore&&typeof savedScore.misses==='object'&&savedScore.misses?savedScore.misses:{}
@@ -402,8 +402,20 @@ function quizRenderStats(){
 }
 function quizNext(autoplay){
   const list=QUIZ_POOLS[Quiz.pool]||QUIZ_POOLS.core;
-  const choices=list.length>1?list.filter(k=>k!==Quiz.target):list;
-  Quiz.target=choices[Math.floor(Math.random()*choices.length)];
+  Quiz.round++;
+  let next=null;
+  for(let i=0;i<Quiz.retry.length;i++){
+    const r=Quiz.retry[i];
+    if(r.due<=Quiz.round&&list.indexOf(r.k)>=0&&r.k!==Quiz.target){next=r.k;Quiz.retry.splice(i,1);break}
+  }
+  if(next==null){
+    const choices=list.length>1?list.filter(k=>k!==Quiz.target):list;
+    const weights=choices.map(k=>1+2*(Quiz.score.misses[k]||0));
+    let r=Math.random()*weights.reduce((a,b)=>a+b,0);
+    next=choices[choices.length-1];
+    for(let i=0;i<choices.length;i++){r-=weights[i];if(r<=0){next=choices[i];break}}
+  }
+  Quiz.target=next;
   Quiz.answered=false;Quiz.picked=null;Quiz.init=true;
   if(plotQuiz){plotQuiz.o.curve=null;plotQuiz.o.hi=[];plotQuiz.draw()}
   const fb=$('#quizFeedback');
@@ -426,9 +438,20 @@ function quizGuess(k){
   Quiz.answered=true;Quiz.picked=k;
   const ok=k===Quiz.target;
   Quiz.score.total++;
-  if(ok){Quiz.score.ok++;Quiz.score.streak++;Quiz.score.best=Math.max(Quiz.score.best,Quiz.score.streak)}
-  else{Quiz.score.streak=0;Quiz.score.misses[Quiz.target]=(Quiz.score.misses[Quiz.target]||0)+1}
+  if(ok){
+    Quiz.score.ok++;Quiz.score.streak++;Quiz.score.best=Math.max(Quiz.score.best,Quiz.score.streak);
+    if(Quiz.score.misses[Quiz.target]){
+      Quiz.score.misses[Quiz.target]--;
+      if(Quiz.score.misses[Quiz.target]<=0)delete Quiz.score.misses[Quiz.target];
+    }
+  }
+  else{
+    Quiz.score.streak=0;
+    Quiz.score.misses[Quiz.target]=(Quiz.score.misses[Quiz.target]||0)+1;
+    Quiz.retry.push({k:Quiz.target,due:Quiz.round+2});
+  }
   store.set(QUIZ_KEY,Quiz.score);
+  if(typeof coursePing==='function')coursePing(ok?'quiz:ok':'quiz:miss');
   if(plotQuiz){plotQuiz.o.curve=eqCurve;plotQuiz.o.hi=TERMS[Quiz.target].hi;plotQuiz.draw()}
   quizRenderChoices();quizRenderStats();
   const t=TERMS[Quiz.target],fb=$('#quizFeedback');
