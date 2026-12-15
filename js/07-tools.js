@@ -48,7 +48,10 @@ $$('#swJumps [data-f]').forEach(b=>b.addEventListener('click',()=>{
   if(Sw.auto){Sw.auto=false;swBtns()}
   $('#swF').value=swVal(f);swSet(f);
   if(!Sw.on)swStart(false);
-  if(f===40&&typeof coursePing==='function')coursePing('tools:seal');
+  if(f===40){
+    if(sealCfm)sealCfm.show();
+    if(typeof coursePing==='function')coursePing('tools:seal');
+  }
 }));
 swSet(swFreq(333));
 
@@ -76,6 +79,7 @@ function sealStart(){
   $('#sealCheck').setAttribute('aria-pressed','true');
   $('#sealCheck').textContent='Stop seal check';
   if(typeof syncNavStatus==='function')syncNavStatus();
+  if(sealCfm)sealCfm.show();
   if(typeof coursePing==='function')coursePing('tools:seal');
   if(typeof startPlotLoop==='function')startPlotLoop();
 }
@@ -93,7 +97,49 @@ function sealStop(){
 stoppers.set('seal',sealStop);
 if($('#sealCheck'))$('#sealCheck').addEventListener('click',()=>Seal.on?sealStop():sealStart());
 
+/* Inline "did you hear it?" confirmation row, shared by the gear-setup checks. */
+function setupConfirm(o){
+  const host=o.host;if(!host)return null;
+  const wrap=document.createElement('div');
+  wrap.className='setup-confirm';wrap.id=o.id;
+  wrap.setAttribute('role','group');wrap.setAttribute('aria-label',o.label);
+  wrap.hidden=true;
+  const q=document.createElement('p');q.className='setup-confirm-q';q.textContent=o.question;wrap.appendChild(q);
+  const row=document.createElement('div');row.className='setup-confirm-row';
+  const yes=document.createElement('button');yes.type='button';yes.className='btn';yes.id=o.yesId;yes.textContent=o.yesLabel;
+  const no=document.createElement('button');no.type='button';no.className='btn';no.id=o.noId;no.textContent=o.noLabel;
+  row.appendChild(yes);row.appendChild(no);wrap.appendChild(row);
+  const result=document.createElement('p');result.className='setup-confirm-result';result.id=o.resultId;result.setAttribute('aria-live','polite');wrap.appendChild(result);
+  host.insertAdjacentElement('afterend',wrap);
+  let answered=false;
+  function reset(){answered=false;wrap.hidden=true;result.textContent='';result.classList.remove('is-ok','is-bad');yes.disabled=false;no.disabled=false}
+  function show(){reset();wrap.hidden=false}
+  yes.addEventListener('click',()=>{
+    if(answered)return;answered=true;yes.disabled=true;no.disabled=true;
+    result.classList.remove('is-bad');result.classList.add('is-ok');result.textContent=o.yesResult;
+    if(typeof coursePing==='function')coursePing(o.yesPing);
+  });
+  no.addEventListener('click',()=>{
+    if(answered)return;answered=true;yes.disabled=true;no.disabled=true;
+    result.classList.remove('is-ok');result.classList.add('is-bad');result.textContent=o.noResult;
+  });
+  return {wrap,reset,show,result,yes,no,get answered(){return answered}};
+}
+
+/* Confirmation after the seal check (40 vs 120 Hz). */
+const sealCfm=setupConfirm({
+  host:$('#sealCheck')?$('#sealCheck').closest('.chips'):null,
+  id:'sealConfirm',label:'IEM seal check confirmation',
+  question:'Is the low tone clearly audible and equally strong in both ears?',
+  yesId:'sealConfirmYes',yesLabel:'Yes, bass is full',
+  noId:'sealConfirmNo',noLabel:"No, it's thin or uneven",
+  yesResult:'Good — the seal is holding bass evenly in both ears.',
+  noResult:'Try a larger ear tip size, push the IEM deeper, or use foam tips.',
+  yesPing:'seal:ok'
+});
+
 /* channel & phase test */
+const chanSeen=new Set();
 function pinkBuffer(c,sec){
   const n=Math.floor(c.sampleRate*sec),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
   let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
@@ -104,6 +150,9 @@ let chanTimer=0;
 const CHAN_NAMES={L:'Left channel',C:'Center (in-phase)',R:'Right channel',P:'Inverted phase (right polarity flipped)'};
 function chanTest(kind){
   claim('chan');ensureAudio();
+  /* once the question is answered, the next play starts a fresh round; an open question stays up */
+  if(chanCfm&&chanCfm.answered){chanCfm.reset();chanSeen.clear()}
+  if(kind==='L'||kind==='C'||kind==='R')chanSeen.add(kind);
   const src=ctx.createBufferSource();src.buffer=pinkBuffer(ctx,.5);
   const env=ctx.createGain();env.gain.value=.25;
   let t=ctx.currentTime+.05;
@@ -129,9 +178,22 @@ function chanTest(kind){
     busy.delete('chan');
   },2200);
   if(typeof coursePing==='function')coursePing('chan:test');
+  if(chanSeen.has('L')&&chanSeen.has('C')&&chanSeen.has('R')&&chanCfm)chanCfm.show();
 }
 stoppers.set('chan',()=>{});
 $$('#chanBtns [data-c]').forEach(b=>b.addEventListener('click',()=>chanTest(b.dataset.c)));
+
+/* Confirmation after Left, Center and Right have all been played. */
+const chanCfm=setupConfirm({
+  host:$('#chanBtns'),
+  id:'chanConfirm',label:'Channel check confirmation',
+  question:'Did each sound come from the matching side?',
+  yesId:'chanConfirmYes',yesLabel:'Yes, it matched',
+  noId:'chanConfirmNo',noLabel:'No, something was off',
+  yesResult:'Good — left, center and right are mapped to the matching sides.',
+  noResult:'Check that the L/R earpieces are not swapped, re-seat the cable or Bluetooth connection, and check the OS balance setting.',
+  yesPing:'chan:ok'
+});
 
 /* loudness bias & equal-loudness contours (ISO 226) */
 const BIAS_MODES=[

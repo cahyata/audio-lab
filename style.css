@@ -1022,3 +1022,18 @@ body.course .ov-cols{display:block}
 
 /* === Blind micro-quizzes: hidden answer hints === */
 .mq-blank{color:var(--ink2);font-style:italic}
+
+/* Inline "did you hear it?" confirmation rows for the gear-setup checks. */
+.setup-confirm{
+  margin-top:.65rem;
+  padding:.7rem .8rem;
+  border:1px solid var(--line);
+  border-radius:3px;
+  background:var(--panel2);
+}
+.setup-confirm[hidden]{display:none}
+.setup-confirm-q{margin:0 0 .55rem;color:var(--ink);font-weight:600}
+.setup-confirm-row{display:flex;flex-wrap:wrap;gap:.5rem}
+.setup-confirm-result{margin:.55rem 0 0;min-height:1.2em;color:var(--ink2)}
+.setup-confirm-result.is-ok{color:var(--ok)}
+.setup-confirm-result.is-bad{color:var(--accent)}
