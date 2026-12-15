@@ -65,6 +65,7 @@ Never open `index.html` or `tests.html` directly over `file://`; `fetch()` for t
 - **Audio Source Priority (`pickSource()` in `js/02-audio.js`)**:
   - Stage lab (`P.owner === 'stage'`) must always return `'synth'`.
   - Preserve strict priority order: `P.owner === 'stage'` (`'synth'`) → `Song.use && Song.buf` (`'user'`) → `Song.forceSynth` (`'synth'`, default `false`) → `Real.state === 'ok'` (`'real'`) → `'synth'`.
+  - The built-in MP3 (4.4 MB) is **not** fetched at startup. `loadReal()` runs on first need (`startTrack()`, or hover/focus on a play button) and is idempotent (`Real.state` goes `'idle'` → `'loading'` → `'ok'`/`'err'`). Until then the UI shows the built-in track through `uiSource()`, while playback still follows `pickSource()`. Do not add an eager `loadReal()` call back to startup.
 - **A/B Bypass (`P.bypass`)**:
   - Bypass in `applyParams()` temporarily routes around active effects **without** clearing user custom settings (`P.eq`, `P.xo`, `P.enc`, `P.width`, `P.depth`, `P.sep`, `P.noise`, `P.bias`).
   - `commit()` must reset `P.bypass = false` so any newly adjusted control takes effect immediately.

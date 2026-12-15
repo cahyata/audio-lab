@@ -223,6 +223,9 @@ function songStop(){
 stoppers.set('track',()=>{Track.stop();songStop();syncTransport()});
 /* audio source: stage lab always uses synth; others prefer user track, then built-in track, then synth */
 const Real={buf:null,state:'idle',pending:false};
+const wantsReal=()=>P.owner!=='stage'&&!(Song.use&&Song.buf)&&!Song.forceSynth&&Real.state!=='err';
+/* UI shows the built-in track as the source until it has loaded or failed; playback still follows pickSource() */
+function uiSource(){const s=pickSource();return s==='synth'&&(Real.state==='idle'||Real.state==='loading')&&wantsReal()?'real':s}
 let curSrc=null;
 function pickSource(){
   if(P.owner==='stage')return 'synth';
@@ -233,6 +236,7 @@ function pickSource(){
 }
 function startTrack(){
   claim('track');
+  if(Real.state==='idle'&&wantsReal())loadReal();
   if(pickSource()!=='user'&&P.owner!=='stage'&&Real.state==='loading'){Real.pending=true;syncTransport();return}
   const src=pickSource();curSrc=src;
   if(src==='user'){if(!Song.on)songStart(Song.buf)}

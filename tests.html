@@ -97,6 +97,26 @@ test('Source selection: stage lab always uses synth',()=>{
   Real.state=k.rs;Song.buf=k.sb;Song.use=k.su;P.owner=k.own;
 });
 
+test('UI source shows built-in track before its fetch completes',()=>{
+  const k={own:P.owner,rs:Real.state,sb:Song.buf,su:Song.use,sf:Song.forceSynth};
+  Real.state='idle';Song.buf=null;Song.use=false;Song.forceSynth=false;P.owner='eq';
+  assert(pickSource()==='synth','idle built-in track must not drive playback yet');
+  assert(uiSource()==='real','UI should show built-in track while idle');
+  Real.state='loading';
+  assert(uiSource()==='real','UI should show built-in track while loading');
+  Song.forceSynth=true;
+  assert(uiSource()==='synth','forced synth must win in UI');
+  Song.forceSynth=false;P.owner='stage';
+  assert(uiSource()==='synth','stage lab must show synth');
+  P.owner='eq';Real.state='err';
+  assert(uiSource()==='synth','failed built-in track falls back to synth in UI');
+  Real.state='ok';
+  assert(uiSource()==='real','loaded built-in track should show');
+  Song.buf={};Song.use=true;
+  assert(uiSource()==='user','custom track takes priority in UI');
+  P.owner=k.own;Real.state=k.rs;Song.buf=k.sb;Song.use=k.su;Song.forceSynth=k.sf;
+});
+
 test('Course steps align with page sections',()=>{
   STEPS.forEach((s,i)=>{
     assert(s.todo.length>=2&&s.goal&&s.t,'step '+(i+1)+' complete');
@@ -228,7 +248,8 @@ test('Micro quiz cards and Auto A/B control are injected into the right labs',()
 });
 
 test('Auto A/B flips bypass through the transport path and stops on commit without clearing EQ',async()=>{
-  const keep={owner:P.owner,bypass:P.bypass,eq:[...P.eq]};
+  const keep={owner:P.owner,bypass:P.bypass,eq:[...P.eq],sf:Song.forceSynth,rs:Real.state};
+  Song.forceSynth=true;Real.state='ok'; /* keep this timing test independent of the lazy built-in fetch */
   mqAbToggle();
   assert(MQAB.on===true&&MQAB.id!==0,'Auto A/B is on with a live interval');
   assert(P.owner==='eq','Auto A/B owns the EQ chain');
@@ -242,7 +263,7 @@ test('Auto A/B flips bypass through the transport path and stops on commit witho
   assert(MQAB.on===false&&MQAB.id===0,'commit() stops Auto A/B and clears the interval');
   assert(P.bypass===false&&P.eq.every((v,i)=>v===eq[i]),'commit restores effect while keeping the EQ');
   stopTrack();
-  P.owner=keep.owner;P.bypass=keep.bypass;P.eq=keep.eq;syncAll();applyParams();
+  P.owner=keep.owner;P.bypass=keep.bypass;P.eq=keep.eq;Song.forceSynth=keep.sf;Real.state=keep.rs;syncAll();applyParams();
 });
 
 test('Map micro quiz hides its answer until guessed, then restores the plot',()=>{

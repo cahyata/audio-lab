@@ -28,7 +28,7 @@ $$('[data-mute]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.m
 $('#tReset').addEventListener('click',()=>{audioErrMsg='';resetAll()});
 
 function syncTransport(){
-  const on=playing(),src=pickSource();
+  const on=playing(),src=uiSource();
   tPlay.setAttribute('aria-pressed',String(on));
   tPlay.textContent=on?'Pause':'Play';
   heroPlay.setAttribute('aria-pressed',String(on));
@@ -86,7 +86,7 @@ function syncTransport(){
     b.disabled=src!=='synth';
     b.setAttribute('aria-pressed',String(!P.mute[b.dataset.mute]));
   });
-  $('#seekBox').hidden=src==='synth';
+  $('#seekBox').hidden=src==='synth'||(src==='real'&&!Real.buf);
   if(typeof homeSync==='function')homeSync();
   if(typeof tonSync==='function')tonSync();
   if(typeof techSync==='function')techSync();
@@ -173,7 +173,7 @@ $$('.src-opt',srcMenu).forEach(btn=>btn.addEventListener('click',()=>{
   closeSrcMenu();
   if(s==='real'){
     if(Real.state==='err')return;
-    const was=playing();stopTrack();Song.use=false;Song.forceSynth=false;
+    const was=playing();stopTrack();Song.use=false;Song.forceSynth=false;loadReal();
     if(was)startTrack();else syncTransport();
   }else if(s==='synth'){
     const was=playing();stopTrack();Song.use=false;Song.forceSynth=true;
@@ -232,19 +232,27 @@ const wake=()=>{if(ctx&&ctx.state!=='running'&&ctx.state!=='closed')ctx.resume()
 document.addEventListener('pointerdown',wake,true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playing())wake()});
 
-/* built-in recording: fetched next to page; falls back to synth if unavailable */
+/* built-in recording: fetched on first need; falls back to synth if unavailable */
 const SONG_URL='Dazie%20Mae%20-%20Two-Timing%20Lady.mp3';
 async function loadReal(){
+  if(Real.state!=='idle')return;
   Real.state='loading';
   try{
     const r=await fetch(SONG_URL);if(!r.ok)throw new Error('http '+r.status);
     Real.buf=await new OfflineAudioContext(2,1,44100).decodeAudioData(await r.arrayBuffer());Real.state='ok';
-    $$('.song-credit').forEach(e=>e.hidden=false);
-  }catch(e){Real.state='err'}
+  }catch(e){Real.state='err';$$('.song-credit').forEach(el=>el.hidden=true)}
   if(Real.pending){Real.pending=false;if(!playing())startTrack()}
   syncTransport();
 }
-loadReal();
+/* the file ships with the site, so show its credit before it is fetched */
+$$('.song-credit').forEach(el=>el.hidden=false);
+
+const warmReal=e=>{
+  if(Real.state!=='idle'||!wantsReal())return;
+  if(navigator.connection&&navigator.connection.saveData)return;
+  if(e.target&&e.target.closest&&e.target.closest('#tPlay,#heroPlay,.lab-play,#homeTerms .chip'))loadReal();
+};
+['pointerover','focusin','touchstart'].forEach(ev=>document.addEventListener(ev,warmReal,{passive:true,capture:true}));
 
 /* track position: drag to seek; pause/resume continues from last position */
 const seek=$('#tSeek');let seeking=false;
