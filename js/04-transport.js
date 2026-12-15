@@ -61,6 +61,11 @@ function syncTransport(){
     modeLabel=mk?TERMS[mk].name:'Custom EQ';
   }else if(P.owner==='bias'){
     modeLabel='Loudness bias ('+(P.bias>0?'+':'')+P.bias+' dB)';
+  }else if(P.owner==='res'&&P.res){
+    const parts=[];
+    if(P.res.bits)parts.push(P.res.bits+'-bit');
+    if(P.res.bw)parts.push((P.res.bw/1000)+' kHz band');
+    modeLabel='Audio resolution'+(parts.length?' ('+parts.join(', ')+')':'');
   }else if(P.owner==='quiz'){
     modeLabel=(typeof Quiz!=='undefined'&&Quiz.answered&&typeof TERMS!=='undefined'&&TERMS[Quiz.target])
       ?'Ear training quiz · '+TERMS[Quiz.target].name

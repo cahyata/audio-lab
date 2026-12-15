@@ -112,9 +112,9 @@ function autoCanvas(cv,draw){
 }
 
 /* ================= state ================= */
-const DEF=()=>({eq:Array(9).fill(0),width:.7,depth:.25,sep:1,enc:'none',noise:0,bias:0,xo:{on:false,delay:0,pol:false,hi:0}});
+const DEF=()=>({eq:Array(9).fill(0),width:.7,depth:.25,sep:1,enc:'none',noise:0,bias:0,res:{bits:0,bw:0},xo:{on:false,delay:0,pol:false,hi:0}});
 const P=Object.assign(DEF(),{vol:.35,owner:null,bypass:false,mute:{vox:false,drums:false,bass:false,pad:false}});
-const MODES={eq:'Frequency map',stage:'Soundstage & separation',enc:'Open / closed-back',xo:'Driver coherence',bias:'Loudness bias (ISO 226)',quiz:'Ear training quiz'};
+const MODES={eq:'Frequency map',stage:'Soundstage & separation',enc:'Open / closed-back',xo:'Driver coherence',bias:'Loudness bias (ISO 226)',quiz:'Ear training quiz',res:'Audio resolution'};
 const EQ_BANDS=[
   {f:60,type:'lowshelf',q:.7,label:'60'},{f:150,type:'peaking',q:1,label:'150'},{f:300,type:'peaking',q:1.1,label:'300'},
   {f:600,type:'peaking',q:1.2,label:'600'},{f:1200,type:'peaking',q:1,label:'1.2k'},{f:2800,type:'peaking',q:1.3,label:'2.8k'},

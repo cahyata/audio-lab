@@ -40,7 +40,7 @@
      Fonts stay untagged: their preload URLs must match the @font-face URLs in style.css exactly. -->
 <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/azeret-mono-latin.woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261215">
+<link rel="stylesheet" href="style.css?v=20261216">
 <script>
 /* Home is visible in the markup so the hero paints before the scripts run. When the router will
    start somewhere else (hash or remembered view), hide it until js/09-ui.js has swapped views. */
@@ -84,6 +84,7 @@ if(c||(h?h!=='home':s&&s!=='home'))document.documentElement.classList.add('resum
     <a href="#checklist" data-view="checklist"><span>Checklist</span></a>
     <a href="#multipoint" data-view="multipoint" data-audio="mp"><span>Multipoint</span><i class="nav-dot" aria-hidden="true"></i></a>
     <a href="#pricing" data-view="pricing"><span>Budget vs expensive</span></a>
+    <a href="#resolution" data-view="resolution" data-owner="res"><span>Audio resolution</span><i class="nav-dot" aria-hidden="true"></i></a>
     <a href="#glossary" data-view="glossary"><span>Glossary</span></a>
   </div>
 </nav>
@@ -152,6 +153,7 @@ if(c||(h?h!=='home':s&&s!=='home'))document.documentElement.classList.add('resum
         <li><a href="#driver"><span class="fi-n num">6</span><span class="fi-t">Drivers</span><span class="fi-s">DD, BA, planar, EST and more</span></a></li>
         <li><a href="#coherence"><span class="fi-n num">7</span><span class="fi-t">Coherence</span><span class="fi-s">Two drivers, one crossover</span></a></li>
         <li><a href="#tools"><span class="fi-n num">8</span><span class="fi-t">Test your gear</span><span class="fi-s">Sweep, seal, left/right, ISO 226</span></a></li>
+        <li><a href="#resolution"><span class="fi-n num">9</span><span class="fi-t">Audio resolution</span><span class="fi-s">Sample rate, bit depth, codecs</span></a></li>
       </ol>
       <div class="side-more"><span>Overviews</span>
       <ul class="side-links">
@@ -382,7 +384,7 @@ if(c||(h?h!=='home':s&&s!=='home'))document.documentElement.classList.add('resum
 
 <div class="cat ws-view" id="technicality">
   <h2 class="cat-t">Technicality</h2>
-  <p class="lead"><b>Technicality</b> covers all non-tonal performance: <b>resolution</b> (fine detail), <b>transients</b> (attack and decay), and <b>imaging</b> (positional accuracy and soundstage). Unlike frequency response, technicalities are hard to measure reliably—yet higher resolution, cleaner attack, and sharper positioning are consistently better. This section also covers the hardware behind them: drivers, enclosures, coherence, and wireless multipoint.</p>
+  <p class="lead"><b>Technicality</b> covers all non-tonal performance: <b>resolution</b> (fine detail), <b>transients</b> (attack and decay), and <b>imaging</b> (positional accuracy and soundstage). Digital file resolution is a different thing: see <a href="#resolution">Audio resolution</a>. Unlike frequency response, technicalities are hard to measure reliably—yet higher resolution, cleaner attack, and sharper positioning are consistently better. This section also covers the hardware behind them: drivers, enclosures, coherence, and wireless multipoint.</p>
   <figure class="ov-extra ov-fig fig-plate" id="techFig">
     <figcaption class="fig-cap"><span class="fig-n">Fig. 0</span><span class="fig-t">What a frequency graph can't show</span></figcaption>
     <div class="fig-body">
@@ -774,6 +776,148 @@ if(c||(h?h!=='home':s&&s!=='home'))document.documentElement.classList.add('resum
     </tbody></table></div>
 </section>
 
+<!-- ===== AUDIO RESOLUTION ===== -->
+<section class="sec ws-view ws-lab" id="resolution">
+  <div class="sec-head">
+    <h2>Audio resolution</h2>
+    <p class="lead">Sample rate, bit depth, lossless vs lossy, and wireless codecs — what they change and where the audible difference stops.</p>
+  </div>
+  <div class="split">
+    <div class="prose">
+      <p class="tldr">A bigger number on the file is not the same as more detail you can hear. Above CD quality, blind-test evidence for an audible gain is weak.</p>
+      <details class="prose-more" open><summary>Why? Read the theory</summary>
+        <h3>Two meanings of resolution</h3>
+        <p>In the <a href="#technicality">Technicality overview</a> and the glossary entry <a href="#glossary">&ldquo;Detail / clarity&rdquo;</a>, <b>resolution</b> means fine detail you hear. That mostly comes from tuning, masking and level, not from the file. On this page it means the <b>digital file</b>: sample rate, bit depth, and lossless vs lossy coding.</p>
+
+        <h3>Comparison of common formats</h3>
+        <div class="res-tablewrap">
+          <table id="resTable" class="res-table">
+            <thead><tr><th>Format</th><th>Bandwidth</th><th>Range</th><th>Data rate</th></tr></thead>
+            <tbody>
+              <tr><td>CD 16-bit / 44.1 kHz<small class="res-note">Covers all audible content.</small></td><td>22.05 kHz</td><td>~96 dB</td><td>1,411 kb/s</td></tr>
+              <tr><td>24-bit / 48 kHz<small class="res-note">Common pro / video standard.</small></td><td>24 kHz</td><td>~144 dB</td><td>2,304 kb/s</td></tr>
+              <tr><td>24-bit / 96 kHz<small class="res-note">JAS Hi-Res minimum.</small></td><td>48 kHz</td><td>~144 dB</td><td>4,608 kb/s</td></tr>
+              <tr><td>24-bit / 192 kHz<small class="res-note">Apple's top lossless tier.</small></td><td>96 kHz</td><td>~144 dB</td><td>9,216 kb/s</td></tr>
+              <tr><td>FLAC / ALAC<small class="res-note">Lossless: every sample preserved.</small></td><td>as source</td><td>as source</td><td>smaller</td></tr>
+              <tr><td>MP3 / AAC / Opus<small class="res-note">Lossy: data is discarded to save space; quality depends on the bitrate.</small></td><td>varies</td><td>varies</td><td>varies; Opus 6–510 kb/s</td></tr>
+              <tr><td>SBC<small class="res-note">Bluetooth baseline.</small></td><td>—</td><td>—</td><td>~345 kb/s</td></tr>
+              <tr><td>aptX / aptX HD<small class="res-note">Bluetooth.</small></td><td>—</td><td>—</td><td>352 / 576 kb/s</td></tr>
+              <tr><td>LDAC<small class="res-note">Bluetooth, lossy.</small></td><td>—</td><td>—</td><td>330 / 660 / 990</td></tr>
+              <tr><td>LC3 (LE Audio)<small class="res-note">Replaces SBC in LE Audio.</small></td><td>—</td><td>—</td><td>low bitrate</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>What blind tests found</h3>
+        <ul>
+          <li><b>Meyer &amp; Moran (2007).</b> Listeners could not tell high-resolution audio from CD at better-than-chance rates.</li>
+          <li><b>Nittono (2020).</b> No measurable response to the difference between standard and high-resolution files.</li>
+          <li><b>Reiss (2016).</b> A meta-analysis found only a small effect, mainly for trained listeners.</li>
+          <li><b>Xiph (2012).</b> Argues that 24/192 for playback makes no sense and can raise intermodulation risk.</li>
+          <li><b>Lavry (2012).</b> Disagrees on which single sample rate is best.</li>
+        </ul>
+
+        <h3>Where resolution really lives</h3>
+        <ul>
+          <li><b>Masking.</b> Auditory masking can hide detail that is already present in the file.</li>
+          <li><b>Level.</b> Louder sounds more detailed, so volume-match before judging — see the <a href="#tools" data-open-ttab="bias">Loudness bias (ISO 226) lab</a>.</li>
+          <li><b>Tuning.</b> Frequency response and driver behavior shape perceived detail far more than file resolution.</li>
+          <li><b>Output impedance.</b> With multi-driver IEMs, a high source impedance can shift crossover balance.</li>
+          <li><b>Bluetooth codecs.</b> A low-bitrate wireless link limits detail whatever the source file holds.</li>
+        </ul>
+
+        <h3>Sources</h3>
+        <div id="resSources">
+          <h4>Sample rate and hi-res</h4>
+          <ul>
+            <li><a href="https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem" target="_blank" rel="noopener noreferrer">Nyquist–Shannon sampling theorem</a> — why the rate must exceed twice the highest frequency to capture a band.</li>
+            <li><a href="https://en.wikipedia.org/wiki/44,100_Hz" target="_blank" rel="noopener noreferrer">44,100 Hz</a> — why CD's 44.1 kHz rate covers the audible band.</li>
+            <li><a href="https://people.xiph.org/~xiphmont/demo/neil-young.html" target="_blank" rel="noopener noreferrer">24/192 Music Downloads ... and why they make no sense (Xiph, 2012)</a> — argues high playback rates bring no audible benefit and can add intermodulation risk.</li>
+            <li><a href="https://web.archive.org/web/2024/https://www.aes.org/e-lib/browse.cfm?elib=14195" target="_blank" rel="noopener noreferrer">Meyer &amp; Moran, JAES 55(9), 2007 (abstract)</a> — listeners did not identify high-resolution audio above chance.</li>
+            <li><a href="https://www.bostonaudiosociety.org/explanation.htm" target="_blank" rel="noopener noreferrer">Meyer &amp; Moran, authors' note</a> — the authors' plain-language summary of the 2007 test.</li>
+            <li><a href="https://doi.org/10.17743/jaes.2016.0015" target="_blank" rel="noopener noreferrer">Reiss, JAES 64(6), 2016 (DOI)</a> — meta-analysis: only a small effect, mainly for trained listeners.</li>
+            <li><a href="https://web.archive.org/web/2024/https://aes2.org/publications/elibrary-page/?id=18296" target="_blank" rel="noopener noreferrer">Reiss, 2016 meta-analysis (abstract)</a> — abstract of the same study.</li>
+            <li><a href="https://www.nature.com/articles/s41598-020-78889-9" target="_blank" rel="noopener noreferrer">Nittono, Scientific Reports 10, 21740, 2020</a> — no measurable response to high-resolution files.</li>
+            <li><a href="https://www.lavryengineering.com/pdfs/lavry-white-paper-the_optimal_sample_rate_for_quality_audio.pdf" target="_blank" rel="noopener noreferrer">Lavry, The Optimal Sample Rate for Quality Audio (2012)</a> — a different view on which sample rate is best.</li>
+            <li><a href="https://www.jas-audio.or.jp/english/hi-res-logo-en" target="_blank" rel="noopener noreferrer">Japan Audio Society, Hi-Res Audio definition</a> — the 24-bit / 96 kHz minimum for the Hi-Res logo.</li>
+            <li><a href="https://www.apple.com/newsroom/2021/05/apple-music-announces-spatial-audio-and-lossless-audio/" target="_blank" rel="noopener noreferrer">Apple, Lossless Audio announcement (2021)</a> — lossless tiers up to 24-bit / 192 kHz.</li>
+            <li><a href="https://web.archive.org/web/20250124224319/https://www.riaa.com/high-resolution-audio-initiative-gets-major-boost-with-new-hi-res-music-logo-and-branding-materials-for-digital-retailers/" target="_blank" rel="noopener noreferrer">RIAA Hi-Res Music logo (2015)</a> — the industry definition behind the Hi-Res Music logo.</li>
+          </ul>
+          <h4>Bit depth, formats and wireless</h4>
+          <ul>
+            <li><a href="https://xiph.org/video/vid2.shtml" target="_blank" rel="noopener noreferrer">Xiph, Digital Show &amp; Tell</a> — a visual demonstration of sample rate and bit depth.</li>
+            <li><a href="https://www.sounddevices.com/32-bit-float-files-explained/" target="_blank" rel="noopener noreferrer">Sound Devices, Understanding 32-bit Float</a> — how 32-bit float recording differs from fixed-point bit depth.</li>
+            <li><a href="https://xiph.org/flac/" target="_blank" rel="noopener noreferrer">FLAC</a> — open lossless codec: every sample preserved.</li>
+            <li><a href="https://opus-codec.org/" target="_blank" rel="noopener noreferrer">Opus</a> — open lossy codec, 6–510 kb/s.</li>
+            <li><a href="https://www.sony.net/Products/LDAC/" target="_blank" rel="noopener noreferrer">Sony LDAC</a> — Sony's high-bitrate Bluetooth codec.</li>
+            <li><a href="https://en.wikipedia.org/wiki/AptX" target="_blank" rel="noopener noreferrer">aptX (bitrate table)</a> — aptX and aptX HD bitrates, 352 / 576 kb/s.</li>
+            <li><a href="https://en.wikipedia.org/wiki/LC3_(codec)" target="_blank" rel="noopener noreferrer">LC3</a> — the low-bitrate codec replacing SBC in LE Audio.</li>
+          </ul>
+          <h4>Perceived resolution and fair testing</h4>
+          <ul>
+            <li><a href="https://headphones.com/blogs/features/what-is-resolution-in-audio" target="_blank" rel="noopener noreferrer">Headphones.com, What is DETAIL in IEMs?</a> — perceived detail comes from tuning, not the file.</li>
+            <li><a href="https://crinacle.com/2021/06/04/the-tonal-technical-dichotomy-the-ief-evaluation-system/" target="_blank" rel="noopener noreferrer">Crinacle, The Tonal-Technical Dichotomy</a> — how tonal balance and technical performance differ.</li>
+            <li><a href="https://headphones.com/blogs/features/the-most-important-spec-you-re-not-paying-attention-to-output-impedance-explained-11" target="_blank" rel="noopener noreferrer">Headphones.com, Output Impedance Explained</a> — source impedance can shift multi-driver IEM balance.</li>
+            <li><a href="https://seanolive.blogspot.com/2013/04/the-relationship-between-perception-and.html" target="_blank" rel="noopener noreferrer">Sean Olive, perception and measurement of headphone sound quality</a> — measured vs perceived headphone quality.</li>
+            <li><a href="https://en.wikipedia.org/wiki/ABX_test" target="_blank" rel="noopener noreferrer">ABX test</a> — the forced-choice method used for blind comparisons.</li>
+            <li><a href="https://www.foobar2000.org/components/view/foo_abx" target="_blank" rel="noopener noreferrer">foobar2000 ABX Comparator</a> — a tool for running your own ABX test.</li>
+            <li><a href="https://en.wikipedia.org/wiki/Auditory_masking" target="_blank" rel="noopener noreferrer">Auditory masking</a> — why detail in the file can be inaudible.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+    <div class="lab">
+      <p class="lab-challenge"><span class="lc-k">Try this</span> Pick a rate and bit depth to read the numbers, then press B to A/B the bit-depth and bandwidth degrade on the track.</p>
+
+      <div class="res-explorer">
+        <p class="lab-t">Explorer — no audio</p>
+        <div class="res-selects">
+          <label for="resRate">Sample rate
+            <select id="resRate">
+              <option value="22050">22.05 kHz</option>
+              <option value="32000">32 kHz</option>
+              <option value="44100" selected>44.1 kHz</option>
+              <option value="48000">48 kHz</option>
+              <option value="96000">96 kHz</option>
+              <option value="192000">192 kHz</option>
+            </select>
+          </label>
+          <label for="resBits">Bit depth
+            <select id="resBits">
+              <option value="8">8-bit</option>
+              <option value="16" selected>16-bit</option>
+              <option value="24">24-bit</option>
+            </select>
+          </label>
+        </div>
+        <canvas id="cvRes" class="plot s" role="img" aria-label="Audible band and Nyquist limit for the chosen sample rate"></canvas>
+        <p id="resLine" class="hint" aria-live="polite"></p>
+        <div class="res-readouts">
+          <div><span class="res-lbl">Highest frequency</span> <strong id="resNyq">—</strong></div>
+          <div><span class="res-lbl">Dynamic range</span> <strong id="resDr">—</strong></div>
+          <div><span class="res-lbl">Stereo data rate</span> <strong id="resKbps">—</strong></div>
+          <div><span class="res-lbl">Size per minute</span> <strong id="resMb">—</strong></div>
+        </div>
+      </div>
+
+      <div class="res-degrade">
+        <p class="lab-t">Degrade — A/B the shared track</p>
+        <div class="res-chips-row">
+          <span class="res-lbl">Bit depth</span>
+          <div class="chips" id="resBitChips" role="group" aria-label="Bit depth degrade"></div>
+        </div>
+        <div class="res-chips-row">
+          <span class="res-lbl">Bandwidth</span>
+          <div class="chips" id="resBwChips" role="group" aria-label="Bandwidth degrade"></div>
+        </div>
+        <p id="resStatus" class="hint live-readout" aria-live="polite">Start playback to see the device sample rate.</p>
+        <p id="resNote" class="hint">This lab can only make audio worse. It cannot show 24/192 against CD, and the built-in track is already a 44.1 kHz MP3.</p>
+        <p class="hint">Low bit depth adds noise and the band-limit lowers level slightly. Keep the volume steady and use A/B to compare.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ===== TEST TOOLS ===== -->
 <section class="sec ws-view ws-lab ws-lab-dual" id="tools">
   <div class="sec-head">
@@ -920,16 +1064,17 @@ if(c||(h?h!=='home':s&&s!=='home'))document.documentElement.classList.add('resum
 
 <div class="app-toast" id="appToast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/01-core.js?v=20261215"></script>
-<script src="js/02-audio.js?v=20261215"></script>
-<script src="js/03-plot.js?v=20261215"></script>
-<script src="js/04-transport.js?v=20261215"></script>
-<script src="js/05-tonality.js?v=20261215"></script>
-<script src="js/06-technicality.js?v=20261215"></script>
-<script src="js/07-tools.js?v=20261215"></script>
-<script src="js/08-course.js?v=20261215"></script>
-<script src="js/09-ui.js?v=20261215"></script>
-<script src="js/10-microquiz.js?v=20261215"></script>
-<script src="js/11-summary.js?v=20261215"></script>
+<script src="js/01-core.js?v=20261216"></script>
+<script src="js/02-audio.js?v=20261216"></script>
+<script src="js/03-plot.js?v=20261216"></script>
+<script src="js/04-transport.js?v=20261216"></script>
+<script src="js/05-tonality.js?v=20261216"></script>
+<script src="js/06-technicality.js?v=20261216"></script>
+<script src="js/07-tools.js?v=20261216"></script>
+<script src="js/08-course.js?v=20261216"></script>
+<script src="js/09-ui.js?v=20261216"></script>
+<script src="js/10-microquiz.js?v=20261216"></script>
+<script src="js/11-summary.js?v=20261216"></script>
+<script src="js/12-resolution.js?v=20261216"></script>
 </body>
 </html>

@@ -415,6 +415,85 @@ test('Band dots render on vocals band chips and glossary terms',()=>{
   gdots.forEach(d=>assert(/^[0-7]$/.test(d.dataset.band),'valid glossary band index'));
 });
 
+test('Resolution: explorer maths and plain-language line',()=>{          // owner Task 4
+  const a=resMath(44100,16);
+  assert(a.nyquist===22050&&Math.abs(a.dr-96.32)<.1&&Math.abs(a.kbps-1411.2)<.01&&Math.abs(a.mbPerMin-10.584)<.01,'CD row');
+  const b=resMath(192000,24);
+  assert(b.nyquist===96000&&Math.abs(b.dr-144.48)<.1&&b.kbps===9216&&Math.abs(b.mbPerMin-69.12)<.01,'24/192 row');
+  assert(resMath(48000,24).kbps===2304&&resMath(96000,24).kbps===4608,'24/48 and 24/96 data rates');
+  assert(/Captures up to 48 kHz/.test(resLine(96000,24))&&/Nothing above 20 kHz is audible/.test(resLine(96000,24)),'96 kHz line');
+  assert(/Captures up to 11.025 kHz/.test(resLine(22050,16)),'22.05 kHz line');
+});
+test('Resolution: quantizer curve has 2^bits levels inside full scale',()=>{   // owner Task 2
+  [4,6,8,12].forEach(bits=>{
+    const c=quantCurve(bits),n=c.length,seen=new Set();
+    for(let i=0;i<n;i++){
+      const s=(-1+2*i/(n-1))*RES_HEADROOM;                 // signal value this point stands for
+      if(s>=-1&&s<1)seen.add(+(c[i]*RES_HEADROOM).toFixed(9));
+      if(i)assert(c[i]>=c[i-1],'curve must not decrease');
+    }
+    assert(seen.size===2**bits,bits+'-bit: expected '+2**bits+' levels, got '+seen.size);
+    assert(Math.max(...c.map(Math.abs))<=1,'curve stays inside [-1,1]');
+  });
+});
+test('Resolution: stage targets honour bypass and clamp the cutoff below Nyquist',()=>{  // owner Task 2
+  const keep={bits:8,bw:12000};
+  assert(resTargets(keep,true,22050).wet===0,'bypass routes dry');
+  assert(keep.bits===8&&keep.bw===12000,'bypass must not touch P.res values');
+  const t=resTargets({bits:8,bw:12000},false,22050);
+  assert(t.wet===1&&t.bits===8&&t.cutoff===12000,'active stage');
+  assert(resTargets({bits:0,bw:0},false,22050).wet===0,'Original is dry');
+  assert(resTargets({bits:0,bw:30000},false,22050).cutoff<22050,'cutoff clamped below Nyquist');
+  assert(resTargets({bits:6,bw:0},false,22050).cutoff<22050,'bits-only keeps the filter transparent');
+});
+test('Resolution: leaving the lab resets P.res and commit clears bypass',()=>{   // owner Task 2
+  const own=P.owner;
+  engage('res');P.res={bits:8,bw:5000};
+  P.bypass=true;commit();assert(P.bypass===false&&P.res.bits===8,'commit resets bypass, keeps settings');
+  engage('eq');assert(P.res.bits===0&&P.res.bw===0,'engage(eq) resets P.res');
+  stopTrack();P.owner=own;resetAll();
+});
+test('Resolution: degrade stage in the graph attenuates highs and does not clip',async()=>{  // owner Task 2
+  const sr=44100;
+  async function tone(wet,cut){
+    const oc=new OfflineAudioContext(2,sr/2,sr),g=buildGraph(oc);
+    const o=oc.createOscillator();o.frequency.value=10000;o.connect(g.bias);o.start();
+    g.resDry.gain.value=wet?0:1;g.resWet.gain.value=wet?1:0;g.resLp.forEach(f=>f.frequency.value=cut);
+    const d=(await oc.startRendering()).getChannelData(0);let s=0;for(let i=sr/4;i<d.length;i++)s+=d[i]*d[i];return Math.sqrt(s/(d.length-sr/4));
+  }
+  const dry=await tone(false,20000),wet=await tone(true,5000);
+  assert(dry>.01&&wet<dry*.1,'5 kHz band-limit must cut a 10 kHz tone by >20 dB (dry '+dry.toFixed(4)+', wet '+wet.toFixed(4)+')');
+  const oc=new OfflineAudioContext(2,sr*11,sr),g=buildGraph(oc),D={};
+  g.resDry.gain.value=0;g.resWet.gain.value=1;g.resQ.curve=quantCurve(4);
+  BUS.forEach(b=>D[b.n]=g[b.n].in);for(let s=0;s<64;s++)scheduleStep(oc,D,s,.05+s*STEP);
+  const l=(await oc.startRendering()).getChannelData(0);let pk=0,sum=0;for(let i=0;i<l.length;i++){pk=Math.max(pk,Math.abs(l[i]));sum+=l[i]*l[i]}
+  assert(pk<1.2&&Math.sqrt(sum/l.length)>.02,'4-bit mix: no clipping and still audible, peak '+pk.toFixed(2));
+});
+test('Resolution: view is registered, in the nav, and searchable',()=>{       // owner Task 5 (nav link: Task 3)
+  assert(WS_VIEWS.resolution&&WS_VIEWS.resolution.cat==='Tools & Reference'&&WS_VIEWS.resolution.title==='Audio resolution'&&WS_VIEWS.resolution.splitLab===true,'WS_VIEWS entry');
+  const i=WS_SEQ.indexOf('resolution');assert(i>0&&WS_SEQ[i-1]==='pricing'&&WS_SEQ[i+1]==='glossary','sits between pricing and glossary');
+  const links=$$('#navList a[data-view]').map(a=>a.dataset.view),k=links.indexOf('resolution');
+  assert(k>0&&links[k-1]==='pricing'&&links[k+1]==='glossary','nav link order');
+  assert(document.querySelector('#navList a[data-view="resolution"]').dataset.owner==='res','nav link carries data-owner="res"');
+  assert(SEARCH_INDEX.some(r=>r.type==='view'&&r.id==='resolution'),'quick search finds the page');
+});
+test('Resolution: glossary rows point to the page',()=>{                      // owner Task 5
+  ['Sample rate','Bit depth','Lossless vs lossy','Hi-Res Audio'].forEach(n=>assert(GL.some(r=>r[0]===n&&r[3]==='#resolution'),n+' row'));
+});
+test('Resolution: page structure, comparison table and sources',()=>{         // owner Task 3
+  const sec=document.getElementById('resolution');
+  assert(sec&&sec.classList.contains('ws-view')&&sec.classList.contains('ws-lab'),'section classes');
+  ['resRate','resBits','cvRes','resNyq','resDr','resKbps','resMb','resLine','resBitChips','resBwChips','resStatus','resNote','resTable','resSources'].forEach(id=>assert(document.getElementById(id),'#'+id));
+  assert(document.querySelectorAll('#resTable tbody tr').length>=10,'table rows');
+  const ext=a=>/^https:\/\//.test(a.getAttribute('href')||'');
+  const src=[...document.querySelectorAll('#resSources a')].filter(ext);
+  assert(src.length>=20,'expected the spec source list, got '+src.length);
+  src.forEach(a=>assert(a.target==='_blank'&&/noopener/.test(a.rel)&&/noreferrer/.test(a.rel),'rel/target: '+a.href));
+  const listed=new Set(src.map(a=>a.href));
+  [...sec.querySelectorAll('a')].filter(ext).forEach(a=>assert(listed.has(a.href),'external link missing from #resSources: '+a.href));
+  assert(document.querySelector('.home-side a[href="#resolution"]'),'home figure index links to the page');
+});
+
 (async function run(){
   const frame=document.getElementById('app');
   await new Promise(r=>frame.contentDocument&&frame.contentDocument.readyState==='complete'&&frame.contentWindow.SEC_IDS?r():frame.addEventListener('load',()=>setTimeout(r,600),{once:true}));

@@ -18,9 +18,10 @@ const WS_VIEWS={
   checklist:{cat:'Tools & Reference',title:'Listening checklist',splitLab:false},
   multipoint:{cat:'Tools & Reference',title:'Multipoint connection',splitLab:true},
   pricing:{cat:'Tools & Reference',title:'Budget vs expensive',splitLab:false},
+  resolution:{cat:'Tools & Reference',title:'Audio resolution',splitLab:true},
   glossary:{cat:'Tools & Reference',title:'All terms',splitLab:false}
 };
-const WS_SEQ=['home','path','quiz','tonality','map','vocals','timbre','technicality','punch','stage','enclosure','driver','coherence','tools','checklist','multipoint','pricing','glossary'];
+const WS_SEQ=['home','path','quiz','tonality','map','vocals','timbre','technicality','punch','stage','enclosure','driver','coherence','tools','checklist','multipoint','pricing','resolution','glossary'];
 const TERM_ALIASES={
   flat:'flat','flat (reference)':'flat',
   warm:'warm',
@@ -188,6 +189,7 @@ function syncNavStatus(){
   else if(P.owner==='enc')activeView='enclosure';
   else if(P.owner==='xo')activeView='coherence';
   else if(P.owner==='bias')activeView='tools';
+  else if(P.owner==='res')activeView='resolution';
 
   const activeAudios=new Set();
   if(activeView&&playing())activeAudios.add(activeView);
@@ -398,7 +400,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ================= initialization ================= */
-function syncAll(){syncMap();syncStage();syncEnc();syncXo();if(typeof syncBias==='function')syncBias();syncTransport()}
+function syncAll(){syncMap();syncStage();syncEnc();syncXo();if(typeof syncBias==='function')syncBias();if(typeof syncRes==='function')syncRes();syncTransport()}
 let startView='home';
 const hv=location.hash.slice(1);
 if(WS_VIEWS[hv])startView=hv;

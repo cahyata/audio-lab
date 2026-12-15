@@ -6,6 +6,24 @@ const stoppers=new Map();
 /* each stopper learns who claimed, so quizzes that ride the main track can survive it starting */
 function claim(name){stoppers.forEach((fn,k)=>{if(k!==name)fn(name)})}
 
+/* ---- audio resolution: uniform mid-tread quantizer + stage targets ---- */
+const RES_BIT_STEPS=[12,8,6,4], RES_BW_STEPS=[16000,12000,8000,5000], RES_HEADROOM=2;
+const resCurveCache={};
+function quantCurve(bits){
+  if(resCurveCache[bits])return resCurveCache[bits];
+  const n=2**bits*RES_HEADROOM*8+1,curve=new Float32Array(n),h=2**(bits-1);
+  for(let i=0;i<n;i++){
+    const s=(-1+2*i/(n-1))*RES_HEADROOM;
+    const k=clamp(Math.round(s*h),-h,h-1);
+    curve[i]=(k/h)/RES_HEADROOM;
+  }
+  return resCurveCache[bits]=curve;
+}
+function resTargets(res,byp,nyq){
+  const bits=res.bits||0,bw=res.bw||0;
+  return {wet:(!byp&&(bits||bw))?1:0,bits:bits,cutoff:bw?Math.min(bw,nyq*.97):nyq*.97};
+}
+
 const noiseCache=new WeakMap();
 function getNoise(c){let b=noiseCache.get(c);if(!b){b=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noiseCache.set(c,b)}return b}
 function makeIR(c,sec=1.8){
@@ -23,7 +41,15 @@ function buildGraph(c){
   g.noiseOut=c.createGain();g.noiseOut.gain.value=0;g.noiseOut.connect(g.master);
   g.noiseLow=c.createGain();g.noiseLow.gain.value=ENC.none.low;g.noiseLow.connect(g.noiseOut);
   g.noiseMid=c.createGain();g.noiseMid.gain.value=ENC.none.mid;g.noiseMid.connect(g.noiseOut);
-  g.bias=c.createGain();g.bias.gain.value=1;g.bias.connect(g.master);
+  g.bias=c.createGain();g.bias.gain.value=1;
+  /* resolution stage: dry path plus band-limit -> quantize path, both into master */
+  g.resDry=c.createGain();g.resDry.gain.value=1;g.bias.connect(g.resDry);g.resDry.connect(g.master);
+  g.resPre=c.createGain();g.resPre.gain.value=1/RES_HEADROOM;g.bias.connect(g.resPre);
+  g.resLp=[0,1].map(()=>{const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=c.sampleRate*.45;f.Q.value=BUTTER_Q;return f});
+  g.resPre.connect(g.resLp[0]);g.resLp[0].connect(g.resLp[1]);
+  g.resQ=c.createWaveShaper();g.resQ.curve=null;g.resQ.oversample='none';g.resLp[1].connect(g.resQ);
+  g.resPost=c.createGain();g.resPost.gain.value=RES_HEADROOM;g.resQ.connect(g.resPost);
+  g.resWet=c.createGain();g.resWet.gain.value=0;g.resPost.connect(g.resWet);g.resWet.connect(g.master);
   g.enc=c.createBiquadFilter();g.enc.type='lowshelf';g.enc.frequency.value=110;g.enc.connect(g.bias);
   g.trim=c.createGain();g.trim.connect(g.enc);
   g.eq=EQ_BANDS.map(b=>{const f=c.createBiquadFilter();f.type=b.type;f.frequency.value=b.f;f.Q.value=b.q;f.gain.value=0;return f});
@@ -86,6 +112,11 @@ function applyParams(){
   G.trim.gain.setTargetAtTime(dB(-.7*Math.max(0,...eqVals)),t,.03);
   G.master.gain.setTargetAtTime(P.vol*P.vol*1.5,t,.03);
   G.bias.gain.setTargetAtTime(dB(biasDb),t,.03);
+  const t2=resTargets(P.res,byp,ctx.sampleRate/2);
+  G.resWet.gain.setTargetAtTime(t2.wet,t,.02);G.resDry.gain.setTargetAtTime(1-t2.wet,t,.02);
+  G.resLp.forEach(f=>f.frequency.setTargetAtTime(t2.cutoff,t,.02));
+  const bits=t2.bits||0;
+  if(bits!==G.resBits){G.resBits=bits;G.resQ.curve=bits?quantCurve(bits):null}
   const pad=m.pad?0:lerp(1.9,1,sep);
   const lv={vox:m.vox?0:1,kick:m.drums?0:1,snare:m.drums?0:1,hat:m.drums?0:1,bass:m.bass?0:1,padL:pad,padR:pad};
   BUS.forEach(b=>{const n=G[b.n];n.in.gain.setTargetAtTime(lv[b.n],t,.03);n.pan.pan.setTargetAtTime(clamp(b.pan*st.spread,-1,1),t,.05);n.send.gain.setTargetAtTime(b.send*st.depth*1.6,t,.05)});
@@ -255,6 +286,7 @@ function engage(owner){
     if(owner!=='stage'){P.width=d.width;P.depth=d.depth;P.sep=d.sep}
     if(owner!=='enc'){P.enc='none';P.noise=0}
     if(owner!=='bias')P.bias=0;
+    if(owner!=='res')P.res=d.res;
     if(owner!=='xo')P.xo=d.xo;
     P.owner=owner;
   }
