@@ -404,4 +404,5 @@ const hv=location.hash.slice(1);
 if(WS_VIEWS[hv])startView=hv;
 else{try{const sv=sessionStorage.getItem('lab-audio-view');if(sv&&WS_VIEWS[sv])startView=sv}catch(e){}}
 syncAll();renderMP();wsOpen(startView,{initial:true});syncNavStatus();
+document.documentElement.classList.remove('resume');
 if(typeof sizes==='function')sizes();

@@ -66,6 +66,8 @@ Never open `index.html` or `tests.html` directly over `file://`; `fetch()` for t
   - Stage lab (`P.owner === 'stage'`) must always return `'synth'`.
   - Preserve strict priority order: `P.owner === 'stage'` (`'synth'`) → `Song.use && Song.buf` (`'user'`) → `Song.forceSynth` (`'synth'`, default `false`) → `Real.state === 'ok'` (`'real'`) → `'synth'`.
   - The built-in MP3 (4.4 MB) is **not** fetched at startup. `loadReal()` runs on first need (`startTrack()`, or hover/focus on a play button) and is idempotent (`Real.state` goes `'idle'` → `'loading'` → `'ok'`/`'err'`). Until then the UI shows the built-in track through `uiSource()`, while playback still follows `pickSource()`. Do not add an eager `loadReal()` call back to startup.
+- **Home Ships Visible (LCP)**:
+  - `#home` carries `ws-on` in `index.html` so the hero paints before the scripts run; the `<head>` script adds `html.resume` (hiding it in CSS) only when the router will start on another view, and `js/09-ui.js` removes the class after `wsOpen(startView,{initial:true})`. Keep that script's start-view logic in step with `startView` in `js/09-ui.js`.
 - **A/B Bypass (`P.bypass`)**:
   - Bypass in `applyParams()` temporarily routes around active effects **without** clearing user custom settings (`P.eq`, `P.xo`, `P.enc`, `P.width`, `P.depth`, `P.sep`, `P.noise`, `P.bias`).
   - `commit()` must reset `P.bypass = false` so any newly adjusted control takes effect immediately.

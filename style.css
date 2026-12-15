@@ -163,6 +163,8 @@ body:not(.course) .ws-view.ws-on{
   animation:viewIn .18s ease;
 }
 @keyframes viewIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* home ships visible; hide it while the router is about to start on another view */
+html.resume body:not(.course) #home.ws-on{display:none}
 
 /* Category summary inside workspace */
 body:not(.course) .cat.ws-view.ws-on{

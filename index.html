@@ -38,6 +38,12 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/azeret-mono-latin.woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>
+/* Home is visible in the markup so the hero paints before the scripts run. When the router will
+   start somewhere else (hash or remembered view), hide it until js/09-ui.js has swapped views. */
+try{var h=location.hash.slice(1),s=sessionStorage.getItem('lab-audio-view');
+if(h?h!=='home':s&&s!=='home')document.documentElement.classList.add('resume')}catch(e){}
+</script>
 </head>
 <body>
 <a class="skip" href="#mainContent">Skip to content</a>
@@ -107,7 +113,7 @@
 
 <main id="mainContent">
 <h1 class="sr-only" id="wsHeading" tabindex="-1" hidden>Audio Lab for IEMs &amp; Headsets</h1>
-<header class="hero ws-view" id="home">
+<header class="hero ws-view ws-on" id="home">
   <div class="home-grid">
     <div class="home-main">
       <p class="hero-kicker">Audio Lab for IEMs and headsets</p>
