@@ -158,7 +158,7 @@ class FreqPlot{
         c.strokeStyle=T.accent;c.lineWidth=1.5;
         c.beginPath();c.moveTo(this.pl,y0);c.lineTo(w-this.pr,y0);c.stroke();
       }
-      const isByp=!!P.bypass&&!!P.owner&&((o.curve===eqCurve&&(P.owner==='eq'||P.owner==='quiz'))||(o.curve===xoCurve&&P.owner==='xo'));
+      const os=ownerSpec(),isByp=!!P.bypass&&!!os&&!!os.curves&&os.curves().includes(o.curve);
       c.beginPath();
       for(let i=0;i<cvData.length;i++){const x=this.X(FREQS[i]),y=clamp(Y(cvData[i]),top,bot);i?c.lineTo(x,y):c.moveTo(x,y)}
       if(isByp){c.globalAlpha=.38;c.setLineDash([6,4])}
@@ -227,6 +227,9 @@ function startPlotLoop(){
   })();
 }
 requestPlotDraw();
+subscribe('theme',requestPlotDraw);
+subscribe('transport',s=>{if(s.playing)startPlotLoop();else requestPlotDraw()});
+
 /* animate every EQ-curve plot toward the preset about to be committed */
 function eqMorph(){plots.forEach(p=>{if(p.o.curve===eqCurve)p.morph()})}
 

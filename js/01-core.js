@@ -81,7 +81,19 @@ function readTheme(){
   theme.bands=['--band-sub','--band-bass','--band-lowmid','--band-mid','--band-uppermid','--band-presence','--band-treble','--band-air'].map(g);
 }
 const redrawers=[];
-function onTheme(){readTheme();const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=theme.bg;redrawers.forEach(f=>f());if(typeof requestPlotDraw==='function')requestPlotDraw()}
+/* Lab events: a module publishes what happened and every interested module subscribes from its
+   own file, so no caller needs to know which scripts exist or have loaded yet.
+     'theme'      the colour theme changed (theme.* is fresh)
+     'sync'       P changed: every lab re-reads it into its controls (see syncAll)
+     'transport'  the transport state was re-synced; the argument is {playing}
+     'ping'       a lab action a course mission may be waiting for; the argument is the mission key */
+const LISTENERS={};
+function subscribe(ev,fn){(LISTENERS[ev]||(LISTENERS[ev]=[])).push(fn)}
+function publish(ev,arg){(LISTENERS[ev]||[]).forEach(fn=>fn(arg))}
+/* labs call ping(key) when the listener does something a course mission may be waiting for;
+   the keys a step needs are its checks in js/08-course.js */
+const ping=key=>publish('ping',key);
+function onTheme(){readTheme();const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=theme.bg;redrawers.forEach(f=>f());publish('theme')}
 function getThemePref(){
   const v=store.get(THEME_KEY,'auto');
   return THEME_CYCLE.includes(v)?v:'auto';
@@ -128,7 +140,18 @@ function autoCanvas(cv,draw){
 /* ================= state ================= */
 const DEF=()=>({eq:Array(9).fill(0),width:.7,depth:.25,sep:1,enc:'none',noise:0,bias:0,res:{bits:0,bw:0},xo:{on:false,delay:0,pol:false,hi:0}});
 const P=Object.assign(DEF(),{vol:.35,owner:null,bypass:false,mute:{vox:false,drums:false,bass:false,pad:false}});
-const MODES={eq:'Frequency map',stage:'Soundstage & separation',enc:'Open / closed-back',xo:'Driver coherence',bias:'Loudness bias (ISO 226)',quiz:'Ear training quiz',res:'Audio resolution'};
+/* Audio owners: the lab that currently drives the shared transport chain.
+   Each lab registers itself with defineOwner() in its own file; engage(), pickSource(),
+   syncTransport(), syncNavStatus() and the plot bypass look read this table instead of
+   comparing P.owner to names. A spec has:
+     view   nav view that shows the owner's live dot
+     mode   transport label (label() may refine it with live state)
+     keeps  P fields the owner keeps when it takes over; every other DEF() field resets
+     synth  non-empty = the owner must play the synth track; the text is its source label
+     curves() plot curve functions drawn as 'original' while bypass is on */
+const OWNERS={};
+function defineOwner(id,spec){OWNERS[id]=Object.assign({view:null,mode:id,keeps:[],synth:'',label:null,curves:null},spec)}
+const ownerSpec=()=>OWNERS[P.owner]||null;
 const EQ_BANDS=[
   {f:60,type:'lowshelf',q:.7,label:'60'},{f:150,type:'peaking',q:1,label:'150'},{f:300,type:'peaking',q:1.1,label:'300'},
   {f:600,type:'peaking',q:1.2,label:'600'},{f:1200,type:'peaking',q:1,label:'1.2k'},{f:2800,type:'peaking',q:1.3,label:'2.8k'},

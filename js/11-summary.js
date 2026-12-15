@@ -5,27 +5,22 @@ const CS_LABS=['map','vocals','timbre','punch','stage','coherence'];
 const CS_SRC={quiz:'Final quiz',map:'Frequency map',vocals:'Vocals',timbre:'Timbre',punch:'Transients',stage:'Soundstage',coherence:'Coherence'};
 function csEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function csGet(key){
-  if(typeof store==='undefined'||!store||typeof store.get!=='function')return {};
   const v=store.get(key,{});
   return v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 }
 function csName(lab,k){
   k=String(k);
   if(lab==='map'||lab==='quiz'){
-    if(typeof TERMS!=='undefined'&&TERMS&&TERMS[k]&&TERMS[k].name)return String(TERMS[k].name);
+    if(TERMS&&TERMS[k]&&TERMS[k].name)return String(TERMS[k].name);
     return k;
   }
-  const tbl=lab==='vocals'?(typeof VBANDS!=='undefined'?VBANDS:null)
-    :lab==='timbre'?(typeof TPRE!=='undefined'?TPRE:null)
-    :lab==='punch'?(typeof TRPRE!=='undefined'?TRPRE:null)
-    :lab==='stage'?(typeof SPRE!=='undefined'?SPRE:null)
-    :lab==='coherence'?(typeof XPRE!=='undefined'?XPRE:null):null;
+  const tbl=lab==='vocals'?VBANDS:lab==='timbre'?TPRE:lab==='punch'?TRPRE:lab==='stage'?SPRE:lab==='coherence'?XPRE:null;
   return tbl&&tbl[k]&&tbl[k][0]!=null?String(tbl[k][0]):k;
 }
 function renderCourseSummary(el){
-  if(!el||typeof el.appendChild!=='function'||typeof document==='undefined')return;
-  const steps=typeof STEPS!=='undefined'&&Array.isArray(STEPS)?STEPS:[];
-  const S=typeof St!=='undefined'&&St&&typeof St==='object'?St:null;
+  if(!el)return;
+  const steps=Array.isArray(STEPS)?STEPS:[];
+  const S=St;
   const done=S&&Array.isArray(S.done)?S.done:[];
   const total=steps.length||done.length;
   let finished=0;
@@ -109,11 +104,11 @@ function renderCourseSummary(el){
           });
           S.step=0;
         }
-        if(typeof stStart==='function')stStart(0);
+        stStart(0);
         return;
       }
       const i=+b.dataset.csGo;
-      if(typeof stStart==='function'&&Number.isFinite(i))stStart(i);
+      if(Number.isFinite(i))stStart(i);
     });
   }
 }

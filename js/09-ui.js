@@ -77,17 +77,15 @@ document.addEventListener('keydown',e=>{
 });
 
 function refreshPlots(){
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  requestPlotDraw();
   requestAnimationFrame(()=>{
-    if(typeof plots!=='undefined'){
-      plots.forEach(p=>{
-        const r=p.cv.getBoundingClientRect();
-        p.vis=r.width>0&&r.height>0;
-        if(p.vis){p.resize();p.draw()}
-      });
-    }
-    if(typeof redrawers!=='undefined')redrawers.forEach(f=>f());
-    if(typeof sizes==='function')sizes();
+    plots.forEach(p=>{
+      const r=p.cv.getBoundingClientRect();
+      p.vis=r.width>0&&r.height>0;
+      if(p.vis){p.resize();p.draw()}
+    });
+    redrawers.forEach(f=>f());
+    sizes();
   });
 }
 (function watchDpr(){
@@ -109,7 +107,7 @@ function wsOpen(id,opts){
     if(SEC_IDS.includes(id)){
       const targetStep=stepOf(id);
       if(targetStep!==St.step)stGo(targetStep);
-      if(opts&&opts.term&&typeof TERMS!=='undefined'&&TERMS[opts.term]){
+      if(opts&&opts.term&&TERMS[opts.term]){
         engage('eq');P.eq=[...TERMS[opts.term].eq];commit();
       }
       return;
@@ -171,10 +169,10 @@ function wsSwap(id,opts){
     $$('.lab,.labstack,.prose,.split',viewEl).forEach(el=>{el.scrollTop=0});
   }
   setDrawer(false);
-  if(opts&&opts.term&&typeof TERMS!=='undefined'&&TERMS[opts.term]){
+  if(opts&&opts.term&&TERMS[opts.term]){
     engage('eq');P.eq=[...TERMS[opts.term].eq];commit();
   }
-  if(vid==='quiz'&&typeof quizEnsureInit==='function')quizEnsureInit();
+  if(vid==='quiz')quizEnsureInit();
   if(!(opts&&opts.initial)){
     const ra=$('#routeAnnouncer');
     if(ra)ra.textContent=meta.cat+': '+meta.title;
@@ -186,23 +184,13 @@ function wsSwap(id,opts){
   refreshPlots();
 }
 
+subscribe('transport',()=>syncNavStatus());
 function syncNavStatus(){
-  let activeView=null;
-  if(P.owner==='eq')activeView='map';
-  else if(P.owner==='quiz')activeView='quiz';
-  else if(P.owner==='stage')activeView='stage';
-  else if(P.owner==='enc')activeView='enclosure';
-  else if(P.owner==='xo')activeView='coherence';
-  else if(P.owner==='bias')activeView='tools';
-  else if(P.owner==='res')activeView='resolution';
+  const os=ownerSpec(),activeView=os?os.view:null;
 
   const activeAudios=new Set();
   if(activeView&&playing())activeAudios.add(activeView);
-  if(busy.has('vox'))activeAudios.add('vocals');
-  if(busy.has('tim'))activeAudios.add('timbre');
-  if(busy.has('kloop')||busy.has('trloop')||busy.has('kickhit')||busy.has('trhit'))activeAudios.add('punch');
-  if(busy.has('mp'))activeAudios.add('multipoint');
-  if(busy.has('sw')||busy.has('chan')||busy.has('seal'))activeAudios.add('tools');
+  busy.forEach(id=>{const d=DEMOS[id];if(d&&d.view)activeAudios.add(d.view)});
 
   links.forEach(a=>{
     const v=a.dataset.view;
@@ -212,7 +200,7 @@ function syncNavStatus(){
     a.classList.toggle('is-playing',isPlay);
     a.classList.toggle('is-bypass',Boolean(isOwner&&P.bypass));
   });
-  if(busy.size>0&&typeof startPlotLoop==='function')startPlotLoop();
+  if(busy.size>0)startPlotLoop();
 }
 
 /* brand, topbar, drawer, theme */
@@ -281,18 +269,14 @@ const SEARCH_INDEX=[];
 Object.entries(WS_VIEWS).forEach(([id,m])=>{
   SEARCH_INDEX.push({type:'view',id,title:m.title,sub:m.cat,hay:(m.title+' '+m.cat+' '+id).toLowerCase()});
 });
-if(typeof TERM_ORDER!=='undefined'&&typeof TERMS!=='undefined'){
-  TERM_ORDER.forEach(k=>{
-    const t=TERMS[k];
-    SEARCH_INDEX.push({type:'term',id:'map',term:k,title:t.name,sub:'EQ Preset · '+t.zone,hay:(t.name+' '+k+' '+t.zone+' '+t.def).toLowerCase()});
-  });
-}
-if(typeof GL!=='undefined'){
-  GL.forEach(r=>{
-    const tk=TERM_ALIASES[r[0].toLowerCase().trim()]||null;
-    SEARCH_INDEX.push({type:'gl',id:r[3].slice(1),term:tk,title:r[0],sub:r[2],hay:(r[0]+' '+r[1]+' '+r[2]).toLowerCase()});
-  });
-}
+TERM_ORDER.forEach(k=>{
+  const t=TERMS[k];
+  SEARCH_INDEX.push({type:'term',id:'map',term:k,title:t.name,sub:'EQ Preset · '+t.zone,hay:(t.name+' '+k+' '+t.zone+' '+t.def).toLowerCase()});
+});
+GL.forEach(r=>{
+  const tk=TERM_ALIASES[r[0].toLowerCase().trim()]||null;
+  SEARCH_INDEX.push({type:'gl',id:r[3].slice(1),term:tk,title:r[0],sub:r[2],hay:(r[0]+' '+r[1]+' '+r[2]).toLowerCase()});
+});
 
 let searchMatches=[],searchIdx=-1;
 navSearch.setAttribute('role','combobox');
@@ -405,7 +389,6 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ================= initialization ================= */
-function syncAll(){syncMap();syncStage();syncEnc();syncXo();if(typeof syncBias==='function')syncBias();if(typeof syncRes==='function')syncRes();syncTransport()}
 let startView='home';
 const hv=location.hash.slice(1);
 if(WS_VIEWS[hv])startView=hv;
@@ -416,4 +399,4 @@ syncAll();renderMP();wsOpen(startView,{initial:true});syncNavStatus();
 /* wait for the later scripts (ear checks) so they attach to the labs before the course moves them */
 if(St.resume)document.addEventListener('DOMContentLoaded',()=>{St.resume=false;stStart(St.step)},{once:true});
 document.documentElement.classList.remove('resume');
-if(typeof sizes==='function')sizes();
+sizes();

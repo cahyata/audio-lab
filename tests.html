@@ -480,6 +480,68 @@ test('Resolution: view is registered, in the nav, and searchable',()=>{       //
 test('Resolution: glossary rows point to the page',()=>{                      // owner Task 5
   ['Sample rate','Bit depth','Lossless vs lossy','Hi-Res Audio'].forEach(n=>assert(GL.some(r=>r[0]===n&&r[3]==='#resolution'),n+' row'));
 });
+test('Owners: each registered owner has a view, a nav link, a mode label, and known kept fields',()=>{
+  const ids=['eq','quiz','stage','enc','xo','bias','res'];
+  assert(Object.keys(OWNERS).sort().join()===ids.slice().sort().join(),'owner set changed: '+Object.keys(OWNERS));
+  ids.forEach(id=>{
+    const o=OWNERS[id];
+    assert(WS_VIEWS[o.view],id+' view '+o.view+' is a workspace view');
+    assert($('#navList a[data-view="'+o.view+'"]'),id+' nav link');
+    assert(o.mode,id+' mode label');
+    o.keeps.forEach(k=>assert(k in DEF(),id+' keeps unknown field '+k));
+  });
+  assert(OWNERS.stage.synth&&ids.every(id=>id==='stage'||!OWNERS[id].synth),'only the stage lab forces the synth track');
+});
+test('Owners: engage keeps declared fields and resets every other field',()=>{
+  const own=P.owner;
+  engage('stage');P.width=.2;
+  engage('eq');assert(P.width===DEF().width,'engage(eq) resets stage width');
+  P.eq=[...TERMS.muddy.eq];engage('quiz');assert(P.eq.join()===TERMS.muddy.eq.join(),'quiz keeps P.eq');
+  engage('res');assert(P.eq.every(v=>v===0),'res resets P.eq');
+  P.owner='eq';syncNavStatus();assert($('#navList a[data-view="map"]').classList.contains('has-audio'),'owner eq lights its nav link');
+  stopTrack();P.owner=own;resetAll();
+});
+test('Demos: every demo points at a workspace view and has a halt() only if it can be stopped',()=>{
+  const ids=['vox','tim','kloop','trloop','sw','seal','kickhit','trhit','mp','chan'];
+  assert(Object.keys(DEMOS).sort().join()===ids.slice().sort().join(),'demo set changed: '+Object.keys(DEMOS));
+  ids.forEach(id=>{const d=DEMOS[id];assert(WS_VIEWS[d.view],id+' view '+d.view);assert(!d.halt||typeof d.on==='function',id+' stoppable demos report on()');assert(!!d.halt===stoppers.has(id),id+' stopper iff halt')});
+});
+test('Demos: starting one stops the other, clears busy, repaints the button and the nav dot',()=>{
+  voxStart();
+  assert(Vox.on&&busy.has('vox')&&$('#voxPlay').getAttribute('aria-pressed')==='true'&&$('#voxPlay').textContent==='Stop vocals','vox is live');
+  assert($('#navList a[data-view="vocals"]').classList.contains('is-playing'),'nav dot lights for vocals');
+  timStart();
+  assert(!Vox.on&&!busy.has('vox')&&$('#voxPlay').getAttribute('aria-pressed')==='false'&&$('#voxPlay').textContent==='Play vocals','claim stops vox and repaints it');
+  assert(Tim.on&&busy.has('tim')&&$('#navList a[data-view="timbre"]').classList.contains('is-playing'),'tim is live');
+  demoStop('tim');
+  assert(!Tim.on&&!busy.has('tim')&&!$('#navList a[data-view="timbre"]').classList.contains('is-playing'),'stop clears busy and the nav dot');
+  demoStop('tim');assert(!busy.has('tim'),'stopping twice is harmless');
+});
+test('Demos: a one-shot hit stays busy for its window and lights the nav dot',async()=>{
+  demoPulse('kickhit',60);
+  assert(busy.has('kickhit')&&$('#navList a[data-view="punch"]').classList.contains('is-playing'),'busy while ringing');
+  await new Promise(r=>setTimeout(r,140));
+  assert(!busy.has('kickhit')&&!$('#navList a[data-view="punch"]').classList.contains('is-playing'),'cleared afterwards');
+});
+test('Missions: ckKeys splits a check into its mission keys',()=>{
+  assert(ckKeys('a:x&b:y|c:z*3').join()==='a:x,b:y,c:z','strips operators and repeat counts');
+});
+test('Missions: every key a course check waits for is pinged somewhere in the labs',async()=>{
+  const files=await Promise.all($$('script[src^="js/"]').map(s=>fetch(s.src).then(r=>r.text())));
+  const src=files.join('\n');
+  const lits=new Set([...src.matchAll(/'([a-z]+:[a-z_0-9]+|play)'/g)].map(m=>m[1]));
+  const prefixes=[...src.matchAll(/'([a-z]+:)'\s*\+/g)].map(m=>m[1]);
+  const bad=[];
+  STEPS.forEach(s=>s.checks.forEach(ck=>ckKeys(ck).forEach(k=>{if(!lits.has(k)&&!prefixes.some(p=>k.startsWith(p)))bad.push(s.s+': '+k)})));
+  assert(!bad.length,'mission keys nothing pings: '+bad.join(', '));
+});
+test('Missions: ping() reaches the course (listener publishes, course subscribes)',()=>{
+  const on=St.course,keepTasks=JSON.stringify(St.tasks),keepStep=St.step,keepHeard=new Map(heard);
+  St.course=true;St.step=0;heard=new Map();
+  ping('play');
+  assert(heard.get('play')===1,'ping reaches coursePing');
+  St.course=on;St.step=keepStep;St.tasks=JSON.parse(keepTasks);heard=keepHeard;
+});
 test('Resolution: page structure, comparison table and sources',()=>{         // owner Task 3
   const sec=document.getElementById('resolution');
   assert(sec&&sec.classList.contains('ws-view')&&sec.classList.contains('ws-lab'),'section classes');

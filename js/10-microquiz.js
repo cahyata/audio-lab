@@ -15,7 +15,7 @@ function mqPick(pool,target,n){
   n=Math.max(1,Math.min(n,pool.length)); /* tolerate pools smaller than the requested choice count */
   return mqShuffle([target,...mqShuffle(pool.filter(k=>k!==target)).slice(0,n-1)]);
 }
-function mqPing(id){if(typeof coursePing==='function')coursePing('mq:'+id)}
+function mqPing(id){ping('mq:'+id)}
 function mqMiss(id){const o=mqMisses[id];return o&&typeof o==='object'&&!Array.isArray(o)?o:(mqMisses[id]={})}
 function mqBumpMiss(id,k,dir){const o=mqMiss(id);o[k]=Math.max(0,(+o[k]||0)+dir);store.set(MQ_MISS_KEY,mqMisses)}
 function mqWeightedTarget(id,pool,prev){
@@ -39,7 +39,7 @@ function mqSetStreak(id,v){mqStreaks[id]=v;store.set(MQ_STREAK_KEY,mqStreaks)}
 /* ---- Feature 1: Auto A/B on the frequency map ---- */
 const MQAB={on:false,id:0,ticks:0,btn:null,label:null};
 function mqAbName(){
-  if(typeof matchTerm==='function'&&typeof TERMS!=='undefined'){
+  {
     const k=matchTerm();
     if(k&&TERMS[k])return TERMS[k].name;
   }
@@ -61,29 +61,27 @@ function mqAbStop(restore){
   if(MQAB.id){clearInterval(MQAB.id);MQAB.id=0}
   MQAB.ticks=0;
   if(restore&&P.bypass){
-    if(typeof toggleBypass==='function')toggleBypass();
-    else{P.bypass=false;applyParams();if(typeof syncTransport==='function')syncTransport()}
+    toggleBypass();
   }
   mqAbPaint();
 }
 function mqAbTick(){
   if(!MQAB.on)return;
-  if(typeof playing!=='function'||!playing()){mqAbStop(true);return}
+  if(!playing()){mqAbStop(true);return}
   MQAB.ticks++;
   if(MQAB.ticks>=MQ_STEPS){
     MQAB.ticks=0;
     /* use the transport's own A/B path so every indicator stays in sync */
-    if(typeof toggleBypass==='function')toggleBypass();
-    else{P.bypass=!P.bypass;applyParams();if(typeof syncTransport==='function')syncTransport()}
+    toggleBypass();
   }
   mqAbPaint();
 }
 function mqAbToggle(){
   if(MQAB.on){mqAbStop(true);return}
   if(MQ.map&&MQ.map.d.open)mqClose('map',false);
-  if(typeof engage==='function')engage('eq');
+  engage('eq');
   if(!P.owner)P.owner='eq';
-  if(P.bypass&&typeof toggleBypass==='function')toggleBypass(); /* start on A */
+  if(P.bypass)toggleBypass(); /* start on A */
   MQAB.on=true;MQAB.ticks=0;
   MQAB.id=setInterval(mqAbTick,MQ_TICK);
   mqAbPaint();
@@ -105,19 +103,19 @@ function mqInjectAuto(){
 
 /* ---- per-lab answer setup: reuse the labs' existing audio paths ---- */
 function mqMapReset(){
-  if(typeof plotEq!=='undefined'&&plotEq){plotEq.o.curve=eqCurve;plotEq.o.hi=[]}
-  if(typeof syncMap==='function')syncMap();
-  if(typeof plotEq!=='undefined'&&plotEq&&plotEq.draw)plotEq.draw();
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  if(plotEq){plotEq.o.curve=eqCurve;plotEq.o.hi=[]}
+  syncMap();
+  if(plotEq&&plotEq.draw)plotEq.draw();
+  requestPlotDraw();
 }
 function mqMapApply(k){
   mqMapReset();
   /* 'quiz' ownership preserves P.eq on engage(), just like the main ear-training quiz */
-  if(typeof engage==='function')engage('quiz');
+  engage('quiz');
   P.eq=[...TERMS[k].eq];
-  if(typeof commit==='function')commit();
+  commit();
   /* keep the answer off the graph and off the term card until guessed */
-  if(typeof plotEq!=='undefined'&&plotEq){plotEq.o.curve=null;plotEq.o.hi=[]}
+  if(plotEq){plotEq.o.curve=null;plotEq.o.hi=[]}
   const term=$('#map .term');
   if(term){
     const n=$('#tdName');if(n)n.textContent='Mystery EQ';
@@ -127,43 +125,42 @@ function mqMapApply(k){
     const c=$('#tdCause');if(c)c.textContent='The answer stays hidden until you choose.';
     const badge=$('#eqStateBadge');if(badge)badge.textContent='Mystery';
   }
-  if(typeof markChip==='function'&&$('#termChips'))markChip($('#termChips'),'');
-  if(typeof plotEq!=='undefined'&&plotEq&&plotEq.draw)plotEq.draw();
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  if($('#termChips'))markChip($('#termChips'),'');
+  if(plotEq&&plotEq.draw)plotEq.draw();
+  requestPlotDraw();
 }
 function mqVoxReset(){
-  if(typeof voxSync==='function')voxSync();
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  voxSync();
+  requestPlotDraw();
 }
 function mqVoxApply(k){
-  if(typeof voxSync!=='function')return;
   Vox.band=k;voxSync();
-  if(!Vox.on&&typeof voxStart==='function')voxStart();
-  else if(typeof voxFilters==='function')voxFilters();
-  if(typeof plotVox!=='undefined'&&plotVox)plotVox.o.hi=[];
+  if(!Vox.on)voxStart();
+  else voxFilters();
+  if(plotVox)plotVox.o.hi=[];
   const info=$('#voxBandInfo');if(info)info.textContent='One band is soloed. Listen and guess which one.';
-  if(typeof markChip==='function')markChip($('#voxBands'),'');
-  if(typeof plotVox!=='undefined'&&plotVox&&plotVox.draw)plotVox.draw();
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  markChip($('#voxBands'),'');
+  if(plotVox&&plotVox.draw)plotVox.draw();
+  requestPlotDraw();
 }
 function mqTimMask(on){
   ['#cvWave','#cvHarm'].forEach(s=>{const el=$(s);if(el)el.classList.toggle('mq-mask',on)});
 }
 function mqTimReset(){
   mqTimMask(false);
-  if(typeof timSync==='function')timSync();
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  timSync();
+  requestPlotDraw();
 }
 function mqTimApply(k){
   Tim.amps=[...TPRE[k][1]];
   mqTimReset();
-  /* voxStart()/timStart() already claim() the demo and register their stoppers */
-  if(!Tim.on&&typeof timStart==='function')timStart();
-  else if(typeof timUpdate==='function')timUpdate();
+  /* demoStart() claims the audio and demoStop() is the demo's stopper */
+  if(!Tim.on)timStart();
+  else timUpdate();
   mqTimMask(true);
-  if(typeof markChip==='function')markChip($('#timPresets'),'');
-  if(typeof drawWave==='function')drawWave();
-  if(typeof drawHarm==='function')drawHarm();
+  markChip($('#timPresets'),'');
+  drawWave();
+  drawHarm();
 }
 function mqTrMask(on){
   ['#cvTr'].forEach(s=>{const el=$(s);if(el)el.classList.toggle('mq-mask',on)});
@@ -172,20 +169,17 @@ function mqTrMask(on){
 }
 function mqTrReset(){
   mqTrMask(false);
-  if(typeof trSync==='function')trSync();
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  trSync();
+  requestPlotDraw();
 }
 function mqTrApply(k){
-  if(typeof TRPRE==='undefined'||!TRPRE[k])return;
+  if(!TRPRE[k])return;
   Object.assign(TR,TRPRE[k][1]); /* set the hidden answer directly: no chip click, no course credit */
-  if(typeof trSync==='function')trSync();
+  trSync();
   /* the transient loop owns a stopper and routes through the master bus */
-  if(typeof trLoop!=='undefined'&&trLoop&&!trLoop.on&&typeof claim==='function'){
-    claim('trloop');trLoop.start();
-    const b=$('#trLoop');if(b){b.setAttribute('aria-pressed','true');b.textContent='Stop repeat'}
-  }
+  if(!trLoop.on){demoStart('trloop');trLoop.start()}
   /* claim() runs the shared 'mq' stopper, so hide the answer hints last */
-  if(typeof markChip==='function'&&$('#trPresets'))markChip($('#trPresets'),'');
+  if($('#trPresets'))markChip($('#trPresets'),'');
   const note=$('#trNote');if(note)note.textContent='One transient shape is playing. Listen and guess.';
   mqTrMask(true);
 }
@@ -197,16 +191,16 @@ function mqStageMask(on){
 }
 function mqStageReset(){
   mqStageMask(false);
-  if(typeof syncStage==='function')syncStage();
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  syncStage();
+  requestPlotDraw();
 }
 function mqStageApply(k){
-  if(typeof SPRE==='undefined'||!SPRE[k])return;
+  if(!SPRE[k])return;
   /* engage('stage') is the stage lab play button's own path: it starts the main track on first need */
-  if(typeof engage==='function')engage('stage');
+  engage('stage');
   const v=SPRE[k][1];P.width=v.w;P.depth=v.d;P.sep=v.s;
-  if(typeof commit==='function')commit();
-  if(typeof markChip==='function'&&$('#stagePresets'))markChip($('#stagePresets'),'');
+  commit();
+  if($('#stagePresets'))markChip($('#stagePresets'),'');
   mqStageMask(true); /* sliders and the stage map would show width/depth/separation away */
 }
 function mqXoMask(on){
@@ -217,24 +211,24 @@ function mqXoMask(on){
 }
 function mqXoReset(){
   mqXoMask(false);
-  if(typeof syncXo==='function')syncXo();
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  syncXo();
+  requestPlotDraw();
 }
 function mqXoApply(k){
-  if(typeof XPRE==='undefined'||!XPRE[k])return;
-  if(typeof engage==='function')engage('xo');
+  if(!XPRE[k])return;
+  engage('xo');
   const v=XPRE[k][1];P.xo={on:true,delay:v.d,hi:v.l,pol:v.p}; /* direct state, no chip click */
-  if(typeof commit==='function')commit();
-  if(typeof markChip==='function'&&$('#xoPresets'))markChip($('#xoPresets'),'');
+  commit();
+  if($('#xoPresets'))markChip($('#xoPresets'),'');
   const info=$('#xoInfo');if(info)info.textContent='One driver alignment is playing. Listen around the crossover.';
   mqXoMask(true);
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  requestPlotDraw();
 }
 const MQCFG={
   map:{
     pool:()=>{
-      const all=typeof TERM_ORDER!=='undefined'?TERM_ORDER.filter(k=>k!=='flat'):[];
-      if(typeof courseFocus==='function'){
+      const all=TERM_ORDER.filter(k=>k!=='flat');
+      {
         const f=courseFocus();
         if(Array.isArray(f)){
           const sub=all.filter(k=>f.indexOf(k)>=0);
@@ -252,32 +246,32 @@ const MQCFG={
     q:'Which vocal band is soloed?',
     label:k=>VBANDS[k][0],sub:k=>VBANDS[k][1]+'–'+VBANDS[k][2]+' Hz',
     apply:mqVoxApply,reveal:mqVoxReset,reset:mqVoxReset,
-    stop:()=>{if(typeof voxStop==='function')voxStop()}
+    stop:()=>demoStop('vox')
   },
   timbre:{
     pool:()=>Object.keys(TPRE),
     q:'Which waveform is this?',
     label:k=>TPRE[k][0],sub:k=>k.toUpperCase()+' preset',
     apply:mqTimApply,reveal:mqTimReset,reset:mqTimReset,
-    stop:()=>{if(typeof timStop==='function')timStop()}
+    stop:()=>demoStop('tim')
   },
   punch:{
     host:'#labTr', /* #punch has two .lab panels; #trPresets lives in the second one */
-    pool:()=>typeof TRPRE!=='undefined'?Object.keys(TRPRE):[],
+    pool:()=>Object.keys(TRPRE),
     q:'Which transient shape is this?',
     label:k=>TRPRE[k][0],sub:k=>'Attack and decay preset',
     apply:mqTrApply,reveal:mqTrReset,reset:mqTrReset,
-    stop:()=>{if(typeof trLoopStop==='function')trLoopStop()}
+    stop:()=>demoStop('trloop')
   },
   stage:{
-    pool:()=>typeof SPRE!=='undefined'?Object.keys(SPRE):[],
+    pool:()=>Object.keys(SPRE),
     q:'Which stage preset is playing?',
     label:k=>SPRE[k][0],sub:k=>'Width, depth and separation',
     track:true,apply:mqStageApply,reveal:mqStageReset,reset:mqStageReset,
     stop:()=>{} /* main track, owned by engage('stage') */
   },
   coherence:{
-    pool:()=>typeof XPRE!=='undefined'?Object.keys(XPRE):[],
+    pool:()=>Object.keys(XPRE),
     q:'Which driver alignment is this?',
     label:k=>XPRE[k][0],sub:k=>'Crossover alignment',
     track:true,apply:mqXoApply,reveal:mqXoReset,reset:mqXoReset,
@@ -369,7 +363,7 @@ function mqAnswer(id,k,timedOut){
   if(ok){n++;mqPing(id);mqBumpMiss(id,st.target,-1)}
   else{
     n=0;
-    if(typeof coursePing==='function')coursePing('mqx:'+id); /* miss signal for the guided course */
+    ping('mqx:'+id); /* miss signal for the guided course */
     mqBumpMiss(id,st.target,1);
     mqQueueRetry(id,st.target,st.round||1);
   }
@@ -396,7 +390,7 @@ mqInjectAuto();
 MQ_LABS.forEach(mqBuild);
 
 /* any commit() means the user changed a control: Auto A/B must stop (P.eq untouched) */
-if(typeof commit==='function'&&!commit.__mqWrapped){
+if(!commit.__mqWrapped){
   const baseCommit=commit;
   const wrapped=function(){mqAbStop(false);return baseCommit.apply(this,arguments)};
   wrapped.__mqWrapped=true;

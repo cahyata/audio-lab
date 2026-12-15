@@ -67,6 +67,8 @@ const stSave=()=>store.set('lab-audio-steps',{step:St.step,done:St.done,tasks:St
 let heard=new Map(),earRun=0;
 const ckPart=p=>{const m=/^(.+)\*(\d+)$/.exec(p);return m?(heard.get(m[1])||0)>=+m[2]:heard.has(p)};
 const ckMet=ck=>ck.split('&').every(a=>a.split('|').some(ckPart));
+/* every mission key a check names, without the '*N' repeat count */
+const ckKeys=ck=>ck.split(/[&|]/).map(p=>p.replace(/\*\d+$/,''));
 /* blind checks (micro-quiz and final quiz) only complete by passing them, never by ticking the box */
 const isEar=ck=>/(^|[&|])(mq|quiz):/.test(ck);
 const stepReady=i=>(St.tasks[i]||[]).every(Boolean);
@@ -144,6 +146,7 @@ function sizes(){
   r.setProperty('--top',(tb&&!document.body.classList.contains('course')?tb.offsetHeight:54)+'px');
 }
 window.addEventListener('resize',sizes);
+subscribe('transport',s=>{if(s.playing)ping('play');sizes()});
 if('ResizeObserver' in window){
   const ro=new ResizeObserver(sizes);
   if($('.transport'))ro.observe($('.transport'));
@@ -175,7 +178,7 @@ function stApply(){
   }
   $('#stStart').textContent=n===0?'Start guided course':n>=STEPS.length?'Repeat guided course':'Continue from step '+(St.step+1);
   const sum=$('#courseDone');
-  if(sum){const fin=St.done.every(Boolean);sum.hidden=c||!fin;if(fin&&!c&&typeof renderCourseSummary==='function')renderCourseSummary(sum)}
+  if(sum){const fin=St.done.every(Boolean);sum.hidden=c||!fin;if(fin&&!c)renderCourseSummary(sum)}
   if(!c){sizes();return}
   $$('.cb-dot',dots).forEach((b,i)=>{b.classList.toggle('cur',i===St.step);b.classList.toggle('done',!!St.done[i]&&i!==St.step);$('span',b).innerHTML=St.done[i]&&i!==St.step?CHECK.replace(/18/g,'12'):String(i+1);if(i===St.step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
   $('#cbTitle').innerHTML='<span class="cb-n">'+(St.step+1)+'/'+STEPS.length+'</span> <span class="cb-s"></span>';
@@ -202,8 +205,8 @@ function stApply(){
   $('#sfPrev').addEventListener('click',stPrev);$('#sfNext').addEventListener('click',stNext);
   const wh=$('#wsHeading');if(wh){wh.hidden=false;wh.textContent='Guided course — Step '+(St.step+1)+': '+s.t;}
   buildCourse(s);sizes();syncStepTasks();
-  if(s.show.includes('quiz')&&typeof quizEnsureInit==='function')quizEnsureInit();
-  if(typeof refreshPlots==='function')refreshPlots();
+  if(s.show.includes('quiz'))quizEnsureInit();
+  refreshPlots();
 }
 function syncStepTasks(){
   if(!St.course)return;
@@ -231,7 +234,7 @@ function coursePing(key){
     if(!St.tasks[St.step][idx]&&ckMet(ck)){St.tasks[St.step][idx]=true;changed=true;got.push(idx)}
   });
   /* say so where the learner is looking: the lab pane is far from the mission list */
-  if(got.length&&typeof showToast==='function'){
+  if(got.length){
     const all=stepReady(St.step),tmp=document.createElement('div');tmp.innerHTML=s.todo[got[got.length-1]];
     showToast(all?'All missions done. '+(St.step===STEPS.length-1?'Finish':'Next')+' is ready.':'Mission done: '+tmp.textContent);
   }
@@ -239,10 +242,11 @@ function coursePing(key){
   if(/^mq:/.test(key))earRun++;else if(/^mqx:/.test(key))earRun=0;
   if(earRun>=3&&s.checks.some(isEar)&&!stepReady(St.step)){
     St.tasks[St.step]=St.tasks[St.step].map(()=>true);changed=true;
-    if(typeof showToast==='function')showToast('Three right in a row: you tested out of this step.');
+    showToast('Three right in a row: you tested out of this step.');
   }
   if(changed){stSave();syncStepTasks()}
 }
+subscribe('ping',coursePing);
 function stPage(dir){
   window.scrollTo({top:0,behavior:'instant'});
   $$('.cpane').forEach(p=>p.scrollTop=0);
@@ -257,7 +261,7 @@ function stStart(i){
 }
 function stExit(){
   claim('__step');resetAll();St.course=false;stSave();stApply();
-  if(typeof wsOpen==='function')wsOpen('path',{fromCourseExit:true});
+  wsOpen('path',{fromCourseExit:true});
 }
 function stGo(i){
   const dir=i>=St.step?1:-1;

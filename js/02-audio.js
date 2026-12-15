@@ -6,6 +6,36 @@ const stoppers=new Map();
 /* each stopper learns who claimed, so quizzes that ride the main track can survive it starting */
 function claim(name){stoppers.forEach((fn,k)=>{if(k!==name)fn(name)})}
 
+/* ---- demos: standalone sounds a lab plays itself (tones, loops, one-shot hits) ----
+   defineDemo(id,spec) registers one; spec:
+     view  nav view that shows the live dot while the demo is busy
+     on()  is it running?   halt()  tear the sound down (its own state flips inside)
+     btn   {el,on,off} toggle button painted for you   paint(on)  extra repaint hook
+   Without halt() a demo is a one-shot hit: it cannot be stopped, only waited out.
+   demoStart(id) claims the audio from everything else, marks the demo busy, repaints the
+   button and the nav status; the caller builds its nodes after it. demoStop(id) is the
+   stopper claim() runs (a no-op unless the demo is on). demoPulse(id,ms) is a one-shot hit
+   that stays busy for ms. */
+const DEMOS={},pulseTimers={};
+function defineDemo(id,spec){
+  DEMOS[id]=Object.assign({view:null,on:null,halt:null,btn:null,paint:null},spec);
+  if(spec.halt)stoppers.set(id,()=>demoStop(id));
+}
+function demoPaint(d,on){
+  if(d.btn){const el=$(d.btn.el);if(el){el.setAttribute('aria-pressed',String(on));el.textContent=on?d.btn.on:d.btn.off}}
+  if(d.paint)d.paint(on);
+}
+function demoStart(id){claim(id);ensureAudio();busy.add(id);demoPaint(DEMOS[id],true);syncNavStatus()}
+function demoStop(id){
+  const d=DEMOS[id];if(!d||!d.halt||!d.on())return;
+  d.halt();busy.delete(id);demoPaint(d,false);syncNavStatus();
+}
+function demoPulse(id,ms){
+  claim(id);ensureAudio();busy.add(id);syncNavStatus();
+  clearTimeout(pulseTimers[id]);
+  pulseTimers[id]=setTimeout(()=>{busy.delete(id);syncNavStatus()},ms);
+}
+
 /* ---- audio resolution: uniform mid-tread quantizer + stage targets ---- */
 const RES_BIT_STEPS=[12,8,6,4], RES_BW_STEPS=[16000,12000,8000,5000], RES_HEADROOM=2;
 const resCurveCache={};
@@ -255,12 +285,12 @@ function songStop(){
 stoppers.set('track',()=>{Track.stop();songStop();syncTransport()});
 /* audio source: stage lab always uses synth; others prefer user track, then built-in track, then synth */
 const Real={buf:null,state:'idle',pending:false};
-const wantsReal=()=>P.owner!=='stage'&&!(Song.use&&Song.buf)&&!Song.forceSynth&&Real.state!=='err';
+const wantsReal=()=>!(ownerSpec()||{}).synth&&!(Song.use&&Song.buf)&&!Song.forceSynth&&Real.state!=='err';
 /* UI shows the built-in track as the source until it has loaded or failed; playback still follows pickSource() */
 function uiSource(){const s=pickSource();return s==='synth'&&(Real.state==='idle'||Real.state==='loading')&&wantsReal()?'real':s}
 let curSrc=null;
 function pickSource(){
-  if(P.owner==='stage')return 'synth';
+  if((ownerSpec()||{}).synth)return 'synth';
   if(Song.use&&Song.buf)return 'user';
   if(Song.forceSynth)return 'synth';
   if(Real.state==='ok')return 'real';
@@ -269,7 +299,7 @@ function pickSource(){
 function startTrack(){
   claim('track');
   if(Real.state==='idle'&&wantsReal())loadReal();
-  if(pickSource()!=='user'&&P.owner!=='stage'&&Real.state==='loading'){Real.pending=true;syncTransport();return}
+  if(pickSource()!=='user'&&!(ownerSpec()||{}).synth&&Real.state==='loading'){Real.pending=true;syncTransport();return}
   const src=pickSource();curSrc=src;
   if(src==='user'){if(!Song.on)songStart(Song.buf)}
   else if(src==='real'){if(!Song.on)songStart(Real.buf)}
@@ -281,17 +311,14 @@ function stopTrack(){Real.pending=false;Track.stop();songStop();syncTransport()}
 /* ---- engage / commit ---- */
 function engage(owner){
   if(P.owner!==owner){
-    const d=DEF();
-    if(owner!=='eq'&&owner!=='quiz')P.eq=d.eq;
-    if(owner!=='stage'){P.width=d.width;P.depth=d.depth;P.sep=d.sep}
-    if(owner!=='enc'){P.enc='none';P.noise=0}
-    if(owner!=='bias')P.bias=0;
-    if(owner!=='res')P.res=d.res;
-    if(owner!=='xo')P.xo=d.xo;
+    const d=DEF(),keep=(OWNERS[owner]||{}).keeps||[];
+    Object.keys(d).forEach(k=>{if(!keep.includes(k))P[k]=d[k]});
     P.owner=owner;
   }
   if(playing()&&curSrc!==pickSource())stopTrack();
   if(!playing())startTrack();
 }
+/* syncAll() re-reads P into every lab's controls ('sync'), then the transport */
+function syncAll(){publish('sync');syncTransport()}
 function commit(){P.bypass=false;syncAll();applyParams()}
 function resetAll(){Object.assign(P,DEF(),{owner:null,bypass:false});P.mute={vox:false,drums:false,bass:false,pad:false};commit()}

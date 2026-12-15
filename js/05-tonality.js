@@ -76,10 +76,10 @@ TERM_GROUPS.forEach(([grp,keys])=>{
     b.innerHTML=TERMS[k].name+(TERM_SHORT[k]?' <small>'+TERM_SHORT[k]+'</small>':'');
     b.addEventListener('click',()=>{
       engage('eq');eqMorph();P.eq=[...TERMS[k].eq];commit();
-      if(typeof coursePing==='function'){
-        coursePing('eq:any');coursePing('eq:'+k);
-        if(k==='vshape'||k==='dull')coursePing('eq:vshape_dull');
-        if(k==='warm'||k==='muddy')coursePing('eq:warm_muddy');
+      {
+        ping('eq:any');ping('eq:'+k);
+        if(k==='vshape'||k==='dull')ping('eq:vshape_dull');
+        if(k==='warm'||k==='muddy')ping('eq:warm_muddy');
       }
     });
     row.appendChild(b);
@@ -97,10 +97,10 @@ if(plotHome){
     b.addEventListener('click',()=>{
       engage('eq');eqMorph();P.eq=[...TERMS[k].eq];commit();
       if(!playing())startTrack();
-      if(typeof coursePing==='function'){
-        coursePing('eq:any');coursePing('eq:'+k);
-        if(k==='vshape')coursePing('eq:vshape_dull');
-        if(k==='warm'||k==='muddy')coursePing('eq:warm_muddy');
+      {
+        ping('eq:any');ping('eq:'+k);
+        if(k==='vshape')ping('eq:vshape_dull');
+        if(k==='warm'||k==='muddy')ping('eq:warm_muddy');
       }
     });
     $('#homeTerms').appendChild(b);
@@ -139,10 +139,10 @@ if(plotTon){
     b.addEventListener('click',()=>{
       engage('eq');eqMorph();P.eq=[...TERMS[k].eq];commit();
       if(!playing())startTrack();
-      if(typeof coursePing==='function'){
-        coursePing('eq:any');coursePing('eq:'+k);
-        if(k==='vshape')coursePing('eq:vshape_dull');
-        if(k==='warm'||k==='muddy')coursePing('eq:warm_muddy');
+      {
+        ping('eq:any');ping('eq:'+k);
+        if(k==='vshape')ping('eq:vshape_dull');
+        if(k==='warm'||k==='muddy')ping('eq:warm_muddy');
       }
     });
     $('#tonTerms').appendChild(b);
@@ -194,6 +194,10 @@ const eqZero=$('#eqZero');
 if(eqZero)eqZero.addEventListener('click',()=>{engage('eq');eqMorph();P.eq=Array(9).fill(0);commit()});
 
 function matchTerm(){return TERM_ORDER.find(k=>TERMS[k].eq.every((v,i)=>v===P.eq[i]))||null}
+subscribe('transport',()=>{homeSync();tonSync()});
+defineOwner('eq',{view:'map',mode:'Frequency map',keeps:['eq'],curves:()=>[eqCurve],
+  label:()=>{const k=matchTerm();return k?TERMS[k].name:'Custom EQ'}});
+subscribe('sync',()=>syncMap());
 function syncMap(){
   P.eq.forEach((v,i)=>{const s=$('#eqs'+i);if(+s.value!==v)s.value=v;s.setAttribute('aria-valuetext',(v>0?'+':'')+v+' dB');$('#eqo'+i).textContent=(v>0?'+':'')+String(v)});
   const k=matchTerm(),t=k?TERMS[k]:null;
@@ -207,7 +211,7 @@ function syncMap(){
   $('#tdDef').innerHTML=t?t.def:'Your own custom EQ curve. Watch the orange curve on the graph to see the response shape and compare it to the terms above.';
   $('#tdHear').textContent=t?t.hear:'Move one band at a time so you can pinpoint which frequency region causes the change.';
   $('#tdCause').textContent=t?t.cause:'Depends on the overall curve shape.';
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  requestPlotDraw();
 }
 
 /* ================= VOCALS ================= */
@@ -224,7 +228,7 @@ const Vox={on:false,vowel:'a',who:'m',band:'all',id:null,live:[],hp:[],lp:[],inn
 const plotVox=new FreqPlot($('#plotVox'),{range:[0,1],axis:false,hi:[],marks:[],hint:'Press Play vocals'});
 chipRow($('#voxVowels'),[['a','A'],['e','E'],['i','I'],['o','O'],['u','U']],k=>{Vox.vowel=k;voxSync();if(Vox.on)voxRestart()});
 chipRow($('#voxWho'),[['m','Male, ~120 Hz'],['f','Female, ~220 Hz']],k=>{Vox.who=k;voxSync();if(Vox.on)voxRestart()});
-chipRow($('#voxBands'),Object.entries(VBANDS).map(([k,v])=>[k,v[0]]),k=>{Vox.band=k;voxSync();voxFilters();if(typeof coursePing==='function')coursePing('vox:'+k)});
+chipRow($('#voxBands'),Object.entries(VBANDS).map(([k,v])=>[k,v[0]]),k=>{Vox.band=k;voxSync();voxFilters();ping('vox:'+k)});
 $$('#voxBands .chip').forEach(b=>{
   const v=VBANDS[b.dataset.k];if(!v)return;
   const dot=document.createElement('span');
@@ -250,28 +254,22 @@ function voxCycle(){
   if(Vox.live.length>6)Vox.live.shift();
 }
 function voxStart(){
-  claim('vox');ensureAudio();
+  demoStart('vox');
   Vox.inn=ctx.createGain();
   const mk=(type)=>{const f=ctx.createBiquadFilter();f.type=type;f.Q.value=BUTTER_Q;return f};
   Vox.hp=[mk('highpass'),mk('highpass')];Vox.lp=[mk('lowpass'),mk('lowpass')];
   Vox.inn.connect(Vox.hp[0]);Vox.hp[0].connect(Vox.hp[1]);Vox.hp[1].connect(Vox.lp[0]);Vox.lp[0].connect(Vox.lp[1]);Vox.lp[1].connect(G.util);
-  voxFilters();Vox.on=true;busy.add('vox');
+  voxFilters();Vox.on=true;
   voxCycle();Vox.id=setInterval(voxCycle,2000);
-  $('#voxPlay').setAttribute('aria-pressed','true');$('#voxPlay').textContent='Stop vocals';
-  if(typeof syncNavStatus==='function')syncNavStatus();
-  if(typeof coursePing==='function')coursePing('vox:play');
-  if(typeof startPlotLoop==='function')startPlotLoop();
+  ping('vox:play');
 }
 function voxRestart(){const t=ctx.currentTime;Vox.live.forEach(v=>v.kill(t));Vox.live=[];clearInterval(Vox.id);voxCycle();Vox.id=setInterval(voxCycle,2000)}
-function voxStop(){
-  if(!Vox.on)return;Vox.on=false;clearInterval(Vox.id);busy.delete('vox');
+defineDemo('vox',{view:'vocals',on:()=>Vox.on,btn:{el:'#voxPlay',on:'Stop vocals',off:'Play vocals'},halt:()=>{
+  Vox.on=false;clearInterval(Vox.id);
   const t=ctx.currentTime;Vox.live.forEach(v=>v.kill(t));Vox.live=[];
   const inn=Vox.inn;if(inn){inn.gain.setTargetAtTime(0,t,.02);setTimeout(()=>{try{inn.disconnect()}catch(e){}},400)}
-  $('#voxPlay').setAttribute('aria-pressed','false');$('#voxPlay').textContent='Play vocals';
-  if(typeof syncNavStatus==='function')syncNavStatus();
-}
-stoppers.set('vox',voxStop);
-$('#voxPlay').addEventListener('click',()=>Vox.on?voxStop():voxStart());
+}});
+$('#voxPlay').addEventListener('click',()=>Vox.on?demoStop('vox'):voxStart());
 voxSync();
 
 /* ================= TIMBRE ================= */
@@ -286,7 +284,7 @@ const TPRE={
   flute:['Flute',[1,.35,.12,.06,.03,.02,.01,0,0,0,0,0]],
   brass:['Brass',[1,.9,.8,.7,.55,.4,.3,.2,.12,.08,.05,.03]]
 };
-chipRow($('#timPresets'),Object.entries(TPRE).map(([k,v])=>[k,v[0]]),k=>{Tim.amps=[...TPRE[k][1]];timSync();timUpdate();if(typeof coursePing==='function')coursePing('tim:preset')});
+chipRow($('#timPresets'),Object.entries(TPRE).map(([k,v])=>[k,v[0]]),k=>{Tim.amps=[...TPRE[k][1]];timSync();timUpdate();ping('tim:preset')});
 chipRow($('#timNotes'),[['110','A2, 110 Hz'],['220','A3, 220 Hz'],['440','A4, 440 Hz']],k=>{Tim.f0=+k;timSync();timUpdate()});
 const hb=$('#harmBank');
 for(let i=0;i<NH;i++){
@@ -396,23 +394,19 @@ function timUpdate(){
   Tim.pk.frequency.setTargetAtTime(Tim.peakF,t,.02);Tim.pk.gain.setTargetAtTime(Tim.peak?9:0,t,.02);
 }
 function timStart(){
-  claim('tim');ensureAudio();
+  demoStart('tim');
   Tim.osc=ctx.createOscillator();Tim.osc.setPeriodicWave(timWave());Tim.osc.frequency.value=Tim.f0;
   Tim.pk=ctx.createBiquadFilter();Tim.pk.type='peaking';Tim.pk.Q.value=2.5;Tim.pk.frequency.value=Tim.peakF;Tim.pk.gain.value=Tim.peak?9:0;
   Tim.g=ctx.createGain();Tim.g.gain.setValueAtTime(0,ctx.currentTime);Tim.g.gain.linearRampToValueAtTime(.12,ctx.currentTime+.06);
   Tim.osc.connect(Tim.pk);Tim.pk.connect(Tim.g);Tim.g.connect(G.util);Tim.osc.start();
-  Tim.on=true;busy.add('tim');$('#timPlay').setAttribute('aria-pressed','true');$('#timPlay').textContent='Stop tone';
-  if(typeof syncNavStatus==='function')syncNavStatus();
+  Tim.on=true;
 }
-function timStop(){
-  if(!Tim.on)return;Tim.on=false;busy.delete('tim');
+defineDemo('tim',{view:'timbre',on:()=>Tim.on,btn:{el:'#timPlay',on:'Stop tone',off:'Play tone'},halt:()=>{
+  Tim.on=false;
   const t=ctx.currentTime,o=Tim.osc,g=Tim.g;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.02);
   setTimeout(()=>{try{o.stop();o.disconnect();g.disconnect()}catch(e){}},200);
-  $('#timPlay').setAttribute('aria-pressed','false');$('#timPlay').textContent='Play tone';
-  if(typeof syncNavStatus==='function')syncNavStatus();
-}
-stoppers.set('tim',timStop);
-$('#timPlay').addEventListener('click',()=>Tim.on?timStop():timStart());
-$('#timPeak').addEventListener('change',e=>{Tim.peak=e.target.checked;timSync(true);timUpdate();if(typeof coursePing==='function')coursePing('tim:peak')});
+}});
+$('#timPlay').addEventListener('click',()=>Tim.on?demoStop('tim'):timStart());
+$('#timPeak').addEventListener('change',e=>{Tim.peak=e.target.checked;timSync(true);timUpdate();ping('tim:peak')});
 $('#timPeakF').addEventListener('input',e=>{Tim.peakF=+e.target.value;timSync(true);timUpdate()});
 timSync();

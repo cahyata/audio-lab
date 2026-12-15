@@ -11,38 +11,37 @@ function swSet(f){
   $('#swFO').textContent=(f>=1000?fmt(f/1000,2)+' kHz':Math.round(f)+' Hz')+' ('+zoneOf(f).toLowerCase()+')';
   plotSw.o.marks=[{f,label:f>=1000?fmt(f/1000,2)+' kHz':Math.round(f)+' Hz'}];
   $$('#swJumps [data-f]').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(f-+b.dataset.f)<1.5)));
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  requestPlotDraw();
   if(Sw.on){const t=ctx.currentTime;Sw.osc.frequency.setTargetAtTime(f,t,.02);Sw.g.gain.setTargetAtTime(swComp(f),t,.05)}
 }
 function swStart(auto){
-  claim('sw');ensureAudio();
+  demoStart('sw');
   Sw.osc=ctx.createOscillator();Sw.osc.type='sine';Sw.osc.frequency.value=Sw.f;
   Sw.g=ctx.createGain();Sw.g.gain.setValueAtTime(0,ctx.currentTime);Sw.g.gain.linearRampToValueAtTime(swComp(Sw.f),ctx.currentTime+.08);
-  Sw.osc.connect(Sw.g);Sw.g.connect(G.util);Sw.osc.start();Sw.on=true;busy.add('sw');
+  Sw.osc.connect(Sw.g);Sw.g.connect(G.util);Sw.osc.start();Sw.on=true;
   Sw.auto=!!auto;Sw.t0=performance.now();if(auto)Sw.startV=0;
   swBtns();if(auto)swTick();
-  if(typeof startPlotLoop==='function')startPlotLoop();
 }
 function swTick(){
   if(!Sw.on||!Sw.auto)return;
   const p=(performance.now()-Sw.t0)/25000;
-  if(p>=1){swStop();return}
+  if(p>=1){demoStop('sw');return}
   const v=p*1000;$('#swF').value=v;swSet(swFreq(v));requestAnimationFrame(swTick);
 }
-function swStop(){
-  if(!Sw.on)return;Sw.on=false;Sw.auto=false;busy.delete('sw');
+function swHalt(){
+  Sw.on=false;Sw.auto=false;
   const t=ctx.currentTime,o=Sw.osc,g=Sw.g;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.03);
-  setTimeout(()=>{try{o.stop();o.disconnect();g.disconnect()}catch(e){}},250);swBtns();
+  setTimeout(()=>{try{o.stop();o.disconnect();g.disconnect()}catch(e){}},250);
 }
+defineDemo('sw',{view:'tools',on:()=>Sw.on,halt:swHalt,paint:()=>swBtns()});
 function swBtns(){
   $('#swPlay').setAttribute('aria-pressed',String(Sw.on&&!Sw.auto));$('#swPlay').textContent=Sw.on&&!Sw.auto?'Stop tone':'Play tone';
   $('#swAuto').setAttribute('aria-pressed',String(Sw.on&&Sw.auto));$('#swAuto').textContent=Sw.on&&Sw.auto?'Stop sweep':'Auto sweep, 25 sec';
-  if(typeof syncNavStatus==='function')syncNavStatus();
 }
-stoppers.set('sw',swStop);
+
 $('#swF').addEventListener('input',e=>{if(Sw.auto){Sw.auto=false;swBtns()}swSet(swFreq(+e.target.value))});
-$('#swPlay').addEventListener('click',()=>{if(Sw.on&&!Sw.auto)swStop();else{if(Sw.on)swStop();swStart(false)}});
-$('#swAuto').addEventListener('click',()=>{if(Sw.on&&Sw.auto)swStop();else{if(Sw.on)swStop();$('#swF').value=0;swSet(20);swStart(true)}});
+$('#swPlay').addEventListener('click',()=>{if(Sw.on&&!Sw.auto)demoStop('sw');else{if(Sw.on)demoStop('sw');swStart(false)}});
+$('#swAuto').addEventListener('click',()=>{if(Sw.on&&Sw.auto)demoStop('sw');else{if(Sw.on)demoStop('sw');$('#swF').value=0;swSet(20);swStart(true)}});
 $$('#swJumps [data-f]').forEach(b=>b.addEventListener('click',()=>{
   const f=+b.dataset.f;
   if(Sw.auto){Sw.auto=false;swBtns()}
@@ -50,7 +49,7 @@ $$('#swJumps [data-f]').forEach(b=>b.addEventListener('click',()=>{
   if(!Sw.on)swStart(false);
   if(f===40){
     if(sealCfm)sealCfm.show();
-    if(typeof coursePing==='function')coursePing('tools:seal');
+    ping('tools:seal');
   }
 }));
 swSet(swFreq(333));
@@ -67,35 +66,26 @@ function sealTick(){
   $('#swF').value=swVal(f);
   $('#swFO').textContent=f+' Hz ('+(f===40?'sub-bass seal':'mid-bass ref')+')';
   plotSw.o.marks=[{f,label:f+' Hz'}];
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  requestPlotDraw();
 }
 function sealStart(){
-  claim('seal');ensureAudio();
+  demoStart('seal');
   Seal.osc=ctx.createOscillator();Seal.osc.type='sine';Seal.osc.frequency.value=40;
   Seal.g=ctx.createGain();Seal.g.gain.setValueAtTime(0,ctx.currentTime);
   Seal.osc.connect(Seal.g);Seal.g.connect(G.util);Seal.osc.start();
-  Seal.on=true;Seal.phase=0;busy.add('seal');
+  Seal.on=true;Seal.phase=0;
   sealTick();Seal.id=setInterval(sealTick,1200);
-  $('#sealCheck').setAttribute('aria-pressed','true');
-  $('#sealCheck').textContent='Stop seal check';
-  if(typeof syncNavStatus==='function')syncNavStatus();
   if(sealCfm)sealCfm.show();
-  if(typeof coursePing==='function')coursePing('tools:seal');
-  if(typeof startPlotLoop==='function')startPlotLoop();
+  ping('tools:seal');
 }
-function sealStop(){
-  if(!Seal.on)return;
-  Seal.on=false;clearInterval(Seal.id);busy.delete('seal');
+defineDemo('seal',{view:'tools',on:()=>Seal.on,btn:{el:'#sealCheck',on:'Stop seal check',off:'IEM Seal check (40 vs 120 Hz)'},halt:()=>{
+  Seal.on=false;clearInterval(Seal.id);
   const t=ctx.currentTime,o=Seal.osc,g=Seal.g;
   g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.02);
   setTimeout(()=>{try{o.stop();o.disconnect();g.disconnect()}catch(e){}},200);
-  $('#sealCheck').setAttribute('aria-pressed','false');
-  $('#sealCheck').textContent='IEM Seal check (40 vs 120 Hz)';
   swSet(Sw.f);
-  if(typeof syncNavStatus==='function')syncNavStatus();
-}
-stoppers.set('seal',sealStop);
-if($('#sealCheck'))$('#sealCheck').addEventListener('click',()=>Seal.on?sealStop():sealStart());
+}});
+if($('#sealCheck'))$('#sealCheck').addEventListener('click',()=>Seal.on?demoStop('seal'):sealStart());
 
 /* Inline "did you hear it?" confirmation row, shared by the gear-setup checks. */
 function setupConfirm(o){
@@ -117,7 +107,7 @@ function setupConfirm(o){
   yes.addEventListener('click',()=>{
     if(answered)return;answered=true;yes.disabled=true;no.disabled=true;
     result.classList.remove('is-bad');result.classList.add('is-ok');result.textContent=o.yesResult;
-    if(typeof coursePing==='function')coursePing(o.yesPing);
+    ping(o.yesPing);
   });
   no.addEventListener('click',()=>{
     if(answered)return;answered=true;yes.disabled=true;no.disabled=true;
@@ -149,7 +139,7 @@ function pinkBuffer(c,sec){
 let chanTimer=0;
 const CHAN_NAMES={L:'Left channel',C:'Center (in-phase)',R:'Right channel',P:'Inverted phase (right polarity flipped)'};
 function chanTest(kind){
-  claim('chan');ensureAudio();
+  demoPulse('chan',2200);
   /* once the question is answered, the next play starts a fresh round; an open question stays up */
   if(chanCfm&&chanCfm.answered){chanCfm.reset();chanSeen.clear()}
   if(kind==='L'||kind==='C'||kind==='R')chanSeen.add(kind);
@@ -171,16 +161,14 @@ function chanTest(kind){
   $$('#chanBtns [data-c]').forEach(b=>{b.classList.toggle('is-playing',b.dataset.c===kind);b.setAttribute('aria-pressed',String(b.dataset.c===kind))});
   const status=$('#chanStatus');
   if(status)status.textContent='Playing 3 pink-noise bursts: '+(CHAN_NAMES[kind]||kind);
-  busy.add('chan');
   chanTimer=setTimeout(()=>{
     $$('#chanBtns [data-c]').forEach(b=>{b.classList.remove('is-playing');b.setAttribute('aria-pressed','false')});
     if(status)status.textContent='Finished: '+(CHAN_NAMES[kind]||kind)+'.';
-    busy.delete('chan');
   },2200);
-  if(typeof coursePing==='function')coursePing('chan:test');
+  ping('chan:test');
   if(chanSeen.has('L')&&chanSeen.has('C')&&chanSeen.has('R')&&chanCfm)chanCfm.show();
 }
-stoppers.set('chan',()=>{});
+defineDemo('chan',{view:'tools'});
 $$('#chanBtns [data-c]').forEach(b=>b.addEventListener('click',()=>chanTest(b.dataset.c)));
 
 /* Confirmation after Left, Center and Right have all been played. */
@@ -196,6 +184,8 @@ const chanCfm=setupConfirm({
 });
 
 /* loudness bias & equal-loudness contours (ISO 226) */
+defineOwner('bias',{view:'tools',mode:'Loudness bias (ISO 226)',keeps:['bias'],
+  label:()=>'Loudness bias ('+(P.bias>0?'+':'')+P.bias+' dB)'});
 const BIAS_MODES=[
   ['0','Reference (0 dB)'],
   ['1.5','+1.5 dB (subtle)'],
@@ -246,6 +236,7 @@ const drawIso=cvIso?autoCanvas(cvIso,(c,w,h)=>{
   c.fillText(w<440?'ISO 226 equal-loudness (SPL)':'ISO 226 equal-loudness (SPL needed for equal perceived volume)',pl+4,11);
   c.strokeStyle=T.line;c.lineWidth=1;c.strokeRect(pl,top,w-pl-pr,bot-top);
 }):()=>{};
+subscribe('sync',()=>syncBias());
 function syncBias(){
   if(!$('#biasModes'))return;
   const val=P.owner==='bias'?P.bias:0;
@@ -263,10 +254,10 @@ $$('#toolsTabs [data-ttab]').forEach(btn=>btn.addEventListener('click',()=>{
   $('#labChan').classList.toggle('tab-hidden',tab!=='chan');
   $('#labBias').classList.toggle('tab-hidden',tab!=='bias');
   if(fresh)['labSweep','labChan','labBias'].forEach(id=>tabReveal($('#'+id)));
-  if(typeof syncTablistRoving==='function')syncTablistRoving($('#toolsTabs'));
-  if(typeof refreshPlots==='function')refreshPlots();
+  syncTablistRoving($('#toolsTabs'));
+  refreshPlots();
 }));
-if(typeof bindTablist==='function')bindTablist($('#toolsTabs'),btn=>btn.click());
+bindTablist($('#toolsTabs'),btn=>btn.click());
 
 /* listening checklist + saved snapshots + A/B compare */
 const CK=[
@@ -359,7 +350,7 @@ function ckRenderSaved(){
     ckSaved=ckSaved.filter(x=>x.id!==b.dataset.del);
     store.set(CK_DEV_KEY,ckSaved);
     ckRenderSaved();
-    if(removed&&typeof showToast==='function')showToast('Deleted "'+removed.name+'".',{undo:()=>{ckSaved.splice(idx,0,removed);store.set(CK_DEV_KEY,ckSaved);ckRenderSaved()}});
+    if(removed)showToast('Deleted "'+removed.name+'".',{undo:()=>{ckSaved.splice(idx,0,removed);store.set(CK_DEV_KEY,ckSaved);ckRenderSaved()}});
   }));
   ckRenderCompare();
 }
@@ -368,7 +359,7 @@ function ckSync(){
   $('#ckSum').textContent=n+' of '+CK.length+' points sound good on this device.';
   ckRenderCompare();
 }
-CK.forEach((_,i)=>{const el=$('#ck'+i);el.checked=!!ckState.c[i];el.addEventListener('change',()=>{ckState.c[i]=el.checked;store.set('lab-audio-ck',ckState);ckSync();if(typeof coursePing==='function')coursePing('ck:check')})});
+CK.forEach((_,i)=>{const el=$('#ck'+i);el.checked=!!ckState.c[i];el.addEventListener('change',()=>{ckState.c[i]=el.checked;store.set('lab-audio-ck',ckState);ckSync();ping('ck:check')})});
 $('#ckName').value=ckState.name||'';$('#ckNote').value=ckState.note||'';
 $('#ckName').addEventListener('input',e=>{ckState.name=e.target.value;store.set('lab-audio-ck',ckState);ckRenderCompare()});
 $('#ckNote').addEventListener('input',e=>{ckState.note=e.target.value;store.set('lab-audio-ck',ckState)});
@@ -384,8 +375,8 @@ if($('#ckSave'))$('#ckSave').addEventListener('click',()=>{
   const btn=$('#ckSave'),prevTimer=btn._saveTimer;if(prevTimer)clearTimeout(prevTimer);
   btn.textContent='Saved!';
   btn._saveTimer=setTimeout(()=>{btn.textContent='Save snapshot';btn._saveTimer=null},1500);
-  if(typeof showToast==='function')showToast('Saved "'+item.name+'" ('+item.score+'/'+CK.length+').');
-  if(typeof coursePing==='function')coursePing('ck:save');
+  showToast('Saved "'+item.name+'" ('+item.score+'/'+CK.length+').');
+  ping('ck:save');
 });
 if($('#ckCopy'))$('#ckCopy').addEventListener('click',async()=>{
   const txt=ckFormatReport({name:ckState.name,c:ckState.c,note:ckState.note});
@@ -394,7 +385,7 @@ if($('#ckCopy'))$('#ckCopy').addEventListener('click',async()=>{
     else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
     $('#ckCopy').textContent='Copied!';
     setTimeout(()=>{$('#ckCopy').textContent='Copy summary'},1600);
-  }catch(e){if(typeof showToast==='function')showToast('Could not copy summary to clipboard.',{isError:true})}
+  }catch(e){showToast('Could not copy summary to clipboard.',{isError:true})}
 });
 if($('#ckClear'))$('#ckClear').addEventListener('click',()=>{
   const prev={c:[...ckState.c],name:ckState.name,note:ckState.note};
@@ -403,7 +394,7 @@ if($('#ckClear'))$('#ckClear').addEventListener('click',()=>{
   CK.forEach((_,i)=>{$('#ck'+i).checked=false});
   $('#ckName').value='';$('#ckNote').value='';
   ckSync();
-  if(typeof showToast==='function')showToast('Checklist form reset.',{undo:()=>{
+  showToast('Checklist form reset.',{undo:()=>{
     ckState.c=prev.c;ckState.name=prev.name;ckState.note=prev.note;
     store.set('lab-audio-ck',ckState);
     CK.forEach((_,i)=>{$('#ck'+i).checked=!!ckState.c[i]});
@@ -420,6 +411,8 @@ const QUIZ_POOLS={
   full:['warm','tuck','thin','muddy','boxy','shouty','piercing','sibilance','air','dull']
 };
 const savedScore=store.get(QUIZ_KEY,{});
+defineOwner('quiz',{view:'quiz',mode:'Ear training quiz',keeps:['eq'],curves:()=>[eqCurve],
+  label:()=>(Quiz.answered&&TERMS[Quiz.target])?'Ear training quiz · '+TERMS[Quiz.target].name:'Ear training quiz (mystery EQ)'});
 const Quiz={
   pool:'core',intensity:1,target:'muddy',answered:false,picked:null,init:false,round:0,retry:[],
   score:{
@@ -430,11 +423,11 @@ const Quiz={
 const plotQuiz=$('#plotQuiz')?new FreqPlot($('#plotQuiz'),{range:[-18,18],step:6,curve:null,hi:[],hint:'Press Play track and identify the EQ coloration'}):null;
 
 function quizApplyEq(){
-  if(typeof TERMS==='undefined'||!TERMS[Quiz.target])return;
+  if(!TERMS[Quiz.target])return;
   P.eq=TERMS[Quiz.target].eq.map(v=>Math.round(v*Quiz.intensity*2)/2);
 }
 function quizRenderChoices(){
-  const box=$('#quizChoices');if(!box||typeof TERMS==='undefined')return;
+  const box=$('#quizChoices');if(!box)return;
   const list=QUIZ_POOLS[Quiz.pool]||QUIZ_POOLS.core;
   box.innerHTML='';
   list.forEach(k=>{
@@ -456,7 +449,7 @@ function quizRenderStats(){
   const s=Quiz.score,acc=s.total?Math.round(s.ok/s.total*100)+'%':'—';
   let hardest='None yet';
   const missPairs=Object.entries(s.misses||{}).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]);
-  if(missPairs.length&&typeof TERMS!=='undefined'&&TERMS[missPairs[0][0]])hardest=TERMS[missPairs[0][0]].name+' ('+missPairs[0][1]+')';
+  if(missPairs.length&&TERMS[missPairs[0][0]])hardest=TERMS[missPairs[0][0]].name+' ('+missPairs[0][1]+')';
   el.innerHTML='<div class="q-stat"><small>Accuracy</small><strong>'+acc+' ('+s.ok+'/'+s.total+')</strong></div>'
     +'<div class="q-stat"><small>Streak</small><strong>'+s.streak+'</strong></div>'
     +'<div class="q-stat"><small>Best streak</small><strong>'+s.best+'</strong></div>'
@@ -486,7 +479,7 @@ function quizNext(autoplay){
   quizRenderChoices();quizRenderStats();
   if(autoplay){engage('quiz');commit()}
   else if(P.owner==='quiz'){applyParams();syncTransport()}
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  requestPlotDraw();
 }
 function quizEnsureInit(){if(!Quiz.init)quizNext(false)}
 function quizPlay(){
@@ -496,7 +489,7 @@ function quizPlay(){
   commit();
 }
 function quizGuess(k){
-  if(Quiz.answered||typeof TERMS==='undefined'||!TERMS[Quiz.target])return;
+  if(Quiz.answered||!TERMS[Quiz.target])return;
   Quiz.answered=true;Quiz.picked=k;
   const ok=k===Quiz.target;
   Quiz.score.total++;
@@ -513,7 +506,7 @@ function quizGuess(k){
     Quiz.retry.push({k:Quiz.target,due:Quiz.round+2});
   }
   store.set(QUIZ_KEY,Quiz.score);
-  if(typeof coursePing==='function')coursePing(ok?'quiz:ok':'quiz:miss');
+  ping(ok?'quiz:ok':'quiz:miss');
   if(plotQuiz){plotQuiz.o.curve=eqCurve;plotQuiz.o.hi=TERMS[Quiz.target].hi;plotQuiz.draw()}
   quizRenderChoices();quizRenderStats();
   const t=TERMS[Quiz.target],fb=$('#quizFeedback');
@@ -522,7 +515,7 @@ function quizGuess(k){
     fb.innerHTML=(ok?'<b>Correct — '+t.name+'</b>':'<b>Not quite — that was '+t.name+'</b> (you guessed '+TERMS[k].name+')')+' · <span class="mono">'+t.zone+'</span><p>'+t.hear+'</p>';
   }
   if(P.owner==='quiz')syncTransport();
-  if(typeof requestPlotDraw==='function')requestPlotDraw();
+  requestPlotDraw();
 }
 function quizResetStats(){
   Quiz.score={ok:0,total:0,streak:0,best:0,misses:{}};
@@ -538,11 +531,11 @@ if($('#quizInt')){
   markChip($('#quizInt'),String(Quiz.intensity));
 }
 if($('#quizNextBtn'))$('#quizNextBtn').addEventListener('click',()=>quizNext(true));
-if($('#quizAbBtn'))$('#quizAbBtn').addEventListener('click',()=>{if(P.owner!=='quiz')quizPlay();else if(typeof toggleBypass==='function')toggleBypass()});
+if($('#quizAbBtn'))$('#quizAbBtn').addEventListener('click',()=>{if(P.owner!=='quiz')quizPlay();else toggleBypass()});
 if($('#quizResetBtn'))$('#quizResetBtn').addEventListener('click',()=>{
   const prev=JSON.parse(JSON.stringify(Quiz.score));
   quizResetStats();
-  if(typeof showToast==='function')showToast('Quiz stats reset.',{undo:()=>{Quiz.score=prev;store.set(QUIZ_KEY,Quiz.score);quizRenderStats()}});
+  showToast('Quiz stats reset.',{undo:()=>{Quiz.score=prev;store.set(QUIZ_KEY,Quiz.score);quizRenderStats()}});
 });
 quizRenderStats();
 

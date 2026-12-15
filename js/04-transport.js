@@ -13,11 +13,6 @@ function toggleBypass(){
   P.bypass=!P.bypass;
   applyParams();
   syncTransport();
-  if(playing()){
-    if(typeof startPlotLoop==='function')startPlotLoop();
-  }else{
-    if(typeof requestPlotDraw==='function')requestPlotDraw();
-  }
 }
 
 tPlay.addEventListener('click',togglePlay);
@@ -55,22 +50,8 @@ function syncTransport(){
   dot.classList.toggle('on',on&&!byp);
   dot.classList.toggle('byp',byp);
 
-  let modeLabel=hasOwner?MODES[P.owner]:'';
-  if(P.owner==='eq'&&typeof matchTerm==='function'&&typeof TERMS!=='undefined'){
-    const mk=matchTerm();
-    modeLabel=mk?TERMS[mk].name:'Custom EQ';
-  }else if(P.owner==='bias'){
-    modeLabel='Loudness bias ('+(P.bias>0?'+':'')+P.bias+' dB)';
-  }else if(P.owner==='res'&&P.res){
-    const parts=[];
-    if(P.res.bits)parts.push(P.res.bits+'-bit');
-    if(P.res.bw)parts.push((P.res.bw/1000)+' kHz band');
-    modeLabel='Audio resolution'+(parts.length?' ('+parts.join(', ')+')':'');
-  }else if(P.owner==='quiz'){
-    modeLabel=(typeof Quiz!=='undefined'&&Quiz.answered&&typeof TERMS!=='undefined'&&TERMS[Quiz.target])
-      ?'Ear training quiz · '+TERMS[Quiz.target].name
-      :'Ear training quiz (mystery EQ)';
-  }
+  const os=ownerSpec();
+  const modeLabel=os?(os.label?os.label():os.mode):'';
   let m=hasOwner?'Active: <b>'+modeLabel+'</b>':'Neutral (Flat)';
   if(byp)m='A: original · comparing with <b>'+modeLabel+'</b>';
   if(Real.pending)m='Loading demo track...';
@@ -92,11 +73,8 @@ function syncTransport(){
     b.setAttribute('aria-pressed',String(!P.mute[b.dataset.mute]));
   });
   $('#seekBox').hidden=src==='synth'||(src==='real'&&!Real.buf);
-  if(typeof homeSync==='function')homeSync();
-  if(typeof tonSync==='function')tonSync();
-  if(typeof techSync==='function')techSync();
 
-  const lbl=src==='user'?(Song.name?Song.name.slice(0,18):'Your track'):src==='real'?'Built-in track':(P.owner==='stage'?'Synth (Stage Lab)':'Synth');
+  const lbl=src==='user'?(Song.name?Song.name.slice(0,18):'Your track'):src==='real'?'Built-in track':((ownerSpec()||{}).synth||'Synth');
   $('#tSrcLbl').textContent=lbl;
 
   const optReal=$('#srcOptReal'),optSynth=$('#srcOptSynth'),optUser=$('#srcOptUser');
@@ -107,14 +85,7 @@ function syncTransport(){
   [[optReal,'real'],[optSynth,'synth'],[optUser,'user']].forEach(([el,k])=>el.setAttribute('aria-checked',String(src===k)));
 
   applyParams();
-  if(on&&typeof coursePing==='function')coursePing('play');
-  if(typeof syncNavStatus==='function')syncNavStatus();
-  if(typeof sizes==='function')sizes();
-  if(on){
-    if(typeof startPlotLoop==='function')startPlotLoop();
-  }else{
-    if(typeof requestPlotDraw==='function')requestPlotDraw();
-  }
+  publish('transport',{playing:on});
 }
 
 /* play/pause button inside each track-driven lab */
@@ -122,7 +93,7 @@ function syncTransport(){
   const el=$(id);if(!el)return;
   const lab=el.closest('.lab'),b=document.createElement('button');
   b.className='btn primary lab-play';b.style.justifySelf='start';b.setAttribute('aria-pressed','false');b.textContent='Play track';
-  b.addEventListener('click',id==='#stageMap'?()=>{playing()?stopTrack():engage('stage')}:id==='#cvIso'?()=>{playing()&&P.owner==='bias'?stopTrack():engage('bias')}:id==='#plotQuiz'?()=>{if(playing()&&P.owner==='quiz')stopTrack();else if(typeof quizPlay==='function')quizPlay();else togglePlay()}:togglePlay);
+  b.addEventListener('click',id==='#stageMap'?()=>{playing()?stopTrack():engage('stage')}:id==='#cvIso'?()=>{playing()&&P.owner==='bias'?stopTrack():engage('bias')}:id==='#plotQuiz'?()=>{if(playing()&&P.owner==='quiz')stopTrack();else quizPlay()}:togglePlay);
   const t=$(':scope > .lab-t',lab);lab.insertBefore(b,t?t.nextSibling:lab.firstChild);
 });
 
@@ -198,10 +169,10 @@ async function loadUserAudio(f){
     Song.buf=await ctx.decodeAudioData(await f.arrayBuffer());
     Song.name=f.name;Song.forceSynth=false;
     useSong(true);
-    if(typeof coursePing==='function')coursePing('source:custom');
+    ping('source:custom');
   }catch(err){
     audioErrMsg='Could not read file. Try another MP3, WAV, or M4A file.';
-    if(typeof showToast==='function')showToast(audioErrMsg,{isError:true});
+    showToast(audioErrMsg,{isError:true});
     syncTransport();
   }
 }
@@ -230,7 +201,7 @@ tpBar.addEventListener('drop',async e=>{
 $('#tExpand').addEventListener('click',()=>{
   const open=tpBar.classList.toggle('tp-open');
   $('#tExpand').setAttribute('aria-expanded',String(open));
-  if(typeof sizes==='function')sizes();
+  sizes();
 });
 
 const wake=()=>{if(ctx&&ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().catch(()=>{})};
