@@ -92,7 +92,7 @@ a{color:var(--accent)}
 .nr-empty{padding:10px;font-size:.82rem;color:var(--ink2);text-align:center}
 
 .nav-list{
-  flex:1;overflow-y:auto;position:relative;padding:10px 10px 24px;
+  flex:1;overflow-y:auto;position:relative;padding:10px 12px 24px;
   display:flex;flex-direction:column;gap:2px;scrollbar-width:thin;
 }
 .nav .ng{
@@ -174,6 +174,9 @@ body:not(.course) .cat.ws-view.ws-on > *:not(.tw){max-width:70ch}
 
 /* Desktop Listen-First Split-Pane for lab views (>= 1000px) */
 @media (min-width:1000px){
+  /* topbar is fixed to the viewport: 1296px = 256px sidebar + 1040px content, so its
+     content edge lines up with the active view's max(32px,(100% - 1040px)/2) gutter */
+  .topbar{padding-left:max(32px,calc((100% - 1296px)/2));padding-right:max(32px,calc((100% - 1296px)/2))}
   body:not(.course) .ws-view.ws-lab.ws-on{
     border-top:0;
     display:grid;
@@ -240,7 +243,7 @@ body:not(.course) .cat.ws-view.ws-on > *:not(.tw){max-width:70ch}
     padding:var(--top,54px) 0 calc(var(--tp,66px) + 14px) 0;
   }
   body:not(.course) main{height:auto;overflow:visible}
-  .topbar{left:0;padding:0 14px}
+  .topbar{left:0;padding:0 16px}
   .tb-menu{display:inline-grid}
   #tbFocus{display:none}
   .nav{
@@ -267,21 +270,21 @@ body:not(.course) .cat.ws-view.ws-on > *:not(.tw){max-width:70ch}
 
 /* ================= HOME ================= */
 .hero{display:grid;align-content:start}
-.hero-kicker{font:600 .8rem/1.3 var(--font-ui);color:var(--ink2);letter-spacing:.02em;margin:0 0 10px}
+.hero-kicker{font:600 .8rem/1.3 var(--font-ui);color:var(--ink2);letter-spacing:.02em;margin:0 0 8px}
 h1{font:800 clamp(2.4rem,6.4vw,4.3rem)/.96 var(--font-ui);letter-spacing:-.04em}
 #home h1{font:800 clamp(2rem,3.2vw,2.75rem)/1.05 var(--font-ui);letter-spacing:-.03em;color:var(--ink)}
 .lead{font-size:1.08rem;color:var(--ink2);max-width:62ch}
-#home .lead{font-size:1rem;margin:14px 0 20px}
+#home .lead{font-size:1rem;margin:16px 0 24px}
 .notice{border:1px solid var(--signal);background:var(--signal-soft);padding:10px 14px;border-radius:3px;max-width:68ch;font-size:.9rem;margin:0}
 .notice b{color:var(--signal)}
-#home .notice{max-width:none;margin:14px 0 0;border:0;border-left:2px solid var(--ink);border-radius:0;background:none;color:var(--ink2);font-size:.86rem;padding:2px 0 2px 12px}
+#home .notice{max-width:none;margin:16px 0 0;border:0;border-left:2px solid var(--ink);border-radius:0;background:none;color:var(--ink2);font-size:.86rem;padding:2px 0 2px 12px}
 #home .notice b{color:var(--ink)}
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
 /* Home: hi-fi test report plate */
 .home-grid{
   display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start;
-  max-width:1240px;padding:32px 40px 24px;
+  max-width:1240px;padding:0;
 }
 .fig-plate{margin:0;border:1px solid var(--ink);border-radius:4px;background:var(--bg);overflow:hidden}
 .fig-cap{
@@ -293,7 +296,7 @@ h1{font:800 clamp(2.4rem,6.4vw,4.3rem)/.96 var(--font-ui);letter-spacing:-.04em}
 .fig-t b{color:var(--signal)}
 .fig-t b.is-flat{color:var(--ink)}
 .fig-zone{margin-left:auto;font:500 .8rem var(--font-ui);color:var(--ink2);font-stretch:normal}
-.fig-body{padding:8px 10px 0}
+.fig-body{padding:8px 10px 10px}
 #plotHome{display:block;width:100%;height:clamp(240px,34vh,340px)}
 .fig-foot{border-top:1px solid var(--line);padding:12px 14px;display:grid;gap:12px}
 .fig-terms{display:flex;flex-wrap:wrap;gap:6px}
@@ -307,8 +310,10 @@ h1{font:800 clamp(2.4rem,6.4vw,4.3rem)/.96 var(--font-ui);letter-spacing:-.04em}
 .fig-b[aria-pressed="true"]{background:var(--signal);color:var(--bg)}
 .fig-ab .btn[disabled]{background:var(--panel2);color:var(--ink2);opacity:1;cursor:not-allowed}
 
-.home-side{position:sticky;top:16px;display:grid;gap:18px;padding-top:6px}
+.home-side{position:sticky;top:0;display:grid;gap:24px}
 .side-h{font:700 1rem var(--font-ui);letter-spacing:-.01em;margin:0 0 8px;color:var(--ink)}
+/* cancel the 24px grid row gap so the index heading sits 8px above its list */
+.home-side > .side-h + .fig-index{margin-top:-24px}
 .fig-index{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
 .fig-index li{border-bottom:1px solid var(--line)}
 .fig-index a{position:relative;display:grid;grid-template-columns:28px 1fr;column-gap:8px;padding:9px 20px 9px 2px;text-decoration:none;color:var(--ink);border-radius:3px;transition:background .12s ease}
@@ -321,18 +326,18 @@ h1{font:800 clamp(2.4rem,6.4vw,4.3rem)/.96 var(--font-ui);letter-spacing:-.04em}
 .fig-index a:hover .fi-t{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .fig-index a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.fig-index a,.fig-index a::after{transition:none}}
-.side-more{font-size:.84rem;color:var(--ink2);margin:0;line-height:1.7}
-.side-more span{font-weight:600;color:var(--ink)}
-.side-links{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.84rem}
+.side-more{border-top:1px solid var(--ink);padding:12px 0 0;font-size:.84rem;color:var(--ink2);margin:0;line-height:1.7}
+.side-more > span{display:block;margin:0 0 8px;font:700 1rem var(--font-ui);letter-spacing:-.01em;color:var(--ink)}
+.side-links{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.84rem}
 .side-links li{white-space:nowrap}
 .side-links a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .home-course{border:0;border-top:1px solid var(--ink);border-radius:0;background:none;padding:12px 0 0}
-.home-course p{font-size:.86rem;color:var(--ink2);margin:0 0 10px}
-#home .home-foot{max-width:75ch;padding:0 40px 32px;font-size:.78rem;color:var(--ink2)}
+.home-course p{font-size:.86rem;color:var(--ink2);margin:0 0 12px}
+#home .home-foot{max-width:75ch;margin-top:32px;padding:0 0 32px;font-size:.78rem;color:var(--ink2)}
 
 @media (max-width:999px){
-  .home-grid{grid-template-columns:1fr;padding:20px 16px}
-  #home .home-foot{padding:0 16px 24px}
+  .home-grid{grid-template-columns:1fr;padding:0}
+  #home .home-foot{padding-bottom:24px}
   .home-side{position:static}
   /* stacked chips keep all eight terms visible and lift the figure actions clear of the fixed transport bar */
   .fig-terms{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
@@ -344,8 +349,10 @@ h1{font:800 clamp(2.4rem,6.4vw,4.3rem)/.96 var(--font-ui);letter-spacing:-.04em}
 }
 @media (max-width:640px){
   #plotHome{height:220px}
-  .fig-cap{flex-wrap:wrap}
-  .fig-zone{margin-left:0}
+  .fig-cap{flex-wrap:nowrap}
+  .fig-n{flex:none}
+  .fig-t{min-width:0}
+  .fig-zone{display:none}
   .fig-actions{flex-wrap:nowrap;gap:8px}
   .fig-actions .btn.primary{padding-inline:12px;white-space:nowrap}
   .fig-ab .btn{padding:8px 10px;white-space:nowrap}
@@ -759,7 +766,7 @@ svg{max-width:100%;height:auto;display:block}
   .src-pop{position:fixed;left:14px;right:14px;width:auto;bottom:calc(var(--tp,66px) + 8px);z-index:70}
 }
 @media (max-width:640px){.tp-meter{display:none}}
-@media (max-width:520px){.tb-cat,.tb-sep{display:none}.topbar{gap:8px;padding:0 10px}.tb-right{gap:6px}}
+@media (max-width:520px){.tb-cat,.tb-sep{display:none}.topbar{gap:8px;padding:0 16px}.tb-right{gap:6px}}
 
 /* ================= MISC ================= */
 .cols-sv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -833,6 +840,7 @@ svg{max-width:100%;height:auto;display:block}
   .lnk,.enc-fig .leak,.nav a.is-playing .nav-dot{animation:none!important}
   .step-item,.btn,.icon-btn,.tp-expand-btn,.cb-dot::before,.seg-tabs button,.q-opt,.todo-check,.app-toast{transition:none;animation:none}
 }
+@media (prefers-reduced-motion:reduce){.tp-meter{transition:none}}
 /* === Lab UX B: micro quiz + auto A/B === */
 .mq-ab{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .mq-ab-btn[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
@@ -840,7 +848,6 @@ svg{max-width:100%;height:auto;display:block}
 .mq-ab-label.is-b{color:var(--signal);border-color:var(--signal);background:var(--signal-soft)}
 .mq{border-top:1px solid var(--line);padding-top:12px}
 .mq>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font:600 .84rem var(--font-ui);color:var(--ink2);padding:6px 0;min-height:36px}
-@media (prefers-reduced-motion:reduce){.tp-meter{transition:none}}
 .mq>summary::-webkit-details-marker{display:none}
 .mq>summary::before{content:"▸";font:600 .9rem var(--font-mono);color:var(--signal)}
 .mq[open]>summary::before{content:"▾"}
