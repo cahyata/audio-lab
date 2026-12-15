@@ -89,7 +89,7 @@ function trVoice(c,out,t,p,f){
   node.connect(out);o.start(t);o2.start(t);o.stop(end);o2.stop(end);
 }
 function trTrio(c,out,t){TR_NOTES.forEach((f,i)=>trVoice(c,out,t+i*TR_GAP,TR,f))}
-chipRow($('#trPresets'),Object.entries(TRPRE).map(([k,v])=>[k,v[0]]),k=>{Object.assign(TR,TRPRE[k][1]);trSync();if(typeof coursePing==='function'){if(k==='blunt'||k==='long')coursePing('tr:blunt_long');if(k==='short'||k==='ring')coursePing('tr:short_ring')}});
+chipRow($('#trPresets'),Object.entries(TRPRE).map(([k,v])=>[k,v[0]]),k=>{Object.assign(TR,TRPRE[k][1]);trSync();if(typeof coursePing==='function'){coursePing('tr:'+k);if(k==='blunt'||k==='long')coursePing('tr:blunt_long');if(k==='short'||k==='ring')coursePing('tr:short_ring')}});
 let trBuf=null,trPending=false;
 function trRender(){
   if(trPending)return;trPending=true;

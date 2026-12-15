@@ -19,8 +19,9 @@ This project is a static **vanilla HTML + CSS + JavaScript** web application wit
 | `js/05-tonality.js` | Grouped Frequency Map (`TERMS`, `syncMap`), Vocals (`Vox`), and interactive drag-bar Timbre (`Tim`) labs |
 | `js/06-technicality.js` | Tabbed Punch & Transients, click-to-mute Soundstage, Open/Closed/ANC, 7 Drivers (`DRV`), Coherence, and Multipoint |
 | `js/07-tools.js` | Tone sweep & IEM seal check, L/R/phase check, ISO 226 Loudness Bias (`syncBias`), Ear Training Quiz (`Quiz`), A/B checklist (`ckFormatReport`), and filterable glossary (`GL`) |
-| `js/08-course.js` | Fullscreen 10-step guided course (`body.course`) with auto-tracked missions (`coursePing`) |
+| `js/08-course.js` | Fullscreen 11-step guided course (`body.course`): auto-tracked missions (`coursePing`; checks support `a&b`, `a|b`, `key*N`), blind-check missions that cannot be ticked by hand, Skip vs Next gating, and test-out after three blind checks in a row |
 | `js/09-ui.js` | Workspace router (`wsOpen`), sidebar quick search, Focus Lab toggle, keyboard shortcuts, and live audio status (`syncNavStatus()`) |
+| `js/10-microquiz.js` | Auto A/B on the frequency map and the 10-second blind ear checks (`MQCFG`) in the map, vocals, timbre, punch, stage, and coherence labs; misses are re-served (weighted picks + retry queue) |
 | `tests.html` | Automated test suite (loads `index.html` inside a same-origin `iframe`) |
 
 **Important:** All scripts under `js/` load sequentially as classic `<script>` tags sharing the global `window` scope. Always preserve load order in `index.html`.
@@ -28,7 +29,7 @@ This project is a static **vanilla HTML + CSS + JavaScript** web application wit
 ### Current UI Architecture
 - **Workspace App Shell (Option A, desktop-first)**: Only one view (`.ws-view.ws-on`) displays at a time; the left sidebar acts as a module switcher with quick search (`#navSearch`), theme toggle (`#themeToggle`), guided course badge (`#navProg`), and active audio indicators (`syncNavStatus()`).
 - **Listen-First Split-Pane**: On desktop (`>= 1000px`), lab modules (`.ws-lab`) place interactive controls on the left and theory on the right (`#tbFocus` hides the theory pane). Complex controls (like 9-band EQ and 12 harmonic sliders) sit inside collapsible `.eq-drawer` panels, and multi-lab sections (`#punch`, `#tools`) use `.seg-tabs`.
-- **Fullscreen Guided Course (`body.course`)**: Dedicated layout (`#cLayout`) that temporarily moves the task card, condensed theory, and lab into two independent scroll panes per step (`.seg-tabs` is hidden and `.tab-hidden` is ignored in course mode so all required labs remain accessible).
+- **Fullscreen Guided Course (`body.course`)**: Missions that prove listening (`mq:*`, `quiz:*`) complete only by passing a blind check; Next marks a step done only when all its missions pass, otherwise it reads Skip. Dedicated layout (`#cLayout`) that temporarily moves the task card, condensed theory, and lab into two independent scroll panes per step (`.seg-tabs` is hidden and `.tab-hidden` is ignored in course mode so all required labs remain accessible).
 
 ---
 

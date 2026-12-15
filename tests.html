@@ -128,6 +128,8 @@ test('Course steps align with page sections',()=>{
 
 test('Guided course restores original DOM on exit',()=>{
   const sig=()=>SEC_IDS.map(id=>{const e=document.getElementById(id);return id+':'+[...e.querySelectorAll('*')].map(n=>n.tagName+(n.id?'#'+n.id:'')).join(',')}).join('|');
+  /* the quiz renders its answer buttons on first open; do that first so only moved nodes count */
+  if(typeof quizEnsureInit==='function')quizEnsureInit();
   const before=sig(),was=[St.course,St.step];
   for(let i=0;i<STEPS.length;i++){stStart(i)}
   stExit();
@@ -218,13 +220,46 @@ test('Ear training quiz starts spoiler-free, scales subtle intensity, and reveal
   P.eq=kEq;P.owner=kOwn;syncAll();applyParams();
 });
 
+test('Course gating, test-out, final quiz count, and Repeat restart',()=>{
+  const was=[St.course,St.step,JSON.stringify(St.tasks),JSON.stringify(St.done)];
+  St.tasks[3]=STEPS[3].todo.map(()=>false);St.done[3]=false;
+  stStart(3);stNext();
+  assert(St.step===4&&!St.done[3],'skipping an unfinished step does not mark it done');
+  stGo(3);
+  coursePing('mq:map');coursePing('mqx:map');coursePing('mq:map');coursePing('mq:map');
+  assert(!St.tasks[3].every(Boolean),'a miss breaks the test-out run');
+  coursePing('mq:map');
+  assert(St.tasks[3].every(Boolean),'three blind checks right in a row tests out of the step');
+  stNext();assert(St.done[3],'finished step is marked done');
+  const fin=STEPS.length-1;
+  assert(STEPS[fin].show.includes('quiz'),'last step is the blind ear test');
+  St.tasks[fin]=STEPS[fin].todo.map(()=>false);stGo(fin);
+  for(let i=0;i<4;i++)coursePing('quiz:ok');
+  coursePing('quiz:miss');
+  assert(St.tasks[fin][0]&&!St.tasks[fin][1],'four right answers are not enough');
+  coursePing('quiz:ok');
+  assert(St.tasks[fin].every(Boolean),'five right answers pass the final test');
+  stExit();
+  St.done=STEPS.map(()=>true);St.step=fin;stStart();
+  assert(St.step===0&&St.tasks.every(t=>t.every(v=>!v)),'Repeat starts from step 1 with fresh missions');
+  stExit();
+  St.step=was[1];St.tasks=JSON.parse(was[2]);St.done=JSON.parse(was[3]);St.course=was[0];stSave();stApply();
+});
+
 test('Course missions auto-complete via coursePing and checklist report formats accurately',()=>{
   const was=[St.course,St.step,JSON.stringify(St.tasks),JSON.stringify(St.done)];
   St.tasks[2]=Array(STEPS[2].todo.length).fill(false);
   stStart(2);
   assert(St.course===true&&St.step===2,'course started at step 3');
   assert(St.tasks[2].every(v=>v===false),'step 3 missions start unchecked');
-  coursePing('eq:flat');coursePing('eq:warm_muddy');coursePing('eq:boxy');
+  coursePing('eq:flat');coursePing('eq:warm');coursePing('eq:boxy');
+  assert(!St.tasks[2][1],'a compare mission needs both terms, not one');
+  coursePing('eq:muddy');
+  assert(St.tasks[2].slice(0,3).every(Boolean),'click missions complete once both terms are heard');
+  assert(!St.tasks[2][3],'blind check mission is not completed by clicking presets');
+  assert(document.querySelector('#stepCard li.is-ear input').disabled,'blind check checkbox cannot be ticked by hand');
+  assert(!document.getElementById('cbNext').classList.contains('cb-ready')&&document.getElementById('cbNext').textContent==='Skip','next reads Skip while missions remain');
+  coursePing('mq:map');
   assert(St.tasks[2].every(Boolean),'all step 3 missions should be completed');
   assert(document.getElementById('cbNext').classList.contains('cb-ready'),'next button ready highlight');
   stExit();
