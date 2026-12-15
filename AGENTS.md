@@ -25,6 +25,8 @@ This project is a static **vanilla HTML + CSS + JavaScript** web application wit
 | `js/11-summary.js` | Course completion summary (`renderCourseSummary`) in `#courseDone`: quiz accuracy, checklist score, weakest terms with Practice links, skipped steps, Start over |
 | `tests.html` | Automated test suite (loads `index.html` inside a same-origin `iframe`) |
 
+**Cache busting:** `style.css` and every `js/` script in `index.html` carry the same `?v=<YYYYMMDD>` tag. Bump all of them together (one search-and-replace) in any commit that changes CSS or JS, so browsers never run new CSS with old JS; `tests.html` checks that the tags match. Fonts stay untagged because their preload URLs must match the `@font-face` URLs.
+
 **Important:** All scripts under `js/` load sequentially as classic `<script>` tags sharing the global `window` scope. Always preserve load order in `index.html`.
 
 ### Current UI Architecture

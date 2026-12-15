@@ -36,9 +36,11 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="favicon.png">
+<!-- CSS and JS links carry ?v=<release>: bump it on every deploy so browsers never mix old and new files.
+     Fonts stay untagged: their preload URLs must match the @font-face URLs in style.css exactly. -->
 <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/azeret-mono-latin.woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261215">
 <script>
 /* Home is visible in the markup so the hero paints before the scripts run. When the router will
    start somewhere else (hash or remembered view), hide it until js/09-ui.js has swapped views. */
@@ -918,16 +920,16 @@ if(c||(h?h!=='home':s&&s!=='home'))document.documentElement.classList.add('resum
 
 <div class="app-toast" id="appToast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/01-core.js"></script>
-<script src="js/02-audio.js"></script>
-<script src="js/03-plot.js"></script>
-<script src="js/04-transport.js"></script>
-<script src="js/05-tonality.js"></script>
-<script src="js/06-technicality.js"></script>
-<script src="js/07-tools.js"></script>
-<script src="js/08-course.js"></script>
-<script src="js/09-ui.js"></script>
-<script src="js/10-microquiz.js"></script>
-<script src="js/11-summary.js"></script>
+<script src="js/01-core.js?v=20261215"></script>
+<script src="js/02-audio.js?v=20261215"></script>
+<script src="js/03-plot.js?v=20261215"></script>
+<script src="js/04-transport.js?v=20261215"></script>
+<script src="js/05-tonality.js?v=20261215"></script>
+<script src="js/06-technicality.js?v=20261215"></script>
+<script src="js/07-tools.js?v=20261215"></script>
+<script src="js/08-course.js?v=20261215"></script>
+<script src="js/09-ui.js?v=20261215"></script>
+<script src="js/10-microquiz.js?v=20261215"></script>
+<script src="js/11-summary.js?v=20261215"></script>
 </body>
 </html>

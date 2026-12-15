@@ -138,6 +138,14 @@ test('Guided course restores original DOM on exit',()=>{
   St.step=was[1];St.course=was[0];stApply();
 });
 
+test('CSS and JS links share one cache-busting version tag',()=>{
+  const urls=[...document.querySelectorAll('link[rel="stylesheet"][href],script[src]')].map(n=>n.getAttribute('href')||n.getAttribute('src')).filter(u=>!/^(https?:)?\/\//.test(u));
+  const tags=urls.map(u=>(/[?&]v=([^&]+)/.exec(u)||[])[1]);
+  assert(urls.length>=12,'expected style.css and every js/ module, found '+urls.length);
+  assert(tags.every(Boolean),'untagged: '+urls.filter((_,i)=>!tags[i]).join(', '));
+  assert(new Set(tags).size===1,'mixed versions: '+[...new Set(tags)].join(', '));
+});
+
 test('All #anchor links point to existing elements',()=>{
   const bad=[...document.querySelectorAll('a[href^="#"]')].map(a=>a.getAttribute('href').slice(1)).filter(id=>id&&!document.getElementById(id));
   assert(!bad.length,'broken anchor links: '+[...new Set(bad)].join(', '));
