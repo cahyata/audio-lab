@@ -224,7 +224,7 @@ const Vox={on:false,vowel:'a',who:'m',band:'all',id:null,live:[],hp:[],lp:[],inn
 const plotVox=new FreqPlot($('#plotVox'),{range:[0,1],axis:false,hi:[],marks:[],hint:'Press Play vocals'});
 chipRow($('#voxVowels'),[['a','A'],['e','E'],['i','I'],['o','O'],['u','U']],k=>{Vox.vowel=k;voxSync();if(Vox.on)voxRestart()});
 chipRow($('#voxWho'),[['m','Male, ~120 Hz'],['f','Female, ~220 Hz']],k=>{Vox.who=k;voxSync();if(Vox.on)voxRestart()});
-chipRow($('#voxBands'),Object.entries(VBANDS).map(([k,v])=>[k,v[0]]),k=>{Vox.band=k;voxSync();voxFilters()});
+chipRow($('#voxBands'),Object.entries(VBANDS).map(([k,v])=>[k,v[0]]),k=>{Vox.band=k;voxSync();voxFilters();if(typeof coursePing==='function')coursePing('vox:'+k)});
 $$('#voxBands .chip').forEach(b=>{
   const v=VBANDS[b.dataset.k];if(!v)return;
   const dot=document.createElement('span');

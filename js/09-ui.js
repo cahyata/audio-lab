@@ -403,6 +403,10 @@ let startView='home';
 const hv=location.hash.slice(1);
 if(WS_VIEWS[hv])startView=hv;
 else{try{const sv=sessionStorage.getItem('lab-audio-view');if(sv&&WS_VIEWS[sv])startView=sv}catch(e){}}
+/* a course left open (reload, closed tab) reopens at the same step; keep the <head> script in step */
+if(St.resume)startView='path';
 syncAll();renderMP();wsOpen(startView,{initial:true});syncNavStatus();
+/* wait for the later scripts (ear checks) so they attach to the labs before the course moves them */
+if(St.resume)document.addEventListener('DOMContentLoaded',()=>{St.resume=false;stStart(St.step)},{once:true});
 document.documentElement.classList.remove('resume');
 if(typeof sizes==='function')sizes();

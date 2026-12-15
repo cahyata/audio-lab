@@ -204,7 +204,7 @@ function syncStage(){
 }
 
 /* ================= OPEN / CLOSED / ANC ================= */
-$$('#encModes .chip').forEach(b=>b.addEventListener('click',()=>{engage('enc');P.enc=b.dataset.enc;if(P.noise===0)P.noise=.5;commit();if(typeof coursePing==='function')coursePing('enc:switch')}));
+$$('#encModes .chip').forEach(b=>b.addEventListener('click',()=>{engage('enc');P.enc=b.dataset.enc;if(P.noise===0)P.noise=.5;commit();if(typeof coursePing==='function'){coursePing('enc:switch');coursePing('enc:'+b.dataset.enc)}}));
 $('#encNoise').addEventListener('input',e=>{engage('enc');P.noise=e.target.value/100;commit()});
 function syncEnc(){
   const e=ENC[P.enc]||ENC.none;
@@ -264,7 +264,7 @@ const DRV={
     char:'Laser-sharp detail, unmatched channel matching, ultra-clean highs.'}
 };
 const drvTabs=$('#drvTabs');let drvCur='dd';
-Object.entries(DRV).forEach(([k,v])=>{const b=document.createElement('button');b.setAttribute('role','tab');b.id='drvTab-'+k;b.setAttribute('aria-controls','drvBody');b.dataset.k=k;b.textContent=v.name;b.addEventListener('click',()=>{drvCur=k;drvRender();if(typeof coursePing==='function')coursePing('drv:switch')});drvTabs.appendChild(b)});
+Object.entries(DRV).forEach(([k,v])=>{const b=document.createElement('button');b.setAttribute('role','tab');b.id='drvTab-'+k;b.setAttribute('aria-controls','drvBody');b.dataset.k=k;b.textContent=v.name;b.addEventListener('click',()=>{const nw=k!==drvCur;drvCur=k;drvRender();if(nw&&typeof coursePing==='function')coursePing('drv:switch')});drvTabs.appendChild(b)});
 function drvRender(){
   const d=DRV[drvCur];
   $$('button',drvTabs).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===drvCur)));

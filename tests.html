@@ -220,6 +220,30 @@ test('Ear training quiz starts spoiler-free, scales subtle intensity, and reveal
   P.eq=kEq;P.owner=kOwn;syncAll();applyParams();
 });
 
+test('Saved course progress maps by step name, legacy saves included',()=>{
+  const full=i=>STEPS[i].todo.map(()=>true);
+  /* legacy 11-step save: index 4 was "Vocals & timbre", index 5 "Transients" */
+  const legacy={step:5,done:[true,false,false,true,true,true],tasks:[[1,1,1],[],[],[1,1,1,1],[1,1,1,1],[1,1,1,1]]};
+  const r=stLoad(legacy),tr=STEPS.findIndex(s=>s.s==='Treble'),pu=STEPS.findIndex(s=>s.s==='Transients');
+  assert(r.done[tr]&&r.done[pu],'steps that still exist keep their finished state');
+  assert(!r.done[STEPS.findIndex(s=>s.s==='Vocals')],'a removed step does not mark its replacement done');
+  assert(r.step===pu,'current step follows its name, not its old index');
+  const named={step:2,names:STEPS.map(s=>s.s).reverse(),done:STEPS.map((_,i)=>i===0),tasks:STEPS.map((_,i)=>full(STEPS.length-1-i))};
+  const r2=stLoad(named);
+  assert(r2.done[STEPS.length-1]&&!r2.done[0],'named saves survive reordering');
+});
+
+test('Course remembers it was open and the bar counts finished steps',()=>{
+  const was=[St.course,St.step,JSON.stringify(St.tasks),JSON.stringify(St.done)];
+  St.done=STEPS.map((_,i)=>i<2);stStart(4);
+  assert(store.get('lab-audio-steps',{}).course===true,'open course is saved for a reload');
+  const w=parseFloat(document.getElementById('cbProg').style.width);
+  assert(Math.abs(w-2/STEPS.length*100)<.01,'progress bar shows finished steps, not position');
+  stExit();
+  assert(store.get('lab-audio-steps',{}).course===false,'exiting clears the resume flag');
+  St.step=was[1];St.tasks=JSON.parse(was[2]);St.done=JSON.parse(was[3]);St.course=was[0];stSave();stApply();
+});
+
 test('Course gating, test-out, final quiz count, and Repeat restart',()=>{
   const was=[St.course,St.step,JSON.stringify(St.tasks),JSON.stringify(St.done)];
   St.tasks[3]=STEPS[3].todo.map(()=>false);St.done[3]=false;

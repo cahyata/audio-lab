@@ -19,9 +19,10 @@ This project is a static **vanilla HTML + CSS + JavaScript** web application wit
 | `js/05-tonality.js` | Grouped Frequency Map (`TERMS`, `syncMap`), Vocals (`Vox`), and interactive drag-bar Timbre (`Tim`) labs |
 | `js/06-technicality.js` | Tabbed Punch & Transients, click-to-mute Soundstage, Open/Closed/ANC, 7 Drivers (`DRV`), Coherence, and Multipoint |
 | `js/07-tools.js` | Tone sweep & IEM seal check, L/R/phase check, ISO 226 Loudness Bias (`syncBias`), Ear Training Quiz (`Quiz`), A/B checklist (`ckFormatReport`), and filterable glossary (`GL`) |
-| `js/08-course.js` | Fullscreen 11-step guided course (`body.course`): auto-tracked missions (`coursePing`; checks support `a&b`, `a|b`, `key*N`), blind-check missions that cannot be ticked by hand, Skip vs Next gating, and test-out after three blind checks in a row |
+| `js/08-course.js` | Fullscreen 14-step guided course (`body.course`): auto-tracked missions (`coursePing`; checks support `a&b`, `a|b`, `key*N`), blind-check missions that cannot be ticked by hand, Skip vs Next gating, test-out after three blind checks in a row, progress saved by step name (`stLoad`, so steps can be reordered), and reopening an unfinished course after a reload (`St.resume`) |
 | `js/09-ui.js` | Workspace router (`wsOpen`), sidebar quick search, Focus Lab toggle, keyboard shortcuts, and live audio status (`syncNavStatus()`) |
 | `js/10-microquiz.js` | Auto A/B on the frequency map and the 10-second blind ear checks (`MQCFG`) in the map, vocals, timbre, punch, stage, and coherence labs; misses are re-served (weighted picks + retry queue) |
+| `js/11-summary.js` | Course completion summary (`renderCourseSummary`) in `#courseDone`: quiz accuracy, checklist score, weakest terms with Practice links, skipped steps, Start over |
 | `tests.html` | Automated test suite (loads `index.html` inside a same-origin `iframe`) |
 
 **Important:** All scripts under `js/` load sequentially as classic `<script>` tags sharing the global `window` scope. Always preserve load order in `index.html`.
@@ -68,7 +69,7 @@ Never open `index.html` or `tests.html` directly over `file://`; `fetch()` for t
   - Preserve strict priority order: `P.owner === 'stage'` (`'synth'`) → `Song.use && Song.buf` (`'user'`) → `Song.forceSynth` (`'synth'`, default `false`) → `Real.state === 'ok'` (`'real'`) → `'synth'`.
   - The built-in MP3 (4.4 MB) is **not** fetched at startup. `loadReal()` runs on first need (`startTrack()`, or hover/focus on a play button) and is idempotent (`Real.state` goes `'idle'` → `'loading'` → `'ok'`/`'err'`). Until then the UI shows the built-in track through `uiSource()`, while playback still follows `pickSource()`. Do not add an eager `loadReal()` call back to startup.
 - **Home Ships Visible (LCP)**:
-  - `#home` carries `ws-on` in `index.html` so the hero paints before the scripts run; the `<head>` script adds `html.resume` (hiding it in CSS) only when the router will start on another view, and `js/09-ui.js` removes the class after `wsOpen(startView,{initial:true})`. Keep that script's start-view logic in step with `startView` in `js/09-ui.js`.
+  - `#home` carries `ws-on` in `index.html` so the hero paints before the scripts run; the `<head>` script adds `html.resume` (hiding it in CSS) only when the router will start on another view, and `js/09-ui.js` removes the class after `wsOpen(startView,{initial:true})`. Keep that script's start-view logic in step with `startView` in `js/09-ui.js` (both also treat a saved open course, `lab-audio-steps.course`, as a resume).
 - **A/B Bypass (`P.bypass`)**:
   - Bypass in `applyParams()` temporarily routes around active effects **without** clearing user custom settings (`P.eq`, `P.xo`, `P.enc`, `P.width`, `P.depth`, `P.sep`, `P.noise`, `P.bias`).
   - `commit()` must reset `P.bypass = false` so any newly adjusted control takes effect immediately.
