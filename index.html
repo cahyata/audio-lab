@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
 <title>Audio Lab for IEMs &amp; Headsets: Hear What the Graph Means</title>
 <meta name="description" content="Hear what muddy, boxy, shouty and sibilant sound like. A free in-browser IEM and headphone lab with EQ, soundstage, driver and ear-training demos.">
 <link rel="canonical" href="https://cahyata.github.io/audio-lab/">
@@ -121,14 +122,16 @@ if(h?h!=='home':s&&s!=='home')document.documentElement.classList.add('resume')}c
       <p class="lead">Every term below is a curve you can play. Pick a term, then switch between A (flat, blue) and B (processed, red) to hear what it does.</p>
       <figure class="fig-plate" id="homeFig">
         <figcaption class="fig-cap"><span class="fig-n">Fig. 1</span><span class="fig-t">Frequency response, current preset: <b id="homeFigTerm">Flat</b></span><span class="fig-zone num" id="homeFigZone"></span></figcaption>
-        <div class="fig-body"><canvas id="plotHome" role="img" aria-label="Frequency response of the current preset"></canvas></div>
+        <div class="fig-body">
+          <canvas id="plotHome" role="img" aria-label="Frequency response of the current preset. Use Left and Right arrow keys to inspect frequency and level, Home and End to jump to the ends, and Escape to clear the cursor." aria-keyshortcuts="ArrowLeft ArrowRight Home End Escape"></canvas>
+        </div>
         <div class="fig-foot">
           <div class="fig-terms" id="homeTerms" role="group" aria-label="Try a term"></div>
           <div class="fig-actions">
             <button class="btn primary" id="heroPlay" aria-pressed="false">Play track</button>
             <div class="fig-ab" role="group" aria-label="Compare A and B">
-              <button class="btn fig-a" id="homeA" type="button" aria-pressed="false" disabled><b>A</b> Flat</button>
-              <button class="btn fig-b" id="homeB" type="button" aria-pressed="false" disabled><b>B</b> Processed</button>
+              <button class="btn fig-a" id="homeA" type="button" aria-pressed="false" disabled title="Pick a term above to enable A/B comparison"><b>A</b> Flat</button>
+              <button class="btn fig-b" id="homeB" type="button" aria-pressed="false" disabled title="Pick a term above to enable A/B comparison"><b>B</b> Processed</button>
             </div>
           </div>
         </div>

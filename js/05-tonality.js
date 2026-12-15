@@ -93,7 +93,7 @@ const plotHome=$('#plotHome')?new FreqPlot($('#plotHome'),{range:[-12,12],step:6
 if(plotHome){
   HOME_TERMS.forEach(k=>{
     const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=k;b.setAttribute('aria-pressed','false');
-    b.innerHTML=TERMS[k].name+(TERM_SHORT[k]?' <small>'+TERM_SHORT[k]+'</small>':'');
+    b.innerHTML=TERMS[k].name+(TERM_SHORT[k]?'<small>'+TERM_SHORT[k]+'</small>':'');
     b.addEventListener('click',()=>{
       engage('eq');eqMorph();P.eq=[...TERMS[k].eq];commit();
       if(!playing())startTrack();
@@ -123,6 +123,8 @@ function homeSync(){
   $$('#homeTerms .chip').forEach(b=>b.setAttribute('aria-pressed',String(eqOn&&b.dataset.k===k)));
   const a=$('#homeA'),b=$('#homeB');
   a.disabled=b.disabled=!eqOn;
+  const abHint=eqOn?'Compare flat (A) with the processed curve (B)':'Pick a term above to enable A/B comparison';
+  a.title=b.title=abHint;
   a.setAttribute('aria-pressed',String(byp));
   b.setAttribute('aria-pressed',String(eqOn&&!byp));
 }

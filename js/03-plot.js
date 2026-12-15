@@ -4,6 +4,8 @@ const FREQS=Array.from({length:260},(_,i)=>20*Math.pow(1000,i/259));
 const FREQ_F32=new Float32Array(FREQS);
 const ZONES=[['SUB',20,60],['BASS',60,250],['LOW-MID',250,500],['MID',500,2000],['UPPER-MID',2000,4000],['PRESENCE',4000,6000],['TREBLE',6000,12000],['AIR',12000,20000]];
 const FGRID=[[20,'20'],[50,'50'],[100,'100'],[200,'200'],[500,'500'],[1000,'1k'],[2000,'2k'],[5000,'5k'],[10000,'10k'],[20000,'20k']];
+const ZONE_SHORT=['SUB','BASS','L-MID','MID','U-MID','PRES','TREB','AIR'];
+const ZONE_TINY=['S','B','LM','M','UM','P','T','A'];
 const BAND_IDX={sub:0,bass:1,lowmid:2,mid:3,uppermid:4,presence:5,treble:6,air:7};
 const ZONE_HINTS=[
   'Sub: deep rumble, felt more than heard',
@@ -76,15 +78,16 @@ class FreqPlot{
     const top=o.zones?26:8,bot=h-20,[lo,hi]=o.range;
     const Y=db=>bot-(db-lo)/(hi-lo)*(bot-top);
     if(o.zones){
-      c.font='500 9px "Azeret Mono",monospace';c.textAlign='center';c.textBaseline='middle';
+      const names=w<340?ZONE_TINY:ZONE_SHORT,pad=w<340?2:5;
+      c.font='500 '+(w<340?8:9)+'px "Azeret Mono",monospace';c.textAlign='center';c.textBaseline='middle';
       ZONES.forEach((z,i)=>{const x1=this.X(z[1]),x2=this.X(z[2]);
         c.fillStyle=(T.bands&&T.bands[i])||T.accent;c.fillRect(x1,top-5,Math.max(0,x2-x1),3);
-        if(c.measureText(z[0]).width+6<x2-x1){c.fillStyle=T.ink2;c.fillText(z[0],(x1+x2)/2,14)}
+        if(c.measureText(names[i]).width+pad<x2-x1){c.fillStyle=T.ink2;c.fillText(names[i],(x1+x2)/2,14)}
         if(i<ZONES.length-1){c.strokeStyle=T.line;c.lineWidth=1;c.globalAlpha=.8;c.beginPath();c.moveTo(x2,top);c.lineTo(x2,bot);c.stroke();c.globalAlpha=1}});
     }
     o.hi.forEach(([a,b])=>{const x1=this.X(a),x2=this.X(b);c.fillStyle=T.signalSoft;c.fillRect(x1,top,x2-x1,bot-top);c.fillStyle=T.signal;c.fillRect(x1,top,x2-x1,2)});
     c.strokeStyle=T.line;c.lineWidth=1;c.fillStyle=T.ink2;c.font='500 9.5px "Azeret Mono",monospace';c.textAlign='center';c.textBaseline='top';
-    FGRID.forEach(([f,l])=>{const x=this.X(f);c.globalAlpha=.7;c.beginPath();c.moveTo(x,top);c.lineTo(x,bot);c.stroke();c.globalAlpha=1;c.fillText(l,clamp(x,14,w-12),bot+5)});
+    FGRID.forEach(([f,l],i)=>{if(w<300&&i%2)return;const x=this.X(f);c.globalAlpha=.7;c.beginPath();c.moveTo(x,top);c.lineTo(x,bot);c.stroke();c.globalAlpha=1;c.fillText(l,clamp(x,14,w-12),bot+5)});
     if(o.axis){
       c.textAlign='right';c.textBaseline='middle';
       for(let db=Math.ceil(lo/o.step)*o.step;db<=hi;db+=o.step){const y=Y(db);c.globalAlpha=db===0?1:.6;c.strokeStyle=db===0?T.ink2:T.line;c.beginPath();c.moveTo(this.pl,y);c.lineTo(w-this.pr,y);c.stroke();c.globalAlpha=1;c.fillText((db>0?'+':'')+db,this.pl-5,y)}

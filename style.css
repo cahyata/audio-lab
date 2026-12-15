@@ -305,7 +305,7 @@ h1{font:800 clamp(2.4rem,6.4vw,4.3rem)/.96 var(--font-ui);letter-spacing:-.04em}
 .fig-a{border-right:1px solid var(--line)}
 .fig-a[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .fig-b[aria-pressed="true"]{background:var(--signal);color:var(--bg)}
-.fig-ab .btn[disabled]{opacity:.5;cursor:not-allowed}
+.fig-ab .btn[disabled]{background:var(--panel2);color:var(--ink2);opacity:1;cursor:not-allowed}
 
 .home-side{position:sticky;top:16px;display:grid;gap:18px;padding-top:6px}
 .side-h{font:700 1rem var(--font-ui);letter-spacing:-.01em;margin:0 0 8px;color:var(--ink)}
@@ -334,18 +334,27 @@ h1{font:800 clamp(2.4rem,6.4vw,4.3rem)/.96 var(--font-ui);letter-spacing:-.04em}
   .home-grid{grid-template-columns:1fr;padding:20px 16px}
   #home .home-foot{padding:0 16px 24px}
   .home-side{position:static}
+  /* stacked chips keep all eight terms visible and lift the figure actions clear of the fixed transport bar */
+  .fig-terms{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+  .fig-terms .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.75rem;padding:5px 6px;min-height:44px;line-height:1.1}
+  .fig-terms .chip small{display:block;margin-left:0;font-size:.62rem}
+}
+@media (max-width:699px){
+  .fig-terms{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (max-width:640px){
   #plotHome{height:220px}
   .fig-cap{flex-wrap:wrap}
   .fig-zone{margin-left:0}
-  /* one swipeable row of terms keeps Play and A/B inside the first screen */
-  .fig-terms{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:-14px;padding-inline:14px;scroll-padding-inline:14px;scroll-snap-type:x proximity}
-  .fig-terms::-webkit-scrollbar{display:none}
-  .fig-terms .chip{flex:none;scroll-snap-align:start}
   .fig-actions{flex-wrap:nowrap;gap:8px}
-  .fig-actions .btn.primary{padding-inline:12px}
-  .fig-ab .btn{padding:8px 10px}
+  .fig-actions .btn.primary{padding-inline:12px;white-space:nowrap}
+  .fig-ab .btn{padding:8px 10px;white-space:nowrap}
+}
+@media (max-width:360px){
+  .fig-terms{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fig-actions{gap:6px}
+  .fig-actions .btn.primary{padding-inline:8px}
+  .fig-ab .btn{padding:8px 6px}
 }
 
 /* category badges & pills */

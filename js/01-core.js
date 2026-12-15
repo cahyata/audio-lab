@@ -81,7 +81,7 @@ function readTheme(){
   theme.bands=['--band-sub','--band-bass','--band-lowmid','--band-mid','--band-uppermid','--band-presence','--band-treble','--band-air'].map(g);
 }
 const redrawers=[];
-function onTheme(){readTheme();redrawers.forEach(f=>f());if(typeof requestPlotDraw==='function')requestPlotDraw()}
+function onTheme(){readTheme();const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=theme.bg;redrawers.forEach(f=>f());if(typeof requestPlotDraw==='function')requestPlotDraw()}
 function getThemePref(){
   const v=store.get(THEME_KEY,'auto');
   return THEME_CYCLE.includes(v)?v:'auto';
